@@ -1,4 +1,3 @@
-
 import styles from './accueil.module.css';
 import { Link } from "react-router-dom";
 
@@ -27,14 +26,13 @@ function Accueil() {
       </p>
 
       <div className={styles.buttons}>
-        
         <Link to="/signup" className={styles.signup}>
           S'inscrire
         </Link>
 
-        <a href="#login" className={styles.login}>
+        <Link to="/login" className={styles.login}>
           Se connecter
-        </a>
+        </Link>
 
         <Link to="/menu" className={styles.menu}>
           Découvrez notre menu
