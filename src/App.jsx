@@ -1,8 +1,9 @@
 import "./App.css";
 
 import Header from "./compenant/header/header";
-import Acceuil from "./compenant/acceuil/acceuil";
+import Accueil from "./compenant/accueil/accueil";
 import Footer from "./compenant/footer/footer";
+import PizzaDetails from "./compenant/PizzaDetails/PizzaDetails";
 import Signup from "./compenant/signup/signup";
 import Login from "./compenant/Login/Login";
 import PizzaList from "./compenant/PizzaList";
@@ -17,30 +18,36 @@ function HomePage() {
         <div className="hero-overlay"></div>
 
         <Header />
-        <Acceuil />
+        <Accueil />
       </section>
-
-      <PizzaList />
       <Footer />
     </div>
   );
 }
 
+// Page indépendante du menu des pizzas
+function MenuPage() {
+  return (
+    <div className="app">
+      <Header />
+
+      <PizzaList />
+
+      <Footer />
+    </div>
+  );
+}
+
+// Composant principal de l'application
 function App() {
   return (
     <Routes>
-
       <Route path="/" element={<HomePage />} />
-
       <Route path="/signup" element={<Signup />} />
-
       <Route path="/login" element={<Login />} />
-
-      <Route
-        path="/espace-personnel"
-        element={<EspacePersonnel />}
-      />
-
+      <Route path="/espace-personnel" element={<EspacePersonnel />} />
+      <Route path="/pizza/:id" element={<PizzaDetails />} />
+      <Route path="/menu" element={<MenuPage />} />
     </Routes>
   );
 }

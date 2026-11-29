@@ -1,9 +1,9 @@
-import styles from './acceuil.module.css';
+import styles from './accueil.module.css';
 import { Link } from "react-router-dom";
 
-function Acceuil() {
+function Accueil() {
   return (
-    <main className={styles.home} id="acceuil">
+    <main className={styles.home} id="accueil">
 
       <span className={styles.subtitle}>
         BIENVENUE CHEZ PIZZA PETE'S
@@ -12,7 +12,7 @@ function Acceuil() {
       <h1>
         Trouver la meilleure
         <br />
-        <span>Pizza à Bizerte!</span>
+        <span>Pizza pour vous!</span>
       </h1>
 
       <h2>
@@ -26,18 +26,17 @@ function Acceuil() {
       </p>
 
       <div className={styles.buttons}>
-
         <Link to="/signup" className={styles.signup}>
-          Sign Up
+          S'inscrire
         </Link>
 
         <Link to="/login" className={styles.login}>
-          Login
+          Se connecter
         </Link>
 
-        <a href="#menu" className={styles.menu}>
-          Explore Our Menu
-        </a>
+        <Link to="/menu" className={styles.menu}>
+          Découvrez notre menu
+        </Link>
 
       </div>
 
@@ -45,4 +44,4 @@ function Acceuil() {
   );
 }
 
-export default Acceuil;
+export default Accueil;
