@@ -27,29 +27,58 @@ function Signup() {
   }
 
   // Vérifier et traiter le formulaire
-  function handleSubmit(e) {
-    e.preventDefault();
+  
+   function handleSubmit(e) {
+        e.preventDefault();
+        // 1. Vérifier le numéro de téléphone : exactement 8 chiffres
+        const telephoneRegex = /^[0-9]{8}$/;
 
-    // Vérifier si les deux mots de passe sont identiques
-    if (formData.password !== formData.confirmPassword) {
-      alert("Les mots de passe ne correspondent pas !");
-      return;
-    }
+        if (!telephoneRegex.test(formData.telephone)) {
+         alert("Le numéro de téléphone doit contenir exactement 8 chiffres !");
+         return;
+        }
 
-    // Pour le moment, simulation côté frontend uniquement
-    alert("Votre compte a été créé avec succès !");
+      // 2. Vérifier la longueur du mot de passe
+       if (formData.password.length < 8) {
+        alert("Le mot de passe doit contenir au moins 8 caractères !");
+        return;
+      }
 
-    navigate("/menu");
-    // Vider le formulaire après la validation
-    setFormData({
-      nom: "",
-      prenom: "",
-      username: "",
-      telephone: "",
-      password: "",
-      confirmPassword: ""
-    });
+  // 3. Vérifier la présence d'une lettre majuscule
+  if (!/[A-Z]/.test(formData.password)) {
+    alert("Le mot de passe doit contenir au moins une lettre majuscule !");
+    return;
   }
+
+  // 4. Vérifier la présence d'un chiffre
+  if (!/[0-9]/.test(formData.password)) {
+    alert("Le mot de passe doit contenir au moins un chiffre !");
+    return;
+  }
+
+  // 5. Vérifier que les deux mots de passe sont identiques
+  if (formData.password !== formData.confirmPassword) {
+    alert("Les mots de passe ne correspondent pas !");
+    return;
+  }
+
+  // 6. Simulation de création du compte (frontend uniquement)
+  alert("Votre compte a été créé avec succès !");
+
+  // Rediriger vers la page menu
+  navigate("/menu");
+
+  // Réinitialiser le formulaire
+  setFormData({
+    nom: "",
+    prenom: "",
+    username: "",
+    telephone: "",
+    password: "",
+    confirmPassword: ""
+  });
+}
+
 
   return (
     <div className={styles.signupPage}>
