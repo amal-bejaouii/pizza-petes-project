@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "./Login.css";
 
 function Login() {
-  const [email, setEmail] = useState("");
+  const [telephone, setTelephone] = useState("");
   const [password, setPassword] = useState("");
   const [erreur, setErreur] = useState("");
 
@@ -22,7 +22,7 @@ function Login() {
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
-            email: email,
+            telephone: telephone,
             password: password
           })
         }
@@ -36,7 +36,7 @@ function Login() {
         });
 
       } else if (response.status === 401) {
-        setErreur("Email ou mot de passe incorrect !");
+        setErreur("Numéro de téléphone ou mot de passe incorrect !");
       } else {
         setErreur("Une erreur est survenue.");
       }
@@ -53,12 +53,15 @@ function Login() {
         <h1>Connexion</h1>
         <p>Bienvenue chez Pizza Pete's</p>
 
-        <label>Adresse e-mail</label>
+        <label>Numéro de téléphone</label>
         <input
-          type="email"
-          placeholder="Votre adresse e-mail"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          type="tel"
+          inputMode="numeric"
+          placeholder="Votre numéro de téléphone"
+          value={telephone}
+          onChange={(e) => setTelephone(e.target.value)}
+          pattern="[0-9 +]{8,15}"
+          title="Entrez un numéro de téléphone valide (8 chiffres au minimum)"
           required
         />
 
