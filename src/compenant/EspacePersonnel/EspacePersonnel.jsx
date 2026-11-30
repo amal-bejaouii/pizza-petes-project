@@ -31,7 +31,10 @@ function EspacePersonnel() {
         <div className="espace-infos">
           <p><strong>Nom :</strong> {utilisateur.nom}</p>
           <p><strong>Prénom :</strong> {utilisateur.prenom}</p>
-          <p><strong>Email :</strong> {utilisateur.email}</p>
+          <p><strong>Téléphone :</strong> {utilisateur.telephone}</p>
+          {utilisateur.email && (
+            <p><strong>Email :</strong> {utilisateur.email}</p>
+          )}
         </div>
 
         <button onClick={() => navigate("/")}>
