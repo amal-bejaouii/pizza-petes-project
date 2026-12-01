@@ -1,12 +1,13 @@
-
 import "./PizzaList.css";
 import { Link } from "react-router-dom";
+
 import neptune from "../assets/images/thon.png";
 import margherita from "../assets/images/Margherita .png";
 import pepperoni from "../assets/images/pepperoni .png";
 import fromages from "../assets/images/fromage.png";
 
 function PizzaList() {
+
   const pizzas = [
     {
       id: 1,
@@ -38,11 +39,39 @@ function PizzaList() {
     }
   ];
 
+  function ajouterAuPanier(pizza) {
+    const panier = JSON.parse(
+      localStorage.getItem("panier") || "[]"
+    );
+
+    const pizzaExistante = panier.find(
+      (item) => item.id === pizza.id
+    );
+
+    if (pizzaExistante) {
+      pizzaExistante.quantite += 1;
+    } else {
+      panier.push({
+        ...pizza,
+        quantite: 1
+      });
+    }
+
+    localStorage.setItem(
+      "panier",
+      JSON.stringify(panier)
+    );
+
+    alert(pizza.nom + " ajoutée au panier !");
+  }
+
   return (
     <div className="pizza-container">
+
       <h1>Nos Pizzas</h1>
 
       <div className="pizza-list">
+
         {pizzas.map((pizza) => (
           <div className="pizza-card" key={pizza.id}>
 
@@ -59,16 +88,33 @@ function PizzaList() {
             <span className="pizza-price">
               {pizza.prix.toFixed(3)} DT
             </span>
-              <Link
+
+            <Link
               to={`/pizza/${pizza.id}`}
               className="details-btn"
             >
               Voir les détails
             </Link>
 
+            <button
+              className="ajouter-panier-btn"
+              onClick={() => ajouterAuPanier(pizza)}
+            >
+              Ajouter au panier
+            </button>
+
           </div>
         ))}
+
       </div>
+
+      <Link
+        to="/validation-commande"
+        className="voir-panier-btn"
+      >
+        Voir mon panier
+      </Link>
+
     </div>
   );
 }

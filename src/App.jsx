@@ -1,4 +1,5 @@
 import "./App.css";
+import { useState } from "react";
 
 import Header from "./compenant/header/header";
 import Accueil from "./compenant/accueil/accueil";
@@ -8,15 +9,15 @@ import Signup from "./compenant/signup/signup";
 import Login from "./compenant/Login/Login";
 import PizzaList from "./compenant/PizzaList";
 import EspacePersonnel from "./compenant/EspacePersonnel/EspacePersonnel";
+import ValidationCommande from "./compenant/ValidationCommande/ValidationCommande";
 
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useNavigate } from "react-router-dom";
 
 function HomePage() {
   return (
     <div className="app">
       <section className="hero">
         <div className="hero-overlay"></div>
-
         <Header />
         <Accueil />
       </section>
@@ -25,29 +26,146 @@ function HomePage() {
   );
 }
 
-// Page indépendante du menu des pizzas
 function MenuPage() {
   return (
     <div className="app">
       <Header />
-
       <PizzaList />
-
       <Footer />
     </div>
   );
 }
 
-// Composant principal de l'application
+function CommandePage() {
+
+  const navigate = useNavigate();
+
+  const [panier, setPanier] = useState(() => {
+    try {
+      return JSON.parse(
+        localStorage.getItem("panier") || "[]"
+      );
+    } catch {
+      return [];
+    }
+  });
+
+  const [confirmation, setConfirmation] = useState(null);
+
+  async function enregistrerCommande(panier) {
+
+    const response = await fetch(
+      "http://localhost:8080/api/commandes",
+      {
+        method: "POST",
+        credentials: "include",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+          panier: panier.map((pizza) => ({
+            id: pizza.id,
+            quantite: pizza.quantite
+          }))
+        })
+      }
+    );
+
+    if (response.status === 401) {
+      alert("Veuillez vous connecter pour valider votre commande.");
+
+      navigate("/login", {
+        state: { retour: "/validation-commande" }
+      });
+
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error("Erreur de validation");
+    }
+
+    const resultat = await response.json();
+
+    setConfirmation(resultat);
+
+    localStorage.removeItem("panier");
+    setPanier([]);
+  }
+
+  if (confirmation) {
+    return (
+      <div className="commande-container">
+        <div className="commande-box">
+
+          <h1 style={{ color: "green" }}>
+            ✓ Commande confirmée !
+          </h1>
+
+          <h2>Merci pour votre achat.</h2>
+
+          <p>
+            Numéro de commande : {confirmation.commandeId}
+          </p>
+
+          <div className="commande-total">
+            Total : {Number(confirmation.total).toFixed(3)} DT
+          </div>
+
+          <p>
+            Votre commande a été enregistrée avec succès.
+          </p>
+
+          <button
+            className="btn-valider"
+            onClick={() => navigate("/")}
+          >
+            Retour à l'accueil
+          </button>
+
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <ValidationCommande
+      panier={panier}
+      onRetour={() => navigate("/menu")}
+      onValider={enregistrerCommande}
+    />
+  );
+}
+
 function App() {
   return (
     <Routes>
+
       <Route path="/" element={<HomePage />} />
+
       <Route path="/signup" element={<Signup />} />
+
       <Route path="/login" element={<Login />} />
-      <Route path="/espace-personnel" element={<EspacePersonnel />} />
-      <Route path="/pizza/:id" element={<PizzaDetails />} />
+
+      <Route
+        path="/espace-personnel"
+        element={<EspacePersonnel />}
+      />
+
+      <Route
+        path="/pizza/:id"
+        element={<PizzaDetails />}
+      />
+
       <Route path="/menu" element={<MenuPage />} />
+
+      <Route
+        path="/validation-commande"
+        element={<CommandePage />}
+      />
+
     </Routes>
   );
 }
