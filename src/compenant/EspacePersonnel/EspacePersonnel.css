@@ -36,6 +36,28 @@
   text-align: left;
 }
 
+.espace-infos p {
+  margin: 12px 0;
+  color: #333;
+}
+
+.espace-infos label {
+  display: block;
+  margin-top: 12px;
+  margin-bottom: 6px;
+  font-weight: bold;
+  color: #333;
+}
+
+.espace-infos input {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  box-sizing: border-box;
+  font-size: 15px;
+}
+
 .espace-box button {
   width: 100%;
   padding: 13px;
@@ -50,4 +72,12 @@
 
 .espace-box button:hover {
   background-color: #b71c1c;
+}
+
+.espace-box button.btn-annuler {
+  background-color: #777;
+}
+
+.espace-box button.btn-annuler:hover {
+  background-color: #555;
 }

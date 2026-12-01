@@ -134,4 +134,93 @@ public class LoginController {
         );
     }
 
+
+    // Modifier les informations personnelles d'un utilisateur
+    @PutMapping("/profile/{id}")
+    public ResponseEntity<?> modifierProfil(
+            @PathVariable Integer id,
+            @RequestBody Map<String, String> data) {
+
+        // Recuperer les nouvelles informations
+        String nom = data.get("nom");
+        String prenom = data.get("prenom");
+        String username = data.get("username");
+        String telephone = data.get("telephone");
+
+        // Verifier que tous les champs sont remplis
+        if (nom == null || prenom == null || username == null
+                || telephone == null
+                || nom.isBlank() || prenom.isBlank()
+                || username.isBlank() || telephone.isBlank()) {
+
+            return ResponseEntity.badRequest().body(
+                Map.of("message", "Tous les champs sont obligatoires")
+            );
+        }
+
+        // Verifier le format du numero de telephone
+        String telephoneNettoye = telephone.replaceAll("[^0-9]", "");
+
+        if (!telephoneNettoye.matches("[0-9]{8}")) {
+            return ResponseEntity.badRequest().body(
+                Map.of("message", "Numero de telephone invalide")
+            );
+        }
+
+        // Verifier que le username et le telephone
+        // ne sont pas deja utilises par un autre utilisateur
+        String checkSql = """
+            SELECT COUNT(*)
+            FROM utilisateurs
+            WHERE (username = ? OR telephone = ?)
+            AND id <> ?
+            """;
+
+        Integer count = jdbcTemplate.queryForObject(
+            checkSql,
+            Integer.class,
+            username.trim(),
+            telephoneNettoye,
+            id
+        );
+
+        if (count != null && count > 0) {
+            return ResponseEntity.status(409).body(
+                Map.of("message", "Username ou telephone deja utilise")
+            );
+        }
+
+        // Mettre a jour les informations dans PostgreSQL
+        String updateSql = """
+            UPDATE utilisateurs
+            SET nom = ?, prenom = ?, username = ?, telephone = ?
+            WHERE id = ?
+            """;
+
+        int lignesModifiees = jdbcTemplate.update(
+            updateSql,
+            nom.trim(),
+            prenom.trim(),
+            username.trim(),
+            telephoneNettoye,
+            id
+        );
+
+        // Verifier si l'utilisateur existe
+        if (lignesModifiees == 0) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(
+            Map.of(
+                "message", "Profil modifie avec succes",
+                "id", id,
+                "nom", nom.trim(),
+                "prenom", prenom.trim(),
+                "username", username.trim(),
+                "telephone", telephoneNettoye
+            )
+        );
+    }
+
 }
