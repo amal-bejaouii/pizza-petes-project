@@ -78,7 +78,6 @@ CREATE TABLE public.utilisateurs (
     nom character varying(100) NOT NULL,
     prenom character varying(100) NOT NULL,
     username character varying(100) NOT NULL,
-    email character varying(150) NOT NULL,
     telephone character varying(20),
     password_hash character varying(255) NOT NULL
 );
@@ -153,14 +152,6 @@ ALTER TABLE ONLY public.pizzas
 
 
 --
--- Name: utilisateurs utilisateurs_email_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.utilisateurs
-    ADD CONSTRAINT utilisateurs_email_key UNIQUE (email);
-
-
---
 -- Name: utilisateurs utilisateurs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -174,6 +165,10 @@ ALTER TABLE ONLY public.utilisateurs
 
 ALTER TABLE ONLY public.utilisateurs
     ADD CONSTRAINT utilisateurs_username_key UNIQUE (username);
+
+-- Chaque numero de telephone doit etre unique
+ALTER TABLE ONLY public.utilisateurs
+    ADD CONSTRAINT utilisateurs_telephone_key UNIQUE (telephone);
 
 
 --
