@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import "./Login.css";
 
 function Login() {
@@ -8,6 +8,7 @@ function Login() {
   const [erreur, setErreur] = useState("");
 
   const navigate = useNavigate();
+  const location = useLocation();
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -18,12 +19,13 @@ function Login() {
         "http://localhost:8080/api/login",
         {
           method: "POST",
+          credentials: "include",
           headers: {
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
-            telephone: telephone,
-            password: password
+            telephone,
+            password
           })
         }
       );
@@ -31,9 +33,14 @@ function Login() {
       if (response.ok) {
         const utilisateur = await response.json();
 
-        navigate("/espace-personnel", {
-          state: { utilisateur }
-        });
+        if (location.state?.retour === "/validation-commande") {
+          navigate("/validation-commande", { replace: true });
+        } else {
+          navigate("/espace-personnel", {
+            state: { utilisateur },
+            replace: true
+          });
+        }
 
       } else if (response.status === 401) {
         setErreur("Numéro de téléphone ou mot de passe incorrect !");
@@ -54,6 +61,7 @@ function Login() {
         <p>Bienvenue chez Pizza Pete's</p>
 
         <label>Numéro de téléphone</label>
+
         <input
           type="tel"
           inputMode="numeric"
@@ -66,6 +74,7 @@ function Login() {
         />
 
         <label>Mot de passe</label>
+
         <input
           type="password"
           placeholder="Votre mot de passe"
