@@ -3,14 +3,18 @@ package com.pizzapetes.backend;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
+import jakarta.servlet.http.HttpSession;
 import java.util.Map;
 import java.util.List;
 
 @RestController
-@CrossOrigin(origins = {
-    "http://localhost:5173",
-    "http://localhost:5174"
-})
+@CrossOrigin(
+    origins = {
+        "http://localhost:5173",
+        "http://localhost:5174"
+    },
+    allowCredentials = "true"   // necessaire pour la session (credentials: "include")
+)
 @RequestMapping("/api")
 public class LoginController {
 
@@ -22,7 +26,8 @@ public class LoginController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(
-            @RequestBody Map<String, String> data) {
+            @RequestBody Map<String, String> data,
+            HttpSession session) {
 
         String telephone = data.get("telephone");
         String password = data.get("password");
@@ -59,9 +64,20 @@ public class LoginController {
             );
         }
 
+        // Memoriser l'utilisateur connecte dans la session
+        // (CommandeController lit "utilisateurId" pour valider la commande)
+        session.setAttribute("utilisateurId", users.get(0).get("id"));
+
         return ResponseEntity.ok(users.get(0));
     }
-    
+
+    // Deconnexion : on supprime la session
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(HttpSession session) {
+        session.invalidate();
+        return ResponseEntity.ok(Map.of("message", "Deconnecte"));
+    }
+
     // Inscription d'un nouvel utilisateur
     @PostMapping("/signup")
     public ResponseEntity<?> signup(
