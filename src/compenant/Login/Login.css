@@ -1,58 +1,89 @@
 .login-container {
-  min-height: 80vh;
+  min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #fff5ed;
+  padding: 40px 20px;
+  box-sizing: border-box;
+
+  background-image:
+    linear-gradient(rgba(35, 0, 0, 0.72),
+                    rgba(35, 0, 0, 0.82)),
+    url("../../assets/wallpaper.jpeg");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
+/* Boîte du formulaire */
 .login-form {
-  background-color: white;
+  width: 420px;
+  max-width: 100%;
   padding: 35px;
-  width: 380px;
-  max-width: 90%;
   box-sizing: border-box;
-  border-radius: 15px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+
+  background: rgba(45, 10, 12, 0.94);
+  border: 1px solid rgba(255, 215, 150, 0.4);
+  border-radius: 16px;
+
+  color: white;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5);
 }
 
 .login-form h1 {
   text-align: center;
-  color: #d32f2f;
+  color: #f8d28a;
+  font-family: Georgia, serif;
 }
 
 .login-form p {
   text-align: center;
-  color: #777;
+  color: #eee;
   margin-bottom: 25px;
 }
 
 .login-form label {
   display: block;
   margin-bottom: 8px;
-  font-weight: bold;
+  font-weight: 600;
+  color: #f8d28a;
 }
 
 .login-form input {
   width: 100%;
-  padding: 12px;
+  padding: 12px 14px;
   margin-bottom: 20px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
   box-sizing: border-box;
+
+  background: #fffaf5;
+  color: #2b1111;
+  border: 1px solid #a77b64;
+  border-radius: 7px;
+  outline: none;
+  font-size: 15px;
+}
+
+.login-form input:focus {
+  border: 2px solid #e8b95f;
 }
 
 .login-form button {
   width: 100%;
   padding: 13px;
-  background-color: #d32f2f;
+
+  background-color: #bd202e;
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 7px;
+
   font-size: 17px;
+  font-weight: bold;
   cursor: pointer;
+  transition: 0.3s;
 }
 
 .login-form button:hover {
-  background-color: #b71c1c;
+  background-color: #e0ae59;
+  color: #321010;
 }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./ValidationCommande.css";
 
-function ValidationCommande({ panier = [], onRetour, onValider }) {
+function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuantite, onSupprimer }) {
 
   const [erreur, setErreur] = useState("");
   const [chargement, setChargement] = useState(false);
@@ -57,6 +57,7 @@ function ValidationCommande({ panier = [], onRetour, onValider }) {
                 <th>Prix</th>
                 <th>Quantité</th>
                 <th>Sous-total</th>
+                <th></th>
               </tr>
             </thead>
 
@@ -69,13 +70,48 @@ function ValidationCommande({ panier = [], onRetour, onValider }) {
                     {Number(pizza.prix).toFixed(3)} DT
                   </td>
 
-                  <td>{pizza.quantite}</td>
+                  <td>
+                    <div className="quantite-controle">
+                      <button
+                        type="button"
+                        onClick={() => onModifierQuantite(pizza.id, -1)}
+                        disabled={pizza.quantite <= 1}
+                      >
+                        -
+                      </button>
+
+                      <span>{pizza.quantite}</span>
+
+                      <button
+                        type="button"
+                        onClick={() => onModifierQuantite(pizza.id, 1)}
+                     >
+                       +
+                     </button>
+
+                    </div>
+                 </td>
 
                   <td>
                     {(Number(pizza.prix) *
                       pizza.quantite).toFixed(3)} DT
                   </td>
+                                    <td>
+                    {(Number(pizza.prix) *
+                      pizza.quantite).toFixed(3)} DT
+                  </td>
+
+                  <td>
+                    <button
+                      type="button"
+                      className="btn-supprimer"
+                      onClick={() => onSupprimer(pizza.id)}
+                    >
+                      ❌
+                    </button>
+                  </td>
                 </tr>
+                
               ))}
             </tbody>
 
@@ -104,7 +140,7 @@ function ValidationCommande({ panier = [], onRetour, onValider }) {
           className="btn-retour"
           onClick={onRetour}
         >
-          Retour au panier
+          Retour au menu
         </button>
 
       </div>

@@ -1,11 +1,21 @@
-
+/* Zone des pizzas avec le même fond rouge que « Créer un compte » */
 .pizza-container {
   padding: 40px 20px;
   text-align: center;
+
+  background-image:
+    linear-gradient(rgba(35, 0, 0, 0.72),
+                    rgba(35, 0, 0, 0.82)),
+    url("../assets/wallpaper.jpeg");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .pizza-container h1 {
-  color: #d32f2f;
+  color: #f8d28a;
+  font-family: Georgia, serif;
   font-size: 36px;
   margin-bottom: 30px;
 }
@@ -18,11 +28,13 @@
   margin: auto;
 }
 
+/* Cartes sombres avec bordure dorée */
 .pizza-card {
-  background-color: white;
+  background: rgba(45, 10, 12, 0.94);
+  border: 1px solid rgba(255, 215, 150, 0.4);
   border-radius: 15px;
   padding: 20px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5);
   transition: transform 0.3s;
 }
 
@@ -39,27 +51,30 @@
 }
 
 .pizza-card h2 {
-  color: #333;
+  color: #f8d28a;
   font-size: 23px;
 }
 
 .pizza-card p {
-  color: #666;
+  color: #eee;
   font-size: 15px;
 }
 
 .pizza-price {
   display: block;
-  color: #d32f2f;
+  color: #f8d28a;
   font-size: 22px;
   font-weight: bold;
   margin-top: 20px;
 }
+
+/* Bouton « Voir les détails » */
 .details-btn {
   display: inline-block;
   padding: 12px 22px;
-  background-color: #b51f2b;
-  color: white;
+  background: transparent;
+  color: #f8d28a;
+  border: 1px solid rgba(255, 215, 150, 0.6);
   text-decoration: none;
   border-radius: 7px;
   font-weight: bold;
@@ -67,20 +82,15 @@
 }
 
 .details-btn:hover {
-  background-color: #86151e;
+  background: rgba(255, 215, 150, 0.15);
   transform: translateY(-3px);
 }
 
-
-@media (max-width: 600px) {
-  .pizza-list {
-    grid-template-columns: 1fr;
-  }
-}
+/* Bouton « Ajouter au panier » */
 .ajouter-panier-btn {
   display: block;
   width: 100%;
-  background-color: #d32f2f;
+  background-color: #bd202e;
   color: white;
   padding: 12px;
   border: none;
@@ -89,14 +99,18 @@
   font-weight: bold;
   cursor: pointer;
   margin-top: 12px;
+  transition: 0.3s;
 }
 
 .ajouter-panier-btn:hover {
-  background-color: #b71c1c;
+  background-color: #e0ae59;
+  color: #321010;
 }
+
+/* Bouton « Voir mon panier » */
 .voir-panier-btn {
   display: inline-block;
-  background-color: #d32f2f;
+  background-color: #bd202e;
   color: white;
   padding: 15px 35px;
   border-radius: 8px;
@@ -104,9 +118,16 @@
   font-size: 18px;
   font-weight: bold;
   margin: 30px auto;
+  transition: 0.3s;
 }
 
 .voir-panier-btn:hover {
-  background-color: #b71c1c;
-  color: white;
+  background-color: #e0ae59;
+  color: #321010;
+}
+
+@media (max-width: 600px) {
+  .pizza-list {
+    grid-template-columns: 1fr;
+  }
 }

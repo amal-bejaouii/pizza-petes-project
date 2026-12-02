@@ -9,15 +9,11 @@
   justify-content: space-between;
   align-items: center;
 
-  /* Nouveau background du Header */
-  background: rgba(45, 10, 15, 0.75);
+  /* Rouge foncé uni, même thème que les cartes */
+  background: #2d0a0c;
 
-  /* Effet blur */
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-
-  /* Petite séparation avec le body */
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  /* Fine bordure dorée en bas */
+  border-bottom: 1px solid rgba(255, 215, 150, 0.4);
 }
 
 
@@ -79,14 +75,7 @@
     gap: 20px;
   }
 
-  .navbar {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 15px;
-  }
-
-  .navbar a {
-    font-size: 13px;
-  }
-
+  .navbar a:hover {
+  color: #f8d28a;
+}
 }
