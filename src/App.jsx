@@ -94,6 +94,35 @@ function CommandePage() {
     localStorage.removeItem("panier");
     setPanier([]);
   }
+  // Modifier la quantité d'une pizza dans le panier
+  function modifierQuantite(id, variation) {
+     const nouveauPanier = panier.map((pizza) => {
+        if (pizza.id === id) {
+        return {
+           ...pizza,
+              quantite: Math.max(1, pizza.quantite + variation)
+          };
+       }
+       return pizza;
+   });
+   setPanier(nouveauPanier);
+    // Enregistrer le panier modifié dans localStorage
+    localStorage.setItem(
+      "panier",
+       JSON.stringify(nouveauPanier)
+      );
+ }
+   // Supprimer une pizza du panier
+  function supprimerPizza(id) {
+    const nouveauPanier = panier.filter((pizza) => pizza.id !== id);
+
+    setPanier(nouveauPanier);
+
+    localStorage.setItem(
+      "panier",
+      JSON.stringify(nouveauPanier)
+    );
+  }
 
   if (confirmation) {
     return (
@@ -132,11 +161,13 @@ function CommandePage() {
 
   return (
     <ValidationCommande
-      panier={panier}
-      onRetour={() => navigate("/menu")}
-      onValider={enregistrerCommande}
-    />
-  );
+    panier={panier}
+    onRetour={() => navigate("/menu")}
+    onValider={enregistrerCommande}
+    onModifierQuantite={modifierQuantite}
+    onSupprimer={supprimerPizza}
+  />
+);
 }
 
 function App() {
