@@ -10,7 +10,11 @@ import Login from "./compenant/Login/Login";
 import PizzaList from "./compenant/PizzaList";
 import EspacePersonnel from "./compenant/EspacePersonnel/EspacePersonnel";
 import ValidationCommande from "./compenant/ValidationCommande/ValidationCommande";
+import LoginLivreur from "./compenant/livreur/LoginLivreur";
+import EspaceLivreur from "./compenant/livreur/espacelivreur";
 
+import LoginAdmin from "./compenant/Admin/LoginAdmin";
+import EspaceAdmin from "./compenant/Admin/EspaceAdmin";
 import { Routes, Route, useNavigate } from "react-router-dom";
 
 function HomePage() {
@@ -196,6 +200,25 @@ function App() {
         path="/validation-commande"
         element={<CommandePage />}
       />
+      <Route
+  path="/login-livreur"
+  element={<LoginLivreur />}
+/>
+
+<Route
+  path="/espace-livreur"
+  element={<EspaceLivreur />}
+/>
+
+<Route
+  path="/login-admin"
+  element={<LoginAdmin />}
+/>
+
+<Route
+  path="/espace-admin"
+  element={<EspaceAdmin />}
+/>
 
     </Routes>
   );
