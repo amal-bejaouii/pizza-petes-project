@@ -67,7 +67,8 @@ public class LoginController {
         // Memoriser l'utilisateur connecte dans la session
         // (CommandeController lit "utilisateurId" pour valider la commande)
         session.setAttribute("utilisateurId", users.get(0).get("id"));
-
+        // Définir le rôle du client
+        session.setAttribute("role", "CLIENT");
         return ResponseEntity.ok(users.get(0));
     }
 

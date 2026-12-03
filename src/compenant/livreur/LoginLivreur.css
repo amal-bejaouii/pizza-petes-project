@@ -1,0 +1,93 @@
+
+.livreur-login-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 15px;
+  background: linear-gradient(135deg, #fff1e8, #f5d8c9);
+  font-family: Arial, sans-serif;
+}
+
+.livreur-login-box {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(50, 0, 0, 0.15);
+}
+
+.livreur-logo {
+  font-size: 48px;
+  text-align: center;
+}
+
+.livreur-login-box h1 {
+  text-align: center;
+  color: #420b10;
+  font-family: Georgia, serif;
+}
+
+.livreur-login-box h2 {
+  text-align: center;
+  color: #a3232b;
+  margin-top: 25px;
+}
+
+.livreur-login-box > p {
+  text-align: center;
+  color: #777;
+  margin-bottom: 25px;
+}
+
+.livreur-login-box label {
+  display: block;
+  margin: 18px 0 8px;
+  font-weight: bold;
+  color: #420b10;
+}
+
+.livreur-login-box input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.livreur-login-box input:focus {
+  outline: none;
+  border-color: #a3232b;
+}
+
+.livreur-login-box button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 22px;
+  background: #420b10;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.livreur-login-box button:hover {
+  background: #a3232b;
+}
+
+.livreur-login-box button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.livreur-login-box .livreur-login-back {
+  background: #d9a441;
+  color: #420b10;
+}
+
+.livreur-login-error {
+  color: red;
+  font-size: 14px;
+}

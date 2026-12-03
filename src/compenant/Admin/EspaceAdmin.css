@@ -1,0 +1,126 @@
+
+.admin-dashboard {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 35px 15px;
+  background: linear-gradient(135deg, #fff1e8, #f5d8c9);
+  font-family: Arial, sans-serif;
+}
+
+.admin-dashboard-box {
+  width: 100%;
+  max-width: 700px;
+  padding: 40px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(50, 0, 0, 0.15);
+}
+
+.admin-dashboard-box h1 {
+  text-align: center;
+  color: #420b10;
+  font-family: Georgia, serif;
+}
+
+.admin-dashboard-box h2 {
+  text-align: center;
+  color: #a3232b;
+  margin: 25px 0;
+}
+
+.admin-welcome {
+  text-align: center;
+  font-size: 21px;
+  font-weight: bold;
+  color: #420b10;
+  margin-bottom: 15px;
+}
+
+.admin-description {
+  text-align: center;
+  color: #777;
+}
+
+.admin-informations {
+  background: #fff5eb;
+  padding: 22px;
+  border-radius: 12px;
+  margin-top: 25px;
+}
+
+.admin-informations h3,
+.admin-actions h3 {
+  color: #a3232b;
+  margin-bottom: 20px;
+}
+
+.admin-informations p {
+  margin: 14px 0;
+  color: #420b10;
+}
+
+.admin-actions {
+  margin-top: 25px;
+  padding: 22px;
+  border: 1px solid #eee;
+  border-radius: 12px;
+}
+
+.admin-actions button {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border: none;
+  border-radius: 8px;
+  background: #fff0e5;
+  color: #420b10;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.admin-actions button:hover {
+  background: #f1d5c4;
+}
+
+.admin-logout,
+.admin-home {
+  width: 100%;
+  padding: 14px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.admin-logout {
+  background: #420b10;
+  color: white;
+}
+
+.admin-logout:hover {
+  background: #a3232b;
+}
+
+.admin-home {
+  background: #d9a441;
+  color: #420b10;
+}
+
+.admin-error {
+  text-align: center;
+  color: red;
+}
+
+.admin-loading {
+  text-align: center;
+  padding: 50px;
+}
+
+@media (max-width: 550px) {
+  .admin-dashboard-box {
+    padding: 22px;
+  }
+}
