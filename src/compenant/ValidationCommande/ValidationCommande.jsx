@@ -6,6 +6,16 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
   const [erreur, setErreur] = useState("");
   const [chargement, setChargement] = useState(false);
 
+  // US09 : mode de réception et adresse de livraison
+  const [modeReception, setModeReception] = useState("");
+  const [rue, setRue] = useState("");
+  const [ville, setVille] = useState("");
+
+  const adresseLivraison =
+    modeReception === "LIVRAISON"
+      ? [rue.trim(), ville.trim()].filter(Boolean).join(", ")
+      : "";
+
   // Calculer le montant total
   const total = panier.reduce(
     (somme, pizza) =>
@@ -22,6 +32,16 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
       return;
     }
 
+    if (!modeReception) {
+      setErreur("Veuillez choisir un mode de réception.");
+      return;
+    }
+
+    if (modeReception === "LIVRAISON" && (!rue.trim() || !ville.trim())) {
+      setErreur("Veuillez saisir votre adresse et votre ville.");
+      return;
+    }
+
     if (!onValider) {
       setErreur("Le service de commande n'est pas encore connecté.");
       return;
@@ -29,7 +49,7 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
 
     try {
       setChargement(true);
-      await onValider(panier);
+      await onValider(panier, modeReception, adresseLivraison);
     } catch {
       setErreur("Impossible de valider la commande.");
     } finally {
@@ -96,11 +116,6 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
                     {(Number(pizza.prix) *
                       pizza.quantite).toFixed(3)} DT
                   </td>
-                                    <td>
-                    {(Number(pizza.prix) *
-                      pizza.quantite).toFixed(3)} DT
-                  </td>
-
                   <td>
                     <button
                       type="button"
@@ -116,6 +131,61 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
             </tbody>
 
           </table>
+        )}
+
+        <fieldset className="reception">
+          <legend>Mode de réception</legend>
+
+          <label>
+            <input
+              type="radio"
+              name="modeReception"
+              value="LIVRAISON"
+              checked={modeReception === "LIVRAISON"}
+              onChange={(e) => setModeReception(e.target.value)}
+            />
+            Livraison à domicile
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="modeReception"
+              value="RETRAIT"
+              checked={modeReception === "RETRAIT"}
+              onChange={(e) => setModeReception(e.target.value)}
+            />
+            Retrait sur place
+          </label>
+        </fieldset>
+
+        {modeReception === "LIVRAISON" && (
+          <div className="adresse-livraison">
+            <input
+              type="text"
+              placeholder="Adresse (numéro et rue)"
+              aria-label="Adresse"
+              maxLength={150}
+              value={rue}
+              onChange={(e) => setRue(e.target.value)}
+            />
+            <input
+              type="text"
+              placeholder="Ville"
+              aria-label="Ville"
+              maxLength={80}
+              value={ville}
+              onChange={(e) => setVille(e.target.value)}
+            />
+          </div>
+        )}
+
+        {modeReception && (
+          <p className="reception-recap">
+            {modeReception === "LIVRAISON"
+              ? `Livraison à : ${adresseLivraison || "adresse à saisir"}`
+              : "Vous retirerez votre commande sur place."}
+          </p>
         )}
 
         <div className="commande-total">
