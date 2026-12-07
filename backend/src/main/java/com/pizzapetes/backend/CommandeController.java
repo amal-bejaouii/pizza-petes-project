@@ -31,7 +31,10 @@ public class CommandeController {
 
     public record Article(Integer id, Integer quantite) {}
 
-    public record CommandeRequest(List<Article> panier) {}
+    public record CommandeRequest(
+            List<Article> panier,
+            String modeReception,
+            String adresseLivraison) {}
 
     @PostMapping("/commandes")
     @Transactional
@@ -54,6 +57,31 @@ public class CommandeController {
                 HttpStatus.BAD_REQUEST,
                 "Panier vide"
             );
+        }
+
+        String mode = data.modeReception();
+
+        if (!"LIVRAISON".equals(mode) && !"RETRAIT".equals(mode)) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Mode de reception invalide"
+            );
+        }
+
+        // L'adresse n'est conservee que pour une livraison
+        String adresse = null;
+
+        if ("LIVRAISON".equals(mode)) {
+            adresse = data.adresseLivraison() == null
+                ? ""
+                : data.adresseLivraison().trim();
+
+            if (adresse.isEmpty() || adresse.length() > 255) {
+                throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Adresse de livraison invalide"
+                );
+            }
         }
 
         BigDecimal total = BigDecimal.ZERO;
@@ -100,13 +128,16 @@ public class CommandeController {
         Integer commandeId = jdbcTemplate.queryForObject(
             """
             INSERT INTO commandes
-            (utilisateur_id, montant_total, statut)
-            VALUES (?, ?, 'Confirmee')
+            (utilisateur_id, montant_total, statut,
+             mode_reception, adresse_livraison)
+            VALUES (?, ?, 'Confirmee', ?, ?)
             RETURNING id
             """,
             Integer.class,
             utilisateurId,
-            total
+            total,
+            mode,
+            adresse
         );
 
         for (int i = 0; i < data.panier().size(); i++) {
@@ -129,7 +160,9 @@ public class CommandeController {
         return Map.of(
             "message", "Commande confirmee avec succes",
             "commandeId", commandeId,
-            "total", total
+            "total", total,
+            "modeReception", mode,
+            "adresseLivraison", adresse == null ? "" : adresse
         );
     }
 }

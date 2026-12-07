@@ -56,7 +56,7 @@ function CommandePage() {
 
   const [confirmation, setConfirmation] = useState(null);
 
-  async function enregistrerCommande(panier) {
+  async function enregistrerCommande(panier, modeReception, adresseLivraison) {
 
     const response = await fetch(
       "http://localhost:8080/api/commandes",
@@ -72,7 +72,9 @@ function CommandePage() {
           panier: panier.map((pizza) => ({
             id: pizza.id,
             quantite: pizza.quantite
-          }))
+          })),
+          modeReception,
+          adresseLivraison
         })
       }
     );
@@ -142,6 +144,17 @@ function CommandePage() {
           <p>
             Numéro de commande : {confirmation.commandeId}
           </p>
+
+          <p>
+            Mode de réception :{" "}
+            {confirmation.modeReception === "LIVRAISON"
+              ? "Livraison à domicile"
+              : "Retrait sur place"}
+          </p>
+
+          {confirmation.modeReception === "LIVRAISON" && (
+            <p>Adresse : {confirmation.adresseLivraison}</p>
+          )}
 
           <div className="commande-total">
             Total : {Number(confirmation.total).toFixed(3)} DT
