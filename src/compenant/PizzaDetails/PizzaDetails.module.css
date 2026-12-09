@@ -262,3 +262,166 @@
   }
 
 }
+
+/* =================================
+   PERSONNALISATION DE LA PIZZA
+================================= */
+
+.customisation {
+  width: 100%;
+  margin-top: 30px;
+  padding: 25px;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(248, 210, 138, 0.35);
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+.customisation h2 {
+  color: #f8d28a;
+  font-family: Georgia, serif;
+  font-size: 25px;
+  margin-bottom: 25px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(248, 210, 138, 0.3);
+}
+
+.customisation h3 {
+  color: #e0ae59;
+  font-size: 17px;
+  margin: 25px 0 15px;
+}
+
+.customisation p {
+  color: #eee;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+/* Cartes de sélection */
+
+.optionCard,
+.garnitureCard {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  margin: 10px 0 !important;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(248, 210, 138, 0.25);
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.optionCard:hover,
+.garnitureCard:hover {
+  background: rgba(224, 174, 89, 0.12);
+  border-color: #e0ae59;
+  transform: translateY(-2px);
+}
+
+/* Option sélectionnée */
+
+.optionCard:has(input:checked),
+.garnitureCard:has(input:checked) {
+  background: rgba(189, 32, 46, 0.25);
+  border: 1px solid #e0ae59;
+  color: #f8d28a;
+  font-weight: bold;
+  box-shadow: 0 3px 12px rgba(224, 174, 89, 0.12);
+}
+
+.optionCard input,
+.garnitureCard input {
+  width: 18px;
+  height: 18px;
+  accent-color: #bd202e;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Prix personnalisé */
+
+.customPrice {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 25px;
+  padding: 22px;
+  background: rgba(224, 174, 89, 0.10);
+  border: 1px solid rgba(248, 210, 138, 0.5);
+  border-left: 5px solid #e0ae59;
+  border-radius: 12px;
+  color: #eee;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 2;
+}
+
+.customPrice br + * {
+  color: #f8d28a;
+}
+
+/* Bouton ajouter au panier */
+
+.addCartBtn {
+  width: 100%;
+  padding: 15px 22px;
+  margin-top: 18px;
+  background: linear-gradient(135deg, #bd202e, #8f101d);
+  color: white;
+  border: 1px solid rgba(248, 210, 138, 0.4);
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.addCartBtn:hover {
+  background: linear-gradient(135deg, #e0ae59, #c18b36);
+  color: #321010;
+  transform: translateY(-3px);
+  box-shadow: 0 7px 18px rgba(224, 174, 89, 0.25);
+}
+
+.addCartBtn:active {
+  transform: scale(0.98);
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .customisation {
+    padding: 18px;
+  }
+
+  .customisation h2 {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .customisation {
+    padding: 14px;
+  }
+
+  .optionCard,
+  .garnitureCard {
+    padding: 12px;
+    font-size: 14px;
+  }
+
+  .customPrice {
+    padding: 15px;
+    font-size: 15px;
+  }
+
+  .addCartBtn {
+    font-size: 15px;
+  }
+}

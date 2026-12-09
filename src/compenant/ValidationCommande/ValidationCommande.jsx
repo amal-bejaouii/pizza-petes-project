@@ -83,8 +83,23 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
 
             <tbody>
               {panier.map((pizza) => (
-                <tr key={pizza.id}>
-                  <td>{pizza.nom}</td>
+                <tr key={pizza.cartId || pizza.id}>
+                  <td>
+                    <strong>{pizza.nom}</strong>
+
+                      <br />
+                        <small>Taille : {pizza.taille || "Moyenne"}</small>
+
+                      <br />
+                        <small>Pâte : {pizza.pate || "Fine"}</small>
+
+                      <br />
+                        <small>
+                            Garnitures : {pizza.garnitures?.length
+                            ? pizza.garnitures.join(", ")
+                            : "Aucune"}
+                        </small>
+                    </td>
 
                   <td>
                     {Number(pizza.prix).toFixed(3)} DT
@@ -94,8 +109,7 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
                     <div className="quantite-controle">
                       <button
                         type="button"
-                        onClick={() => onModifierQuantite(pizza.id, -1)}
-                        disabled={pizza.quantite <= 1}
+                          onClick={() => onModifierQuantite(pizza.cartId || pizza.id, -1)}                        disabled={pizza.quantite <= 1}
                       >
                         -
                       </button>
@@ -104,7 +118,7 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
 
                       <button
                         type="button"
-                        onClick={() => onModifierQuantite(pizza.id, 1)}
+                        onClick={() => onModifierQuantite(pizza.cartId || pizza.id, 1)}
                      >
                        +
                      </button>
@@ -120,7 +134,7 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
                     <button
                       type="button"
                       className="btn-supprimer"
-                      onClick={() => onSupprimer(pizza.id)}
+                      onClick={() => onSupprimer(pizza.cartId || pizza.id)}
                     >
                       ❌
                     </button>

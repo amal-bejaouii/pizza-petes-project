@@ -71,7 +71,10 @@ function CommandePage() {
         body: JSON.stringify({
           panier: panier.map((pizza) => ({
             id: pizza.id,
-            quantite: pizza.quantite
+            quantite: pizza.quantite,
+            taille: pizza.taille,
+            pate: pizza.pate,
+            garnitures: pizza.garnitures || []
           })),
           modeReception,
           adresseLivraison
@@ -103,7 +106,7 @@ function CommandePage() {
   // Modifier la quantité d'une pizza dans le panier
   function modifierQuantite(id, variation) {
      const nouveauPanier = panier.map((pizza) => {
-        if (pizza.id === id) {
+        if ((pizza.cartId || pizza.id) === id) {
         return {
            ...pizza,
               quantite: Math.max(1, pizza.quantite + variation)
@@ -120,7 +123,9 @@ function CommandePage() {
  }
    // Supprimer une pizza du panier
   function supprimerPizza(id) {
-    const nouveauPanier = panier.filter((pizza) => pizza.id !== id);
+   const nouveauPanier = panier.filter(
+  (pizza) => (pizza.cartId || pizza.id) !== id
+  );
 
     setPanier(nouveauPanier);
 
