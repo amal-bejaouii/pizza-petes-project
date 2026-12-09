@@ -72,7 +72,9 @@ function EspacePersonnel() {
         <button onClick={() => navigate("/menu")}>
           Commander une pizza
         </button>
-
+        <button onClick={() => navigate("/historique-commandes")}>
+          Historique de mes commandes
+        </button>
         <button onClick={deconnexion}>
           Se déconnecter
         </button>

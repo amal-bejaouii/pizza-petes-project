@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
-
+import java.util.HashMap;
 import jakarta.servlet.http.HttpSession;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -286,4 +286,80 @@ public class CommandeController {
             "adresseLivraison", adresse == null ? "" : adresse
         );
     }
+    // Historique des commandes du client connecté
+@GetMapping("/commandes/mes-commandes")
+public List<Map<String, Object>> historiqueCommandes(
+    HttpSession session
+) {
+
+    Integer utilisateurId =
+        (Integer) session.getAttribute("utilisateurId");
+
+    if (utilisateurId == null) {
+        throw new ResponseStatusException(
+            HttpStatus.UNAUTHORIZED,
+            "Veuillez vous connecter"
+        );
+    }
+
+    // Récupérer les commandes du client, de la plus récente à la plus ancienne
+    List<Map<String, Object>> commandes = jdbcTemplate.query(
+        """
+        SELECT id, date_command, montant_total, statut,
+               mode_reception, adresse_livraison
+        FROM commandes
+        WHERE utilisateur_id = ?
+        ORDER BY date_command DESC
+        """,
+        (rs, rowNum) -> {
+            Map<String, Object> commande = new HashMap<>();
+
+            commande.put("id", rs.getInt("id"));
+            commande.put("date", rs.getTimestamp("date_command"));
+            commande.put("total", rs.getBigDecimal("montant_total"));
+            commande.put("statut", rs.getString("statut"));
+            commande.put("modeReception", rs.getString("mode_reception"));
+            commande.put("adresseLivraison", rs.getString("adresse_livraison"));
+
+            return commande;
+        },
+        utilisateurId
+    );
+
+    // Récupérer les détails de chaque commande
+    for (Map<String, Object> commande : commandes) {
+
+        Integer commandeId = (Integer) commande.get("id");
+
+        List<Map<String, Object>> details = jdbcTemplate.query(
+            """
+            SELECT dc.pizza_id, p.nom AS pizza_nom,
+                   dc.quantite, dc.prix_unitaire,
+                   dc.taille, dc.pate, dc.garnitures
+            FROM details_commande dc
+            JOIN pizzas p ON p.id = dc.pizza_id
+            WHERE dc.commande_id = ?
+            ORDER BY dc.id
+            """,
+            (rs, rowNum) -> {
+                Map<String, Object> detail = new HashMap<>();
+
+                detail.put("pizzaId", rs.getInt("pizza_id"));
+                detail.put("pizzaNom", rs.getString("pizza_nom"));
+                detail.put("quantite", rs.getInt("quantite"));
+                detail.put("prixUnitaire", rs.getBigDecimal("prix_unitaire"));
+                detail.put("taille", rs.getString("taille"));
+                detail.put("pate", rs.getString("pate"));
+                detail.put("garnitures", rs.getString("garnitures"));
+
+                return detail;
+            },
+            commandeId
+        );
+
+        commande.put("details", details);
+    }
+
+    return commandes;
+}
 }

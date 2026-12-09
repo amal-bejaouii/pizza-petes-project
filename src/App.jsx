@@ -1,6 +1,6 @@
 import "./App.css";
 import { useState } from "react";
-
+import HistoriqueCommandes from "./compenant/HistoriqueCommandes/HistoriqueCommandes";
 import Header from "./compenant/header/header";
 import Accueil from "./compenant/accueil/accueil";
 import Footer from "./compenant/footer/footer";
@@ -236,6 +236,10 @@ function App() {
 <Route
   path="/espace-admin"
   element={<EspaceAdmin />}
+/>
+<Route
+  path="/historique-commandes"
+  element={<HistoriqueCommandes />}
 />
 
     </Routes>
