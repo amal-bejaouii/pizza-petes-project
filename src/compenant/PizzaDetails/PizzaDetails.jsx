@@ -4,8 +4,8 @@ import { useState } from "react";
 import styles from "./PizzaDetails.module.css";
 
 import neptune from "../../assets/images/thon.png";
-import margherita from "../../assets/images/Margherita .png";
-import pepperoni from "../../assets/images/pepperoni .png";
+import margherita from "../../assets/images/Margherita.png";
+import pepperoni from "../../assets/images/pepperoni.png";
 import fromages from "../../assets/images/fromage.png";
 
 function PizzaDetails() {
