@@ -3,6 +3,7 @@ import "./App.css";
 import { useState } from "react";
 import HistoriqueCommandes from "./compenant/HistoriqueCommandes/HistoriqueCommandes";
 import Favoris from "./compenant/favoris/favoris";
+import SuiviCommande from "./compenant/SuiviCommande/SuiviCommande";
 import Header from "./compenant/header/header";
 import Accueil from "./compenant/accueil/accueil";
 import Footer from "./compenant/footer/footer";
@@ -242,6 +243,11 @@ function App() {
       <Route
         path="/favoris"
         element={<Favoris />}
+      />
+
+      <Route
+        path="/suivi-commande"
+        element={<SuiviCommande />}
       />
     </Routes>
   );

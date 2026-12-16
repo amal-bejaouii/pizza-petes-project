@@ -59,6 +59,13 @@ function EspacePersonnel() {
       action: () => navigate("/historique-commandes")
     },
     {
+      titre: "Suivi de commande",
+      description: "Suivez l'avancement de vos commandes.",
+      icon: "🚚",
+      bouton: "Suivre ma commande",
+      action: () => navigate("/suivi-commande")
+    },
+    {
       titre: "Mes favoris",
       description: "Retrouvez facilement vos pizzas préférées.",
       icon: "❤️",
@@ -121,7 +128,7 @@ function EspacePersonnel() {
 
         </section>
 
-        {/* LES QUATRE FONCTIONNALITES */}
+        {/* LES FONCTIONNALITES */}
         <section className="dashboard-features">
 
           <div className="dashboard-grid">
