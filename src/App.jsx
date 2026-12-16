@@ -68,8 +68,8 @@ function CommandePage() {
           panier: panier.map((pizza) => ({
             id: pizza.id,
             quantite: pizza.quantite,
-            taille: pizza.taille,
-            pate: pizza.pate,
+            taille: pizza.taille || "Moyenne",
+            pate: pizza.pate || "Fine",
             garnitures: pizza.garnitures || []
           })),
           modeReception,

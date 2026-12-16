@@ -44,10 +44,10 @@ public class SuiviController {
         // Seules les commandes du client connecté sont renvoyées
         return jdbcTemplate.query(
             """
-            SELECT id, date_command, montant_total, statut, mode_reception
+            SELECT id, date_commande, montant_total, statut, mode_reception
             FROM commandes
             WHERE utilisateur_id = ?
-            ORDER BY date_command DESC
+            ORDER BY date_commande DESC
             """,
             (rs, rowNum) -> {
                 String mode = rs.getString("mode_reception");
@@ -55,7 +55,7 @@ public class SuiviController {
 
                 Map<String, Object> commande = new HashMap<>();
                 commande.put("id", rs.getInt("id"));
-                commande.put("date", rs.getTimestamp("date_command"));
+                commande.put("date", rs.getTimestamp("date_commande"));
                 commande.put("total", rs.getBigDecimal("montant_total"));
                 commande.put("statut", statut);
                 commande.put("modeReception", mode);
