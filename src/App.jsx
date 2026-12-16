@@ -3,6 +3,7 @@ import "./App.css";
 import { useState } from "react";
 import HistoriqueCommandes from "./compenant/HistoriqueCommandes/HistoriqueCommandes";
 import Favoris from "./compenant/favoris/favoris";
+import SuiviCommande from "./compenant/SuiviCommande/SuiviCommande";
 import Header from "./compenant/header/header";
 import Accueil from "./compenant/accueil/accueil";
 import Footer from "./compenant/footer/footer";
@@ -67,8 +68,8 @@ function CommandePage() {
           panier: panier.map((pizza) => ({
             id: pizza.id,
             quantite: pizza.quantite,
-            taille: pizza.taille,
-            pate: pizza.pate,
+            taille: pizza.taille || "Moyenne",
+            pate: pizza.pate || "Fine",
             garnitures: pizza.garnitures || []
           })),
           modeReception,
@@ -242,6 +243,11 @@ function App() {
       <Route
         path="/favoris"
         element={<Favoris />}
+      />
+
+      <Route
+        path="/suivi-commande"
+        element={<SuiviCommande />}
       />
     </Routes>
   );
