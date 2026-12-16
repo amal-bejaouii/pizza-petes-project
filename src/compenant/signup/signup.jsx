@@ -96,11 +96,21 @@ function Signup() {
         username: "",
         telephone: "",
         password: "",
-        confirmPassword: ""
+        confirmPassword: "",
       });
 
-      // Rediriger vers la page menu
-      navigate("/menu");
+      // Rediriger vers la page personnelle
+      navigate("/espace-personnel", {
+        state: {
+          utilisateur: {
+          nom: formData.nom,
+          prenom: formData.prenom,
+          username: formData.username,
+          telephone: formData.telephone
+           }
+        },
+  replace: true
+});
 
     } catch (error) {
       // Gérer les problèmes de connexion avec le backend

@@ -1,0 +1,195 @@
+
+/* PAGE FAVORIS */
+.favoris-container {
+  min-height: 100vh;
+  padding: 45px 5%;
+  background: linear-gradient(
+    rgba(35, 0, 0, 0.92),
+    rgba(20, 0, 0, 0.96)
+  );
+  color: white;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.favoris-container h1 {
+  font-size: 34px;
+  margin-bottom: 40px;
+  color: #f5c6a5;
+}
+
+/* GRILLE DES FAVORIS */
+.favoris-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 520px));
+  justify-content: center;
+  align-items: start;
+  gap: 25px;
+  max-width: 1150px;
+  margin: 0 auto;
+}
+
+/* CARTE PIZZA */
+.favori-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 520px;
+  box-sizing: border-box;
+  padding: 25px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 15px;
+  transition: 0.3s;
+  overflow: hidden;
+}
+
+.favori-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* IMAGE */
+.favori-card .favori-image {
+  grid-column: 1 / -1;
+  display: block;
+  width: 180px !important;
+  height: 150px !important;
+  max-width: 100%;
+  object-fit: contain;
+  margin: 0 auto;
+  border-radius: 12px;
+}
+
+/* NOM */
+.favori-card h2 {
+  grid-column: 1 / -1;
+  color: #f5c6a5;
+  font-size: 23px;
+  margin: 5px 0;
+}
+
+/* DESCRIPTION */
+.favori-card p {
+  grid-column: 1 / -1;
+  color: #ddd;
+  margin: 0;
+}
+
+/* PRIX */
+.favori-card span {
+  grid-column: 1 / -1;
+  display: block;
+  font-size: 20px;
+  font-weight: bold;
+  margin: 5px 0 10px;
+  color: white;
+}
+
+/* BOUTON VOIR LES DÉTAILS */
+.favori-card .details-btn {
+  grid-column: 1;
+  display: block;
+  width: 100%;
+  padding: 12px 8px;
+  background: transparent;
+  border: 1px solid #c9a477;
+  border-radius: 8px;
+  color: #f5c6a5;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
+  text-align: center;
+  box-sizing: border-box;
+  transition: 0.3s;
+}
+
+.favori-card .details-btn:hover {
+  background: #f5c6a5;
+  color: #3b1010;
+}
+
+/* BOUTON AJOUTER AU PANIER */
+.favori-card .ajouter-panier-btn {
+  grid-column: 2;
+  display: block;
+  width: 100%;
+  padding: 12px 8px;
+  margin: 0;
+  background: #a51d2d;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: 0.3s;
+}
+
+.favori-card .ajouter-panier-btn:hover {
+  background: #d32f40;
+}
+
+/* BOUTON RETIRER DES FAVORIS */
+.favori-card .retirer-favori-btn {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: auto;
+  min-width: 180px;
+  padding: 11px 20px;
+  margin: 0;
+  background: transparent;
+  border: 1px solid #a51d2d;
+  border-radius: 8px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.favori-card .retirer-favori-btn:hover {
+  background: #a51d2d;
+}
+
+/* BOUTON VOIR MON PANIER */
+.voir-panier-btn {
+  display: inline-block;
+  margin: 35px auto 10px;
+  padding: 15px 35px;
+  background: #c51f32;
+  color: white;
+  text-decoration: none;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.voir-panier-btn:hover {
+  background: #e12d42;
+  transform: translateY(-3px);
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .favoris-container {
+    padding: 30px 15px;
+  }
+
+  .favoris-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .favori-card {
+    padding: 18px;
+  }
+
+  .favori-card .details-btn,
+  .favori-card .ajouter-panier-btn {
+    font-size: 12px;
+    padding: 10px 5px;
+  }
+}
