@@ -1,0 +1,121 @@
+.missions-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 30px 15px;
+  background: linear-gradient(135deg, #fff1e8, #f5d8c9);
+  font-family: Arial, sans-serif;
+}
+
+.missions-box {
+  width: 100%;
+  max-width: 750px;
+  padding: 40px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(50, 0, 0, 0.15);
+  align-self: flex-start;
+}
+
+.missions-box h1 {
+  text-align: center;
+  color: #420b10;
+  font-family: Georgia, serif;
+}
+
+.missions-box h2 {
+  text-align: center;
+  color: #a3232b;
+  margin: 20px 0 10px;
+}
+
+.missions-resume {
+  text-align: center;
+  color: #777;
+  margin-bottom: 20px;
+}
+
+.missions-filtres {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.missions-filtres button {
+  padding: 8px 18px;
+  border: 1px solid #a3232b;
+  border-radius: 20px;
+  background: white;
+  color: #a3232b;
+  cursor: pointer;
+}
+
+.missions-filtres button.actif {
+  background: #a3232b;
+  color: white;
+}
+
+.missions-liste {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.mission-carte {
+  background: #fff5eb;
+  padding: 18px 22px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  color: #420b10;
+}
+
+.mission-carte p {
+  margin: 8px 0;
+}
+
+.mission-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.mission-statut {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: bold;
+  background: #eee;
+  color: #420b10;
+}
+
+.statut-confirmee { background: #e3ecff; color: #1d3f8f; }
+.statut-en-preparation { background: #fff0c2; color: #7a5600; }
+.statut-prete { background: #ffe1c2; color: #8a4300; }
+.statut-en-livraison { background: #d9a441; color: #420b10; }
+.statut-livree { background: #d6f2dc; color: #1f6b33; }
+
+.missions-vide,
+.missions-loading,
+.missions-error {
+  text-align: center;
+  color: #777;
+  padding: 20px;
+}
+
+.missions-error {
+  color: red;
+}
+
+.missions-retour {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  margin-top: 15px;
+  cursor: pointer;
+  font-size: 15px;
+  background: #d9a441;
+  color: #420b10;
+}

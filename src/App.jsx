@@ -15,6 +15,7 @@ import EspacePersonnel from "./compenant/EspacePersonnel/EspacePersonnel";
 import ValidationCommande from "./compenant/ValidationCommande/ValidationCommande";
 import LoginLivreur from "./compenant/livreur/LoginLivreur";
 import EspaceLivreur from "./compenant/livreur/espacelivreur";
+import MissionsLivreur from "./compenant/livreur/MissionsLivreur";
 import LoginAdmin from "./compenant/Admin/LoginAdmin";
 import EspaceAdmin from "./compenant/Admin/EspaceAdmin";
 import { Routes, Route, useNavigate } from "react-router-dom";
@@ -223,6 +224,11 @@ function App() {
       <Route
         path="/espace-livreur"
         element={<EspaceLivreur />}
+      />
+
+      <Route
+        path="/missions-livreur"
+        element={<MissionsLivreur />}
       />
 
       <Route
