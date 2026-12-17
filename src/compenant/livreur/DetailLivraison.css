@@ -75,6 +75,46 @@
   margin: 6px 0;
 }
 
+.detail-etat {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.detail-etat select {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #d9a441;
+  border-radius: 8px;
+  font-size: 15px;
+  color: #420b10;
+  background: white;
+}
+
+.detail-etat button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #a3232b;
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.detail-etat button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.detail-heure {
+  color: #777;
+}
+
+.detail-message {
+  color: #1f6b33;
+  font-weight: bold;
+}
+
 .detail-retour {
   width: 100%;
   padding: 14px;

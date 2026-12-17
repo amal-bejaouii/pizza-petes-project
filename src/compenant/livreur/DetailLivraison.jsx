@@ -10,6 +10,15 @@ const LIBELLES = {
   "Livree": "Livrée"
 };
 
+// US23 : états de livraison proposés au livreur
+const ETATS_LIVRAISON = {
+  "EN_ROUTE": "En route",
+  "PROCHE": "Bientôt arrivé",
+  "ARRIVE": "Arrivé à l'adresse",
+  "RETARD": "Retard",
+  "CLIENT_INJOIGNABLE": "Client injoignable"
+};
+
 // US21 (T31) : page de détail d'une livraison
 function DetailLivraison() {
 
@@ -18,6 +27,9 @@ function DetailLivraison() {
 
   const [commande, setCommande] = useState(null);
   const [erreur, setErreur] = useState("");
+  const [etatChoisi, setEtatChoisi] = useState("");
+  const [messageEtat, setMessageEtat] = useState("");
+  const [envoiEtat, setEnvoiEtat] = useState(false);
 
   useEffect(() => {
 
@@ -42,7 +54,9 @@ function DetailLivraison() {
           throw new Error();
         }
 
-        setCommande(await response.json());
+        const data = await response.json();
+        setCommande(data);
+        setEtatChoisi(data.etatLivraison || "EN_ROUTE");
 
       } catch {
         setErreur("Impossible de charger la livraison.");
@@ -52,6 +66,49 @@ function DetailLivraison() {
     chargerDetail();
 
   }, [id, navigate]);
+
+  // US23 (T38) : envoyer le nouvel état au serveur
+  async function mettreAJourEtat() {
+    setMessageEtat("");
+    setEnvoiEtat(true);
+
+    try {
+      const response = await fetch(
+        `http://localhost:8080/api/livreur/commandes/${id}/etat`,
+        {
+          method: "PUT",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ etat: etatChoisi })
+        }
+      );
+
+      if (response.status === 401) {
+        navigate("/login-livreur", { replace: true });
+        return;
+      }
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setMessageEtat(data.message || "Mise à jour impossible.");
+        return;
+      }
+
+      setCommande((ancienne) => ({
+        ...ancienne,
+        etatLivraison: data.etatLivraison,
+        dateEtatLivraison: data.dateEtatLivraison
+      }));
+
+      setMessageEtat("État mis à jour : le client est informé.");
+
+    } catch {
+      setMessageEtat("Impossible de contacter le serveur.");
+    } finally {
+      setEnvoiEtat(false);
+    }
+  }
 
   if (erreur) {
     return (
@@ -126,6 +183,56 @@ function DetailLivraison() {
             >
               Voir sur la carte
             </a>
+          )}
+        </section>
+
+        {/* US23 (T37) : choix de l'état de la livraison */}
+        <section className="detail-section">
+          <h3>État de la livraison</h3>
+
+          <p>
+            <strong>État actuel :</strong>{" "}
+            {commande.etatLivraison
+              ? ETATS_LIVRAISON[commande.etatLivraison]
+              : "Aucun état envoyé"}
+            {commande.dateEtatLivraison && (
+              <span className="detail-heure">
+                {" "}(à{" "}
+                {new Date(commande.dateEtatLivraison).toLocaleTimeString(
+                  "fr-FR",
+                  { hour: "2-digit", minute: "2-digit" }
+                )}
+                )
+              </span>
+            )}
+          </p>
+
+          {commande.statut === "Livree" ? (
+            <p>Cette commande est déjà livrée.</p>
+          ) : (
+            <div className="detail-etat">
+              <select
+                value={etatChoisi}
+                onChange={(e) => setEtatChoisi(e.target.value)}
+              >
+                {Object.entries(ETATS_LIVRAISON).map(([code, libelle]) => (
+                  <option key={code} value={code}>
+                    {libelle}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                onClick={mettreAJourEtat}
+                disabled={envoiEtat}
+              >
+                {envoiEtat ? "Envoi..." : "Mettre à jour"}
+              </button>
+            </div>
+          )}
+
+          {messageEtat && (
+            <p className="detail-message">{messageEtat}</p>
           )}
         </section>
 
