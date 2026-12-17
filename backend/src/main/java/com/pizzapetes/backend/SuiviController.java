@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 // US17 (T22) : suivi des commandes du client connecté
+// US23 (T39) : avec l'état de livraison donné par le livreur
 @RestController
 @CrossOrigin(
     origins = {
@@ -44,7 +45,8 @@ public class SuiviController {
         // Seules les commandes du client connecté sont renvoyées
         return jdbcTemplate.query(
             """
-            SELECT id, date_commande, montant_total, statut, mode_reception
+            SELECT id, date_commande, montant_total, statut, mode_reception,
+                   etat_livraison, date_etat_livraison
             FROM commandes
             WHERE utilisateur_id = ?
             ORDER BY date_commande DESC
@@ -60,6 +62,11 @@ public class SuiviController {
                 commande.put("statut", statut);
                 commande.put("modeReception", mode);
                 commande.put("etapes", StatutCommande.etapes(mode));
+
+                // US23 (T39) : dernier état donné par le livreur
+                commande.put("etatLivraison", rs.getString("etat_livraison"));
+                commande.put("dateEtatLivraison",
+                    rs.getTimestamp("date_etat_livraison"));
 
                 return commande;
             },

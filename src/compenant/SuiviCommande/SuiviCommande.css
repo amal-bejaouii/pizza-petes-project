@@ -54,3 +54,14 @@
   color: white;
   cursor: pointer;
 }
+
+/* US23 (T39) : message du livreur */
+.suivi-info-livreur {
+  display: inline-block;
+  margin: 6px 0 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #fff0c2;
+  color: #7a5600;
+  font-weight: bold;
+}

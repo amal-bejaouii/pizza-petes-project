@@ -9,9 +9,12 @@ import jakarta.servlet.http.HttpSession;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.sql.Timestamp;
 
 // US20 (T29) : commandes attribuées au livreur connecté
 // US21 : détail d'une livraison (client et adresse)
+// US23 : mise à jour de l'état de la livraison
 @RestController
 @CrossOrigin(
     origins = {
@@ -28,6 +31,17 @@ public class LivreurController {
     public LivreurController(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
+
+    // US23 : états de livraison que le livreur peut choisir
+    private static final Set<String> ETATS_LIVRAISON = Set.of(
+        "EN_ROUTE",
+        "PROCHE",
+        "ARRIVE",
+        "RETARD",
+        "CLIENT_INJOIGNABLE"
+    );
+
+    public record EtatRequest(String etat) {}
 
     // Seul un livreur connecté peut accéder à ses missions
     private Integer livreurConnecte(HttpSession session) {
@@ -101,6 +115,7 @@ public class LivreurController {
             """
             SELECT c.id, c.date_commande, c.montant_total, c.statut,
                    c.adresse_livraison,
+                   c.etat_livraison, c.date_etat_livraison,
                    u.nom, u.prenom, u.telephone
             FROM commandes c
             JOIN utilisateurs u ON u.id = c.utilisateur_id
@@ -117,6 +132,10 @@ public class LivreurController {
                 commande.put("statut", rs.getString("statut"));
                 commande.put("adresseLivraison",
                     rs.getString("adresse_livraison"));
+                commande.put("etatLivraison",
+                    rs.getString("etat_livraison"));
+                commande.put("dateEtatLivraison",
+                    rs.getTimestamp("date_etat_livraison"));
 
                 // T32 : nom et téléphone du client
                 Map<String, Object> client = new HashMap<>();
@@ -165,5 +184,71 @@ public class LivreurController {
         commande.put("articles", articles);
 
         return commande;
+    }
+
+    // US23 (T38) : le livreur met à jour l'état de la livraison
+    @PutMapping("/livreur/commandes/{id}/etat")
+    public Map<String, Object> mettreAJourEtat(
+        @PathVariable Integer id,
+        @RequestBody EtatRequest data,
+        HttpSession session
+    ) {
+
+        Integer livreurId = livreurConnecte(session);
+
+        String etat = data == null ? null : data.etat();
+
+        if (etat == null || !ETATS_LIVRAISON.contains(etat)) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "État de livraison invalide"
+            );
+        }
+
+        // La commande doit être une livraison attribuée à ce livreur
+        List<String> statuts = jdbcTemplate.query(
+            """
+            SELECT statut FROM commandes
+            WHERE id = ?
+              AND livreur_id = ?
+              AND mode_reception = 'LIVRAISON'
+            """,
+            (rs, rowNum) -> rs.getString("statut"),
+            id,
+            livreurId
+        );
+
+        if (statuts.isEmpty()) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Livraison introuvable"
+            );
+        }
+
+        // Une commande déjà livrée ne change plus
+        if (StatutCommande.LIVREE.equals(statuts.get(0))) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Cette commande est déjà livrée"
+            );
+        }
+
+        Timestamp date = jdbcTemplate.queryForObject(
+            """
+            UPDATE commandes
+            SET etat_livraison = ?, date_etat_livraison = NOW()
+            WHERE id = ?
+            RETURNING date_etat_livraison
+            """,
+            Timestamp.class,
+            etat,
+            id
+        );
+
+        return Map.of(
+            "message", "État de la livraison mis à jour",
+            "etatLivraison", etat,
+            "dateEtatLivraison", date
+        );
     }
 }

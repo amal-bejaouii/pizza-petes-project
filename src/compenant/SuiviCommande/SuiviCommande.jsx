@@ -13,6 +13,15 @@ const LIBELLES = {
   "Recuperee": "Récupérée"
 };
 
+// US23 (T39) : états de livraison envoyés par le livreur
+const ETATS_LIVRAISON = {
+  "EN_ROUTE": "Votre livreur est en route",
+  "PROCHE": "Votre livreur arrive bientôt",
+  "ARRIVE": "Votre livreur est arrivé à votre adresse",
+  "RETARD": "Votre livraison a un peu de retard",
+  "CLIENT_INJOIGNABLE": "Votre livreur n'arrive pas à vous joindre"
+};
+
 // Délai entre deux actualisations du statut
 const INTERVALLE_MS = 5000;
 
@@ -106,6 +115,26 @@ function SuiviCommande() {
                 Statut :{" "}
                 <strong>{LIBELLES[commande.statut] || commande.statut}</strong>
               </p>
+
+              {/* US23 (T39) : dernier état donné par le livreur */}
+              {commande.modeReception === "LIVRAISON"
+                && commande.etatLivraison
+                && commande.statut !== "Livree" && (
+                <p className="suivi-info-livreur">
+                  🛵 {ETATS_LIVRAISON[commande.etatLivraison]}
+                  {commande.dateEtatLivraison && (
+                    <span>
+                      {" "}(
+                      {new Date(commande.dateEtatLivraison)
+                        .toLocaleTimeString("fr-FR", {
+                          hour: "2-digit",
+                          minute: "2-digit"
+                        })}
+                      )
+                    </span>
+                  )}
+                </p>
+              )}
 
               {/* US17 (T23) : avancement de la commande */}
               <ol className="suivi-etapes">
