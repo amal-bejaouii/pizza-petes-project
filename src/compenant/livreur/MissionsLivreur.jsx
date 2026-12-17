@@ -135,6 +135,15 @@ function MissionsLivreur() {
                   Montant : {Number(commande.total).toFixed(3)} DT
                 </p>
 
+                <button
+                  className="mission-detail"
+                  onClick={() =>
+                    navigate(`/missions-livreur/${commande.id}`)
+                  }
+                >
+                  Voir le client et l'adresse
+                </button>
+
               </li>
             ))}
           </ul>
