@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import "./PizzaList.css";
 import { Link } from "react-router-dom";
+import SurpriseMe from "./SurpriseMe/SurpriseMe";
 
 import neptune from "../assets/images/thon.png";
 import margherita from "../assets/images/Margherita.png";
@@ -129,6 +130,8 @@ function PizzaList() {
   return (
     <div className="pizza-container">
       <h1>Nos Pizzas</h1>
+
+      <SurpriseMe pizzas={pizzas} />
 
       <div className="pizza-list">
         {pizzas.map((pizza) => {
