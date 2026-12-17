@@ -30,6 +30,8 @@ function DetailLivraison() {
   const [etatChoisi, setEtatChoisi] = useState("");
   const [messageEtat, setMessageEtat] = useState("");
   const [envoiEtat, setEnvoiEtat] = useState(false);
+  const [messageLivraison, setMessageLivraison] = useState("");
+  const [envoiLivraison, setEnvoiLivraison] = useState(false);
 
   useEffect(() => {
 
@@ -107,6 +109,49 @@ function DetailLivraison() {
       setMessageEtat("Impossible de contacter le serveur.");
     } finally {
       setEnvoiEtat(false);
+    }
+  }
+
+  // US24 (T40) : confirmer que la commande a été remise au client
+  async function confirmerLivraison() {
+    if (!window.confirm("Confirmer que la commande a été remise au client ?")) {
+      return;
+    }
+
+    setMessageLivraison("");
+    setEnvoiLivraison(true);
+
+    try {
+      const response = await fetch(
+        `http://localhost:8080/api/livreur/commandes/${id}/livree`,
+        {
+          method: "PUT",
+          credentials: "include"
+        }
+      );
+
+      if (response.status === 401) {
+        navigate("/login-livreur", { replace: true });
+        return;
+      }
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setMessageLivraison(data.message || "Confirmation impossible.");
+        return;
+      }
+
+      setCommande((ancienne) => ({
+        ...ancienne,
+        statut: data.statut,
+        dateLivraison: data.dateLivraison
+      }));
+
+    } catch {
+      setMessageLivraison("Impossible de contacter le serveur.");
+    } finally {
+      setEnvoiLivraison(false);
     }
   }
 
@@ -252,6 +297,43 @@ function DetailLivraison() {
             <strong>Montant à encaisser :</strong>{" "}
             {Number(commande.total).toFixed(3)} DT
           </p>
+        </section>
+
+        {/* US24 : confirmation de la livraison */}
+        <section className="detail-section">
+          <h3>Remise au client</h3>
+
+          {commande.statut === "Livree" ? (
+            <p className="detail-livree">
+              ✅ Livrée
+              {commande.dateLivraison && (
+                <>
+                  {" "}le{" "}
+                  {new Date(commande.dateLivraison).toLocaleString("fr-FR", {
+                    dateStyle: "short",
+                    timeStyle: "short"
+                  })}
+                </>
+              )}
+            </p>
+          ) : commande.statut === "En livraison" ? (
+            <button
+              className="detail-confirmer"
+              onClick={confirmerLivraison}
+              disabled={envoiLivraison}
+            >
+              {envoiLivraison ? "Confirmation..." : "Confirmer la livraison"}
+            </button>
+          ) : (
+            <p>
+              La confirmation sera possible une fois la livraison prise
+              en charge.
+            </p>
+          )}
+
+          {messageLivraison && (
+            <p className="detail-error">{messageLivraison}</p>
+          )}
         </section>
 
         <button

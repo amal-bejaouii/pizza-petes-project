@@ -65,3 +65,10 @@
   color: #7a5600;
   font-weight: bold;
 }
+
+/* US24 (T42) : date de livraison */
+.suivi-date-livraison {
+  margin: 6px 0 0;
+  color: #1f6b33;
+  font-weight: bold;
+}

@@ -115,6 +115,28 @@
   font-weight: bold;
 }
 
+.detail-confirmer {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #1f6b33;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.detail-confirmer:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.detail-livree {
+  color: #1f6b33;
+  font-weight: bold;
+}
+
 .detail-retour {
   width: 100%;
   padding: 14px;

@@ -131,6 +131,13 @@ function MissionsLivreur() {
 
                 <p>Pizzas : {commande.nombrePizzas}</p>
 
+                {commande.dateLivraison && (
+                  <p>
+                    Livrée le :{" "}
+                    {new Date(commande.dateLivraison).toLocaleString("fr-FR")}
+                  </p>
+                )}
+
                 <p>
                   Montant : {Number(commande.total).toFixed(3)} DT
                 </p>
