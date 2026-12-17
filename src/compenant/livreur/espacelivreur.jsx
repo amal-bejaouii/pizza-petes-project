@@ -112,6 +112,13 @@ function EspaceLivreur() {
         </div>
 
         <button
+          className="livreur-missions"
+          onClick={() => navigate("/missions-livreur")}
+        >
+          Voir mes missions
+        </button>
+
+        <button
           className="livreur-logout"
           onClick={deconnexion}
         >
