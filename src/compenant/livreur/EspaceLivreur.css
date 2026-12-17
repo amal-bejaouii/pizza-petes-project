@@ -60,6 +60,7 @@
   color: #420b10;
 }
 
+.livreur-missions,
 .livreur-logout,
 .livreur-home {
   width: 100%;
@@ -78,6 +79,15 @@
 
 .livreur-logout:hover {
   background: #a3232b;
+}
+
+.livreur-missions {
+  background: #a3232b;
+  color: white;
+}
+
+.livreur-missions:hover {
+  background: #420b10;
 }
 
 .livreur-home {
