@@ -96,6 +96,20 @@
 .statut-en-livraison { background: #d9a441; color: #420b10; }
 .statut-livree { background: #d6f2dc; color: #1f6b33; }
 
+.mission-detail {
+  margin-top: 8px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #420b10;
+  color: white;
+  cursor: pointer;
+}
+
+.mission-detail:hover {
+  background: #a3232b;
+}
+
 .missions-vide,
 .missions-loading,
 .missions-error {
