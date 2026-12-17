@@ -114,7 +114,7 @@ function EspaceAdmin() {
           <h3>Gestion de la plateforme</h3>
 
           <button
-            onClick={() => alert("Module de gestion des utilisateurs à développer.")}
+            onClick={() => navigate("/admin/utilisateurs")}
           >
             Gestion des utilisateurs
           </button>
