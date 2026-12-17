@@ -136,6 +136,17 @@ function SuiviCommande() {
                 </p>
               )}
 
+              {/* US24 (T42) : date de remise au client */}
+              {commande.statut === "Livree" && commande.dateLivraison && (
+                <p className="suivi-date-livraison">
+                  ✅ Livrée le{" "}
+                  {new Date(commande.dateLivraison).toLocaleString("fr-FR", {
+                    dateStyle: "short",
+                    timeStyle: "short"
+                  })}
+                </p>
+              )}
+
               {/* US17 (T23) : avancement de la commande */}
               <ol className="suivi-etapes">
                 {commande.etapes.map((etape, index) => (

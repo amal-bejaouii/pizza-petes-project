@@ -46,7 +46,7 @@ public class SuiviController {
         return jdbcTemplate.query(
             """
             SELECT id, date_commande, montant_total, statut, mode_reception,
-                   etat_livraison, date_etat_livraison
+                   etat_livraison, date_etat_livraison, date_livraison
             FROM commandes
             WHERE utilisateur_id = ?
             ORDER BY date_commande DESC
@@ -67,6 +67,10 @@ public class SuiviController {
                 commande.put("etatLivraison", rs.getString("etat_livraison"));
                 commande.put("dateEtatLivraison",
                     rs.getTimestamp("date_etat_livraison"));
+
+                // US24 (T42) : date de remise au client
+                commande.put("dateLivraison",
+                    rs.getTimestamp("date_livraison"));
 
                 return commande;
             },

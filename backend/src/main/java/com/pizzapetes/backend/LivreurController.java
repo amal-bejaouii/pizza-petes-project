@@ -15,6 +15,7 @@ import java.sql.Timestamp;
 // US20 (T29) : commandes attribuées au livreur connecté
 // US21 : détail d'une livraison (client et adresse)
 // US23 : mise à jour de l'état de la livraison
+// US24 : confirmation de la livraison
 @RestController
 @CrossOrigin(
     origins = {
@@ -77,12 +78,14 @@ public class LivreurController {
         return jdbcTemplate.query(
             """
             SELECT c.id, c.date_commande, c.montant_total, c.statut,
+                   c.date_livraison,
                    COALESCE(SUM(dc.quantite), 0) AS nombre_pizzas
             FROM commandes c
             LEFT JOIN details_commande dc ON dc.commande_id = c.id
             WHERE c.livreur_id = ?
               AND c.mode_reception = 'LIVRAISON'
-            GROUP BY c.id, c.date_commande, c.montant_total, c.statut
+            GROUP BY c.id, c.date_commande, c.montant_total, c.statut,
+                     c.date_livraison
             ORDER BY (c.statut = ?) ASC, c.date_commande DESC
             """,
             (rs, rowNum) -> {
@@ -93,6 +96,8 @@ public class LivreurController {
                 commande.put("total", rs.getBigDecimal("montant_total"));
                 commande.put("statut", rs.getString("statut"));
                 commande.put("nombrePizzas", rs.getInt("nombre_pizzas"));
+                commande.put("dateLivraison",
+                    rs.getTimestamp("date_livraison"));
 
                 return commande;
             },
@@ -116,6 +121,7 @@ public class LivreurController {
             SELECT c.id, c.date_commande, c.montant_total, c.statut,
                    c.adresse_livraison,
                    c.etat_livraison, c.date_etat_livraison,
+                   c.date_livraison,
                    u.nom, u.prenom, u.telephone
             FROM commandes c
             JOIN utilisateurs u ON u.id = c.utilisateur_id
@@ -136,6 +142,8 @@ public class LivreurController {
                     rs.getString("etat_livraison"));
                 commande.put("dateEtatLivraison",
                     rs.getTimestamp("date_etat_livraison"));
+                commande.put("dateLivraison",
+                    rs.getTimestamp("date_livraison"));
 
                 // T32 : nom et téléphone du client
                 Map<String, Object> client = new HashMap<>();
@@ -249,6 +257,72 @@ public class LivreurController {
             "message", "État de la livraison mis à jour",
             "etatLivraison", etat,
             "dateEtatLivraison", date
+        );
+    }
+
+    // US24 (T41, T42) : le livreur confirme que la commande est remise
+    @PutMapping("/livreur/commandes/{id}/livree")
+    public Map<String, Object> confirmerLivraison(
+        @PathVariable Integer id,
+        HttpSession session
+    ) {
+
+        Integer livreurId = livreurConnecte(session);
+
+        // La commande doit être une livraison attribuée à ce livreur
+        List<String> statuts = jdbcTemplate.query(
+            """
+            SELECT statut FROM commandes
+            WHERE id = ?
+              AND livreur_id = ?
+              AND mode_reception = 'LIVRAISON'
+            """,
+            (rs, rowNum) -> rs.getString("statut"),
+            id,
+            livreurId
+        );
+
+        if (statuts.isEmpty()) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Livraison introuvable"
+            );
+        }
+
+        String statut = statuts.get(0);
+
+        if (StatutCommande.LIVREE.equals(statut)) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Cette commande est déjà livrée"
+            );
+        }
+
+        // On ne peut confirmer qu'une livraison en cours (prise en charge)
+        if (!StatutCommande.EN_LIVRAISON.equals(statut)) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "La livraison doit d'abord être prise en charge"
+            );
+        }
+
+        // T41 : statut « Livrée » ; T42 : date de livraison
+        Timestamp date = jdbcTemplate.queryForObject(
+            """
+            UPDATE commandes
+            SET statut = ?, date_livraison = NOW()
+            WHERE id = ?
+            RETURNING date_livraison
+            """,
+            Timestamp.class,
+            StatutCommande.LIVREE,
+            id
+        );
+
+        return Map.of(
+            "message", "Livraison confirmée",
+            "statut", StatutCommande.LIVREE,
+            "dateLivraison", date
         );
     }
 }
