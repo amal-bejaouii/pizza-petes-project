@@ -1,6 +1,7 @@
 
 import "./App.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { clientConnecte, MESSAGE_CONNEXION } from "./utils/session";
 import HistoriqueCommandes from "./compenant/HistoriqueCommandes/HistoriqueCommandes";
 import Favoris from "./compenant/favoris/favoris";
 import SuiviCommande from "./compenant/SuiviCommande/SuiviCommande";
@@ -51,6 +52,21 @@ function MenuPage() {
 
 function CommandePage() {
   const navigate = useNavigate();
+
+  // Le panier est réservé aux clients connectés
+  useEffect(() => {
+    async function verifierConnexion() {
+      if (!(await clientConnecte())) {
+        alert(MESSAGE_CONNEXION);
+        navigate("/login", {
+          replace: true,
+          state: { retour: "/validation-commande" }
+        });
+      }
+    }
+
+    verifierConnexion();
+  }, [navigate]);
 
   const [panier, setPanier] = useState(() => {
     try {

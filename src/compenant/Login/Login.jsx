@@ -67,8 +67,9 @@ function Login() {
           return;
         }
 
-        if (location.state?.retour === "/validation-commande") {
-          navigate("/validation-commande", { replace: true });
+        // Retour à la page d'où vient le client (menu, détail, panier...)
+        if (location.state?.retour) {
+          navigate(location.state.retour, { replace: true });
         } else {
           navigate("/espace-personnel", {
             state: { utilisateur },
