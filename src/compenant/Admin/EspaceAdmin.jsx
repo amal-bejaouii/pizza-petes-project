@@ -132,9 +132,15 @@ function EspaceAdmin() {
           </button>
 
           <button
-            onClick={() => alert("Module de gestion des commandes à développer.")}
+            onClick={() => navigate("/admin/commandes")}
           >
             Gestion des commandes
+          </button>
+
+          <button
+            onClick={() => navigate("/admin/statistiques")}
+          >
+            Statistiques
           </button>
 
         </div>

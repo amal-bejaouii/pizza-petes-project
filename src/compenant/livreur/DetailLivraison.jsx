@@ -112,6 +112,47 @@ function DetailLivraison() {
     }
   }
 
+  // US22 (T34) : prendre en charge la livraison
+  async function prendreEnCharge() {
+    setMessageLivraison("");
+    setEnvoiLivraison(true);
+
+    try {
+      const response = await fetch(
+        `http://localhost:8080/api/livreur/commandes/${id}/prise-en-charge`,
+        {
+          method: "PUT",
+          credentials: "include"
+        }
+      );
+
+      if (response.status === 401) {
+        navigate("/login-livreur", { replace: true });
+        return;
+      }
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setMessageLivraison(data.message || "Prise en charge impossible.");
+        return;
+      }
+
+      setCommande((ancienne) => ({
+        ...ancienne,
+        statut: data.statut,
+        etatLivraison: data.etatLivraison,
+        dateEtatLivraison: new Date().toISOString()
+      }));
+      setEtatChoisi(data.etatLivraison);
+
+    } catch {
+      setMessageLivraison("Impossible de contacter le serveur.");
+    } finally {
+      setEnvoiLivraison(false);
+    }
+  }
+
   // US24 (T40) : confirmer que la commande a été remise au client
   async function confirmerLivraison() {
     if (!window.confirm("Confirmer que la commande a été remise au client ?")) {
@@ -254,6 +295,8 @@ function DetailLivraison() {
 
           {commande.statut === "Livree" ? (
             <p>Cette commande est déjà livrée.</p>
+          ) : commande.statut !== "En livraison" ? (
+            <p>Disponible après la prise en charge de la livraison.</p>
           ) : (
             <div className="detail-etat">
               <select
@@ -301,7 +344,7 @@ function DetailLivraison() {
 
         {/* US24 : confirmation de la livraison */}
         <section className="detail-section">
-          <h3>Remise au client</h3>
+          <h3>Livraison</h3>
 
           {commande.statut === "Livree" ? (
             <p className="detail-livree">
@@ -325,10 +368,21 @@ function DetailLivraison() {
               {envoiLivraison ? "Confirmation..." : "Confirmer la livraison"}
             </button>
           ) : (
-            <p>
-              La confirmation sera possible une fois la livraison prise
-              en charge.
-            </p>
+            <>
+              <p>
+                Prenez la livraison en charge au moment de partir avec
+                la commande.
+              </p>
+
+              {/* US22 (T34) : bouton « Prendre en charge » */}
+              <button
+                className="detail-prendre"
+                onClick={prendreEnCharge}
+                disabled={envoiLivraison}
+              >
+                {envoiLivraison ? "Envoi..." : "Prendre en charge"}
+              </button>
+            </>
           )}
 
           {messageLivraison && (

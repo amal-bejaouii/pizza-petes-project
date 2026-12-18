@@ -87,3 +87,45 @@
   background-color: #e0ae59;
   color: #321010;
 }
+
+/* Choix du statut (client, livreur, administrateur) */
+.login-statuts {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.login-form button.login-statut {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  background: transparent;
+  color: #f8d28a;
+  border: 1px solid rgba(255, 215, 150, 0.45);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.login-form button.login-statut span {
+  font-size: 20px;
+}
+
+.login-form button.login-statut.actif {
+  background: #f8d28a;
+  color: #2b1111;
+  border-color: #f8d28a;
+}
+
+.login-form button.login-statut:hover {
+  background: rgba(248, 210, 138, 0.15);
+  color: #f8d28a;
+}
+
+.login-form button.login-statut.actif:hover {
+  background: #f8d28a;
+  color: #2b1111;
+}
