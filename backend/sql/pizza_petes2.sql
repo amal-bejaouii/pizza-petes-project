@@ -1,179 +1,153 @@
+-- ============================================================
+-- Pizza Pete's : base de donnees complete (pizza_petes2)
+-- SEUL script a utiliser pour installer ou mettre a jour la base.
 --
--- PostgreSQL database dump
+-- 1. Dans pgAdmin, creer la base pizza_petes2 (si elle n'existe pas).
+-- 2. Clic droit sur pizza_petes2 > Query Tool.
+-- 3. Ouvrir ce fichier et l'executer (F5).
 --
+-- Le script peut etre relance sans risque (IF NOT EXISTS / ON CONFLICT) :
+-- sur une base existante, il ajoute seulement ce qui manque.
+-- Contenu : tables, menu (pizzas, tailles, garnitures), colonnes des
+-- US09, US20, US23, US24, US26 et comptes de test.
+-- Statuts de commande : Confirmee, En preparation, Prete, En livraison,
+--                      Livree, Recuperee, Annulee.
+-- ============================================================
 
-\restrict SUYHNTNYfVqxfRd7J7FnoRzrcjADZFEzVnskN1hDwNPUilm879IEYX2TuWQGqxd
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- Dumped from database version 17.12
--- Dumped by pg_dump version 17.12
-
-SET statement_timeout = 0;
-SET lock_timeout = 0;
-SET idle_in_transaction_session_timeout = 0;
-SET transaction_timeout = 0;
-SET client_encoding = 'UTF8';
-SET standard_conforming_strings = on;
-SELECT pg_catalog.set_config('search_path', '', false);
-SET check_function_bodies = false;
-SET xmloption = content;
-SET client_min_messages = warning;
-SET row_security = off;
-
---
--- Name: pgcrypto; Type: EXTENSION; Schema: -; Owner: -
---
-
-CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
-
-
---
--- Name: EXTENSION pgcrypto; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION pgcrypto IS 'cryptographic functions';
-
-
-SET default_tablespace = '';
-
-SET default_table_access_method = heap;
-
---
--- Name: pizzas; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.pizzas (
-    id integer NOT NULL,
-    nom character varying(100) NOT NULL,
-    description text,
-    prix numeric(10,3) NOT NULL
+-- ---------- Pizzas ----------
+CREATE TABLE IF NOT EXISTS public.pizzas (
+    id SERIAL PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    description TEXT,
+    prix NUMERIC(10,3) NOT NULL
 );
 
+INSERT INTO public.pizzas (id, nom, description, prix) VALUES
+    (1, 'Neptune', 'Thon et fromage', 18.900),
+    (2, 'Margherita', 'Tomate et mozzarella', 12.500),
+    (3, 'Pepperoni', 'Pepperoni et fromage', 16.500),
+    (4, '4 Fromages', 'Mélange de fromages', 17.500)
+ON CONFLICT (id) DO NOTHING;
 
---
--- Name: pizzas_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
+SELECT setval('public.pizzas_id_seq',
+              (SELECT COALESCE(MAX(id), 1) FROM public.pizzas));
 
-CREATE SEQUENCE public.pizzas_id_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: pizzas_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.pizzas_id_seq OWNED BY public.pizzas.id;
-
-
---
--- Name: utilisateurs; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.utilisateurs (
-    id integer NOT NULL,
-    nom character varying(100) NOT NULL,
-    prenom character varying(100) NOT NULL,
-    username character varying(100) NOT NULL,
-    telephone character varying(20),
-    password_hash character varying(255) NOT NULL
+-- ---------- Utilisateurs ----------
+CREATE TABLE IF NOT EXISTS public.utilisateurs (
+    id SERIAL PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    prenom VARCHAR(100) NOT NULL,
+    username VARCHAR(100) NOT NULL UNIQUE,
+    telephone VARCHAR(20) UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(20) DEFAULT 'CLIENT'
 );
 
+ALTER TABLE public.utilisateurs
+    ADD COLUMN IF NOT EXISTS role VARCHAR(20) DEFAULT 'CLIENT';
 
---
--- Name: utilisateurs_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
+-- ---------- Commandes ----------
+CREATE TABLE IF NOT EXISTS public.commandes (
+    id SERIAL PRIMARY KEY,
+    utilisateur_id INTEGER NOT NULL REFERENCES public.utilisateurs(id),
+    date_commande TIMESTAMP NOT NULL DEFAULT NOW(),
+    montant_total NUMERIC(10,3) NOT NULL CHECK (montant_total >= 0),
+    statut VARCHAR(30) NOT NULL DEFAULT 'Confirmee'
+);
 
-CREATE SEQUENCE public.utilisateurs_id_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
+-- US09
+ALTER TABLE public.commandes
+    ADD COLUMN IF NOT EXISTS mode_reception VARCHAR(10)
+        CHECK (mode_reception IN ('LIVRAISON', 'RETRAIT')),
+    ADD COLUMN IF NOT EXISTS adresse_livraison VARCHAR(255);
 
+-- US20
+ALTER TABLE public.commandes
+    ADD COLUMN IF NOT EXISTS livreur_id INTEGER
+        REFERENCES public.utilisateurs(id) ON DELETE SET NULL;
 
---
--- Name: utilisateurs_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
+-- US23
+ALTER TABLE public.commandes
+    ADD COLUMN IF NOT EXISTS etat_livraison VARCHAR(30)
+        CHECK (etat_livraison IN ('EN_ROUTE', 'PROCHE', 'ARRIVE',
+                                  'RETARD', 'CLIENT_INJOIGNABLE')),
+    ADD COLUMN IF NOT EXISTS date_etat_livraison TIMESTAMP;
 
-ALTER SEQUENCE public.utilisateurs_id_seq OWNED BY public.utilisateurs.id;
+-- US24
+ALTER TABLE public.commandes
+    ADD COLUMN IF NOT EXISTS date_livraison TIMESTAMP;
 
+-- ---------- Details des commandes ----------
+CREATE TABLE IF NOT EXISTS public.details_commande (
+    id SERIAL PRIMARY KEY,
+    commande_id INTEGER NOT NULL
+        REFERENCES public.commandes(id) ON DELETE CASCADE,
+    pizza_id INTEGER NOT NULL REFERENCES public.pizzas(id),
+    quantite INTEGER NOT NULL CHECK (quantite > 0),
+    prix_unitaire NUMERIC(10,3) NOT NULL CHECK (prix_unitaire >= 0),
+    taille VARCHAR(30),
+    pate VARCHAR(30),
+    garnitures TEXT
+);
 
---
--- Name: pizzas id; Type: DEFAULT; Schema: public; Owner: -
---
+-- ---------- Favoris ----------
+CREATE TABLE IF NOT EXISTS public.favoris (
+    id SERIAL PRIMARY KEY,
+    utilisateur_id INTEGER NOT NULL REFERENCES public.utilisateurs(id),
+    pizza_id INTEGER NOT NULL REFERENCES public.pizzas(id),
+    UNIQUE (utilisateur_id, pizza_id)
+);
 
-ALTER TABLE ONLY public.pizzas ALTER COLUMN id SET DEFAULT nextval('public.pizzas_id_seq'::regclass);
+-- ---------- US28 : tailles et garnitures ----------
+CREATE TABLE IF NOT EXISTS public.tailles (
+    id SERIAL PRIMARY KEY,
+    nom VARCHAR(50) NOT NULL UNIQUE,
+    supplement NUMERIC(10,3) NOT NULL DEFAULT 0
+);
 
+INSERT INTO public.tailles (nom, supplement) VALUES
+    ('Petite', -2.000),
+    ('Moyenne', 0.000),
+    ('Grande', 4.000)
+ON CONFLICT (nom) DO NOTHING;
 
---
--- Name: utilisateurs id; Type: DEFAULT; Schema: public; Owner: -
---
+CREATE TABLE IF NOT EXISTS public.garnitures (
+    id SERIAL PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL UNIQUE,
+    prix NUMERIC(10,3) NOT NULL DEFAULT 1.500
+);
 
-ALTER TABLE ONLY public.utilisateurs ALTER COLUMN id SET DEFAULT nextval('public.utilisateurs_id_seq'::regclass);
+INSERT INTO public.garnitures (nom, prix) VALUES
+    ('Champignons', 1.500),
+    ('Olives', 1.500),
+    ('Poivrons', 1.500),
+    ('Oignons', 1.500),
+    ('Mozzarella', 1.500),
+    ('Jambon de dinde', 1.500),
+    ('Poulet', 1.500),
+    ('Thon', 1.500)
+ON CONFLICT (nom) DO NOTHING;
 
+-- ---------- Comptes de test (connexion par telephone) ----------
+-- Admin   : telephone 90000001  mot de passe admin123   -> connexion "Administrateur"
+-- Livreur : telephone 90000002  mot de passe livreur123 -> connexion "Livreur"
+-- Client  : telephone 90000003  mot de passe client123  -> connexion "Client"
+INSERT INTO public.utilisateurs
+    (nom, prenom, username, telephone, password_hash, role)
+VALUES
+    ('Admin', 'Test', 'admin_test', '90000001',
+        crypt('admin123', gen_salt('bf')), 'ADMIN'),
+    ('Livreur', 'Test', 'livreur_test', '90000002',
+        crypt('livreur123', gen_salt('bf')), 'LIVREUR'),
+    ('Client', 'Test', 'client_test', '90000003',
+        crypt('client123', gen_salt('bf')), 'CLIENT')
+ON CONFLICT (username) DO NOTHING;
 
---
--- Data for Name: pizzas; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.pizzas (id, nom, description, prix) FROM stdin;
-1	Neptune	Thon et fromage	18.900
-2	Margherita	Tomate et mozzarella	12.500
-3	Pepperoni	Pepperoni et fromage	16.500
-4	4 Fromages	Mélange de fromages	17.500
-\.
-
-
---
--- Name: pizzas_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
-SELECT pg_catalog.setval('public.pizzas_id_seq', 8, true);
-
-
---
--- Name: utilisateurs_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
-SELECT pg_catalog.setval('public.utilisateurs_id_seq', 4, true);
-
-
---
--- Name: pizzas pizzas_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.pizzas
-    ADD CONSTRAINT pizzas_pkey PRIMARY KEY (id);
-
-
---
--- Name: utilisateurs utilisateurs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.utilisateurs
-    ADD CONSTRAINT utilisateurs_pkey PRIMARY KEY (id);
-
-
---
--- Name: utilisateurs utilisateurs_username_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.utilisateurs
-    ADD CONSTRAINT utilisateurs_username_key UNIQUE (username);
-
--- Chaque numero de telephone doit etre unique
-ALTER TABLE ONLY public.utilisateurs
-    ADD CONSTRAINT utilisateurs_telephone_key UNIQUE (telephone);
-
-
---
--- PostgreSQL database dump complete
---
-
-\unrestrict SUYHNTNYfVqxfRd7J7FnoRzrcjADZFEzVnskN1hDwNPUilm879IEYX2TuWQGqxd
-
+-- ---------- Verification ----------
+SELECT 'pizzas' AS table_name, COUNT(*) FROM public.pizzas
+UNION ALL SELECT 'utilisateurs', COUNT(*) FROM public.utilisateurs
+UNION ALL SELECT 'commandes', COUNT(*) FROM public.commandes
+UNION ALL SELECT 'tailles', COUNT(*) FROM public.tailles
+UNION ALL SELECT 'garnitures', COUNT(*) FROM public.garnitures;

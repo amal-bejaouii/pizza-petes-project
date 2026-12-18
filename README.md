@@ -1,19 +1,42 @@
-# React + Vite
+# Pizza Pete's
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Application de commande de pizzas en ligne : site React (Vite), API Spring Boot et base PostgreSQL.
 
-Currently, two official plugins are available:
+## 1. Base de données
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Un seul script contient toute la base : `backend/sql/pizza_petes2.sql`.
 
-## React Compiler
+1. Dans pgAdmin, créer la base `pizza_petes2` (clic droit sur « Databases » > Create > Database).
+2. Clic droit sur `pizza_petes2` > **Query Tool**.
+3. Ouvrir `backend/sql/pizza_petes2.sql` et l'exécuter (F5).
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+Le script peut être relancé sans risque : sur une base qui existe déjà, il ajoute seulement les tables et colonnes qui manquent. Après chaque mise à jour de la base sur Git, il suffit de le relancer.
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+Il crée aussi le menu (pizzas, tailles, garnitures) et trois comptes de test (administrateur, livreur et client). Leurs numéros et mots de passe sont écrits dans la section « Comptes de test » du script.
 
-## Expanding the ESLint configuration
+## 2. Backend (Spring Boot)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Dans `backend/src/main/resources/application.properties`, le mot de passe PostgreSQL doit être celui de votre installation.
+
+```
+cd backend
+.\mvnw.cmd spring-boot:run
+```
+
+L'API démarre sur `http://localhost:8080` (message « Started BackendApplication »).
+
+## 3. Site (React)
+
+Dans un deuxième terminal, à la racine du projet :
+
+```
+npm install
+npm run dev
+```
+
+Le site s'ouvre sur `http://localhost:5173`.
+
+## 4. Connexion
+
+Sur la page de connexion, choisir son statut : **Client**, **Livreur** ou **Administrateur**.
+Un visiteur sans compte peut consulter le menu, mais doit se connecter pour ajouter des pizzas au panier.
