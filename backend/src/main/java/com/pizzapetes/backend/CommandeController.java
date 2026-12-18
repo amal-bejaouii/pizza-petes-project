@@ -1,4 +1,3 @@
-
 package com.pizzapetes.backend;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -48,37 +47,13 @@ public class CommandeController {
         String adresseLivraison
     ) {}
 
-    // Tarifs de personnalisation
-    private static final BigDecimal PRIX_PETITE =
-        new BigDecimal("-2.000");
-
-    private static final BigDecimal PRIX_GRANDE =
-        new BigDecimal("4.000");
-
-    private static final BigDecimal PRIX_PATE_EPAISSE=
+    // La pâte reste dans le code ; les tailles et les garnitures
+    // (noms et prix) viennent de la base de données (US28)
+    private static final BigDecimal PRIX_PATE_EPAISSE =
         new BigDecimal("1.500");
-
-    private static final BigDecimal PRIX_GARNITURE =
-        new BigDecimal("1.500");
-
-    private static final Set<String> TAILLES =
-        Set.of("Petite", "Moyenne", "Grande");
 
     private static final Set<String> PATES =
         Set.of("Fine", "Épaisse");
-
-    // À adapter si les choix de garnitures du Frontend sont différents
-    private static final Set<String> GARNITURES_AUTORISEES =
-        Set.of(
-            "Champignons",
-            "Olives",
-            "Poivrons",
-            "Oignons",
-            "Mozzarella",
-            "Jambon de dinde",
-            "Poulet",
-            "Thon"
-        );
 
     @PostMapping("/commandes")
     @Transactional
@@ -149,15 +124,21 @@ public class CommandeController {
                 );
             }
 
-            // Validation de la taille
-            if (article.taille() == null
-                || !TAILLES.contains(article.taille())) {
+            // Validation de la taille (elle vient de la base)
+            List<BigDecimal> tailles = jdbcTemplate.query(
+                "SELECT supplement FROM tailles WHERE nom = ?",
+                (rs, rowNum) -> rs.getBigDecimal("supplement"),
+                article.taille()
+            );
 
+            if (tailles.isEmpty()) {
                 throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Taille invalide"
                 );
             }
+
+            BigDecimal supplementTaille = tailles.get(0);
 
             // Validation de la pâte
             if (article.pate() == null
@@ -175,15 +156,32 @@ public class CommandeController {
                 : article.garnitures();
 
             if (garnitures.size() > 10
-                || garnitures.stream().anyMatch(
-                    g -> g == null || !GARNITURES_AUTORISEES.contains(g)
-                )
                 || new HashSet<>(garnitures).size() != garnitures.size()) {
 
                 throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Garnitures invalides"
                 );
+            }
+
+            // Le prix de chaque garniture vient de la base
+            BigDecimal prixGarnitures = BigDecimal.ZERO;
+
+            for (String g : garnitures) {
+                List<BigDecimal> prix = jdbcTemplate.query(
+                    "SELECT prix FROM garnitures WHERE nom = ?",
+                    (rs, rowNum) -> rs.getBigDecimal("prix"),
+                    g
+                );
+
+                if (prix.isEmpty()) {
+                    throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Garnitures invalides"
+                    );
+                }
+
+                prixGarnitures = prixGarnitures.add(prix.get(0));
             }
 
             // Récupération du prix de base depuis la base de données
@@ -202,21 +200,13 @@ public class CommandeController {
 
             BigDecimal prixUnitaire = resultats.get(0);
 
-            // Ajustement selon la taille
-            if ("Petite".equals(article.taille())) {
-                prixUnitaire = prixUnitaire.add(PRIX_PETITE);
-            } else if ("Grande".equals(article.taille())) {
-                prixUnitaire = prixUnitaire.add(PRIX_GRANDE);
-            }
+            // Ajustement selon la taille (le supplément vient de la base)
+            prixUnitaire = prixUnitaire.add(supplementTaille);
 
             // Ajustement selon la pâte
             if ("Épaisse".equals(article.pate())) {
-            prixUnitaire = prixUnitaire.add(PRIX_PATE_EPAISSE);}
-
-            // Chaque garniture supplémentaire coûte 1.500 DT
-            BigDecimal prixGarnitures = PRIX_GARNITURE.multiply(
-                BigDecimal.valueOf(garnitures.size())
-            );
+                prixUnitaire = prixUnitaire.add(PRIX_PATE_EPAISSE);
+            }
 
             prixUnitaire = prixUnitaire.add(prixGarnitures)
                 .setScale(3, RoundingMode.HALF_UP);
@@ -286,80 +276,81 @@ public class CommandeController {
             "adresseLivraison", adresse == null ? "" : adresse
         );
     }
+
     // Historique des commandes du client connecté
-@GetMapping("/commandes/mes-commandes")
-public List<Map<String, Object>> historiqueCommandes(
-    HttpSession session
-) {
+    @GetMapping("/commandes/mes-commandes")
+    public List<Map<String, Object>> historiqueCommandes(
+        HttpSession session
+    ) {
 
-    Integer utilisateurId =
-        (Integer) session.getAttribute("utilisateurId");
+        Integer utilisateurId =
+            (Integer) session.getAttribute("utilisateurId");
 
-    if (utilisateurId == null) {
-        throw new ResponseStatusException(
-            HttpStatus.UNAUTHORIZED,
-            "Veuillez vous connecter"
-        );
-    }
+        if (utilisateurId == null) {
+            throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Veuillez vous connecter"
+            );
+        }
 
-    // Récupérer les commandes du client, de la plus récente à la plus ancienne
-    List<Map<String, Object>> commandes = jdbcTemplate.query(
-        """
-        SELECT id, date_command, montant_total, statut,
-               mode_reception, adresse_livraison
-        FROM commandes
-        WHERE utilisateur_id = ?
-        ORDER BY date_command DESC
-        """,
-        (rs, rowNum) -> {
-            Map<String, Object> commande = new HashMap<>();
-
-            commande.put("id", rs.getInt("id"));
-            commande.put("date", rs.getTimestamp("date_command"));
-            commande.put("total", rs.getBigDecimal("montant_total"));
-            commande.put("statut", rs.getString("statut"));
-            commande.put("modeReception", rs.getString("mode_reception"));
-            commande.put("adresseLivraison", rs.getString("adresse_livraison"));
-
-            return commande;
-        },
-        utilisateurId
-    );
-
-    // Récupérer les détails de chaque commande
-    for (Map<String, Object> commande : commandes) {
-
-        Integer commandeId = (Integer) commande.get("id");
-
-        List<Map<String, Object>> details = jdbcTemplate.query(
+        // Récupérer les commandes du client, de la plus récente à la plus ancienne
+        List<Map<String, Object>> commandes = jdbcTemplate.query(
             """
-            SELECT dc.pizza_id, p.nom AS pizza_nom,
-                   dc.quantite, dc.prix_unitaire,
-                   dc.taille, dc.pate, dc.garnitures
-            FROM details_commande dc
-            JOIN pizzas p ON p.id = dc.pizza_id
-            WHERE dc.commande_id = ?
-            ORDER BY dc.id
+            SELECT id, date_commande, montant_total, statut,
+                   mode_reception, adresse_livraison
+            FROM commandes
+            WHERE utilisateur_id = ?
+            ORDER BY date_commande DESC
             """,
             (rs, rowNum) -> {
-                Map<String, Object> detail = new HashMap<>();
+                Map<String, Object> commande = new HashMap<>();
 
-                detail.put("pizzaId", rs.getInt("pizza_id"));
-                detail.put("pizzaNom", rs.getString("pizza_nom"));
-                detail.put("quantite", rs.getInt("quantite"));
-                detail.put("prixUnitaire", rs.getBigDecimal("prix_unitaire"));
-                detail.put("taille", rs.getString("taille"));
-                detail.put("pate", rs.getString("pate"));
-                detail.put("garnitures", rs.getString("garnitures"));
+                commande.put("id", rs.getInt("id"));
+                commande.put("date", rs.getTimestamp("date_commande"));
+                commande.put("total", rs.getBigDecimal("montant_total"));
+                commande.put("statut", rs.getString("statut"));
+                commande.put("modeReception", rs.getString("mode_reception"));
+                commande.put("adresseLivraison", rs.getString("adresse_livraison"));
 
-                return detail;
+                return commande;
             },
-            commandeId
+            utilisateurId
         );
 
-        commande.put("details", details);
-    }
+        // Récupérer les détails de chaque commande
+        for (Map<String, Object> commande : commandes) {
 
-    return commandes;
-}
+            Integer commandeId = (Integer) commande.get("id");
+
+            List<Map<String, Object>> details = jdbcTemplate.query(
+                """
+                SELECT dc.pizza_id, p.nom AS pizza_nom,
+                       dc.quantite, dc.prix_unitaire,
+                       dc.taille, dc.pate, dc.garnitures
+                FROM details_commande dc
+                JOIN pizzas p ON p.id = dc.pizza_id
+                WHERE dc.commande_id = ?
+                ORDER BY dc.id
+                """,
+                (rs, rowNum) -> {
+                    Map<String, Object> detail = new HashMap<>();
+
+                    detail.put("pizzaId", rs.getInt("pizza_id"));
+                    detail.put("pizzaNom", rs.getString("pizza_nom"));
+                    detail.put("quantite", rs.getInt("quantite"));
+                    detail.put("prixUnitaire", rs.getBigDecimal("prix_unitaire"));
+                    detail.put("taille", rs.getString("taille"));
+                    detail.put("pate", rs.getString("pate"));
+                    detail.put("garnitures", rs.getString("garnitures"));
+
+                    return detail;
+                },
+                commandeId
+            );
+
+            commande.put("details", details);
+        }
+
+        return commandes;
+    }
 }

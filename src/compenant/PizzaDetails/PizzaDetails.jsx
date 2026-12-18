@@ -130,17 +130,47 @@ function PizzaDetails() {
           }
         : undefined;
 
-  // Garnitures supplémentaires autorisées par le Backend
-  const optionsGarnitures = [
-    "Champignons",
-    "Olives",
-    "Poivrons",
-    "Oignons",
-    "Mozzarella",
-    "Jambon de dinde",
-    "Poulet",
-    "Thon"
-  ];
+  // US28 : tailles et garnitures (noms et prix) gérés par l'administrateur.
+  // Valeurs de secours utilisées tant que le serveur n'a pas répondu.
+  const [tailles, setTailles] = useState([
+    { nom: "Petite", supplement: -2 },
+    { nom: "Moyenne", supplement: 0 },
+    { nom: "Grande", supplement: 4 }
+  ]);
+
+  const [optionsGarnitures, setOptionsGarnitures] = useState(
+    ["Champignons", "Olives", "Poivrons", "Oignons",
+     "Mozzarella", "Jambon de dinde", "Poulet", "Thon"]
+      .map((nom) => ({ nom, prix: 1.5 }))
+  );
+
+  useEffect(() => {
+    fetch("http://localhost:8080/api/tailles")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (data && data.length > 0) {
+          setTailles(data);
+          // Si la taille choisie n'existe plus, prendre la première
+          setTaille((actuelle) =>
+            data.some((t) => t.nom === actuelle) ? actuelle : data[0].nom
+          );
+        }
+      })
+      .catch(() => {});
+
+    fetch("http://localhost:8080/api/garnitures")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (data) {
+          setOptionsGarnitures(data);
+          // Retirer les garnitures supprimées entre-temps
+          setGarnitures((choisies) =>
+            choisies.filter((nom) => data.some((g) => g.nom === nom))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Ajouter ou retirer une garniture
   function modifierGarniture(nom) {
@@ -152,13 +182,17 @@ function PizzaDetails() {
   }
 
   // Calcul du prix final
-  const prixTaille =
-    taille === "Petite" ? -2 :
-    taille === "Grande" ? 4 : 0;
+  const prixTaille = Number(
+    tailles.find((t) => t.nom === taille)?.supplement ?? 0
+  );
 
   const prixPate = pate === "Épaisse" ? 1.5 : 0;
 
-  const prixGarnitures = garnitures.length * 1.5;
+  const prixGarnitures = garnitures.reduce(
+    (somme, nom) =>
+      somme + Number(optionsGarnitures.find((g) => g.nom === nom)?.prix ?? 0),
+    0
+  );
 
   const prixFinal =
     pizza
@@ -266,22 +300,22 @@ function PizzaDetails() {
             {/* Taille */}
             <h3>1. Choisir la taille</h3>
 
-            {["Petite", "Moyenne", "Grande"].map((option) => (
+            {tailles.map((option) => (
               <label className={styles.optionCard}
-                key={option}
+                key={option.nom}
                 style={{ display: "block", margin: "10px 0" }}
               >
                 <input
                   type="radio"
                   name="taille"
-                  value={option}
-                  checked={taille === option}
-                  onChange={() => setTaille(option)}
+                  value={option.nom}
+                  checked={taille === option.nom}
+                  onChange={() => setTaille(option.nom)}
                 />
-                {" "}{option}
-                {option === "Petite" && " (-2.000 DT)"}
-                {option === "Moyenne" && " (Prix de base)"}
-                {option === "Grande" && " (+4.000 DT)"}
+                {" "}{option.nom}
+                {Number(option.supplement) === 0
+                  ? " (Prix de base)"
+                  : ` (${Number(option.supplement) > 0 ? "+" : "-"}${Math.abs(Number(option.supplement)).toFixed(3)} DT)`}
               </label>
             ))}
 
@@ -308,19 +342,17 @@ function PizzaDetails() {
             {/* Garnitures */}
             <h3>3. Ajouter des garnitures</h3>
 
-            <p>Chaque garniture supplémentaire : +1.500 DT</p>
-
             {optionsGarnitures.map((option) => (
               <label className={styles.garnitureCard}
-                key={option}
+                key={option.nom}
                 style={{ display: "block", margin: "10px 0" }}
               >
                 <input
                   type="checkbox"
-                  checked={garnitures.includes(option)}
-                  onChange={() => modifierGarniture(option)}
+                  checked={garnitures.includes(option.nom)}
+                  onChange={() => modifierGarniture(option.nom)}
                 />
-                {" "}{option}
+                {" "}{option.nom} (+{Number(option.prix).toFixed(3)} DT)
               </label>
             ))}
 
