@@ -1,0 +1,132 @@
+import 'package:flutter/material.dart';
+import '../api_client.dart';
+import '../common.dart';
+
+class DetailLivraisonPage extends StatefulWidget {
+  final int id;
+  const DetailLivraisonPage({super.key, required this.id});
+
+  @override
+  State<DetailLivraisonPage> createState() => _DetailLivraisonPageState();
+}
+
+class _DetailLivraisonPageState extends State<DetailLivraisonPage> {
+  Map<String, dynamic>? _c;
+  bool _chargement = true;
+  String? _erreur;
+
+  @override
+  void initState() {
+    super.initState();
+    _charger();
+  }
+
+  Future<void> _charger() async {
+    setState(() {
+      _chargement = true;
+      _erreur = null;
+    });
+    try {
+      final r = await ApiClient.get('/livreur/commandes/${widget.id}');
+      if (!mounted) return;
+      if (ApiClient.ok(r)) {
+        _c = Map<String, dynamic>.from(ApiClient.decode(r));
+      } else {
+        _erreur = ApiClient.erreur(r);
+      }
+    } catch (e) {
+      _erreur = 'Impossible de contacter le serveur';
+    }
+    if (mounted) setState(() => _chargement = false);
+  }
+
+  Future<void> _changerEtat(String etat) async {
+    final r = await ApiClient.put('/livreur/commandes/${widget.id}/etat', {'etat': etat});
+    if (!mounted) return;
+    toast(context, ApiClient.ok(r) ? 'État mis à jour' : ApiClient.erreur(r));
+    if (ApiClient.ok(r)) _charger();
+  }
+
+  Future<void> _confirmer() async {
+    final r = await ApiClient.put('/livreur/commandes/${widget.id}/livree');
+    if (!mounted) return;
+    toast(context, ApiClient.ok(r) ? 'Livraison confirmée' : ApiClient.erreur(r));
+    if (ApiClient.ok(r)) _charger();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _c;
+    return Scaffold(
+      appBar: AppBar(title: Text('Livraison n°${widget.id}')),
+      body: Etat(
+        chargement: _chargement,
+        erreur: _erreur,
+        recharger: _charger,
+        child: c == null
+            ? const SizedBox()
+            : ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.person),
+                      title: Text('${c['client']?['prenom']} ${c['client']?['nom']}'),
+                      subtitle: Text('${c['client']?['telephone']}'),
+                    ),
+                  ),
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.location_on),
+                      title: Text('${c['adresseLivraison'] ?? ''}'),
+                    ),
+                  ),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Total : ${dt(nombre(c['total']))}',
+                              style: const TextStyle(fontWeight: FontWeight.bold)),
+                          Text('Statut : ${libStatut('${c['statut']}')}'),
+                          if (c['etatLivraison'] != null)
+                            Text(
+                                'État : ${etatsLivraison['${c['etatLivraison']}'] ?? c['etatLivraison']}'),
+                          if (c['dateLivraison'] != null)
+                            Text('Livrée le ${dateCourte(c['dateLivraison'])}'),
+                          const Divider(),
+                          for (final a in (c['articles'] as List? ?? []))
+                            Text(
+                                '${a['quantite']} x ${a['pizzaNom']} (${a['taille']}, ${a['pate']})'),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (c['statut'] != 'Livree') ...[
+                    const SizedBox(height: 8),
+                    const Text("Mettre à jour l'état",
+                        style: TextStyle(fontWeight: FontWeight.bold)),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final e in etatsLivraison.entries)
+                          ActionChip(
+                            label: Text(e.value),
+                            onPressed: () => _changerEtat(e.key),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: _confirmer,
+                      icon: const Icon(Icons.check),
+                      label: const Text('Confirmer la livraison'),
+                    ),
+                  ],
+                ],
+              ),
+      ),
+    );
+  }
+}
