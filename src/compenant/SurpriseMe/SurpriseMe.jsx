@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import "./SurpriseMe.css";
+import { useLocation, useNavigate } from "react-router-dom";
+import { clientConnecte, MESSAGE_CONNEXION } from "../../utils/session";
 
 // Même pâte que la personnalisation (et le Backend)
 const PATES = { "Fine": 0, "Épaisse": 1.5 };
@@ -55,6 +57,9 @@ function genererPizza(pizzas, tailles, garnituresDispo) {
 }
 
 function SurpriseMe({ pizzas }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [surprise, setSurprise] = useState(null);
   const [ajoutee, setAjoutee] = useState(false);
   const [tailles, setTailles] = useState(TAILLES_PAR_DEFAUT);
@@ -79,7 +84,14 @@ function SurpriseMe({ pizzas }) {
   }
 
   // US18 (T27) : ajouter la pizza surprise au panier
-  function ajouterAuPanier() {
+  async function ajouterAuPanier() {
+    // Réservé aux clients connectés
+    if (!(await clientConnecte())) {
+      alert(MESSAGE_CONNEXION);
+      navigate("/login", { state: { retour: location.pathname } });
+      return;
+    }
+
     let panier = [];
 
     try {

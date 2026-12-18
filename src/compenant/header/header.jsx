@@ -15,9 +15,9 @@ function Header() {
       </div>
 
       <nav className={styles.navbar}>
-        <Link to="/#accueil">Accueil</Link>
+        <Link to="/">Accueil</Link>
         <Link to="/menu">Menu</Link>
-        <Link to="/#commande">Commande</Link>
+        <Link to="/validation-commande">Commande</Link>
       </nav>
     </header>
   );
