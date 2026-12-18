@@ -22,6 +22,8 @@ import EspaceAdmin from "./compenant/Admin/EspaceAdmin";
 import GestionPizzas from "./compenant/Admin/GestionPizzas";
 import GestionParametres from "./compenant/Admin/GestionParametres";
 import GestionUtilisateurs from "./compenant/Admin/GestionUtilisateurs";
+import GestionCommandes from "./compenant/Admin/GestionCommandes";
+import Statistiques from "./compenant/Admin/Statistiques";
 import { Routes, Route, useNavigate } from "react-router-dom";
 
 function HomePage() {
@@ -253,6 +255,16 @@ function App() {
       <Route
         path="/admin/utilisateurs"
         element={<GestionUtilisateurs />}
+      />
+
+      <Route
+        path="/admin/commandes"
+        element={<GestionCommandes />}
+      />
+
+      <Route
+        path="/admin/statistiques"
+        element={<Statistiques />}
       />
 
       <Route

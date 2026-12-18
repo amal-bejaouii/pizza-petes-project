@@ -196,11 +196,12 @@ public class AdminController {
             Integer enCours = jdbcTemplate.queryForObject(
                 """
                 SELECT COUNT(*) FROM commandes
-                WHERE livreur_id = ? AND statut <> ?
+                WHERE livreur_id = ? AND statut NOT IN (?, ?)
                 """,
                 Integer.class,
                 id,
-                StatutCommande.LIVREE
+                StatutCommande.LIVREE,
+                StatutCommande.ANNULEE
             );
 
             if (enCours != null && enCours > 0) {

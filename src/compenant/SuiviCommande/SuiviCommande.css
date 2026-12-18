@@ -72,3 +72,13 @@
   color: #1f6b33;
   font-weight: bold;
 }
+
+/* US29 (T54) : commande annulée */
+.suivi-annulee {
+  margin: 10px 0 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #fde2e2;
+  color: #a3232b;
+  font-weight: bold;
+}
