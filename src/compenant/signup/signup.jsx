@@ -213,7 +213,7 @@ function Signup() {
         <p className={styles.loginText}>
           Vous avez déjà un compte ?
           {" "}
-          <Link to="/">Retour à l'accueil</Link>
+          <Link to="/login">Se connecter</Link>
         </p>
 
       </div>

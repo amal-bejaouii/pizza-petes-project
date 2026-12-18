@@ -148,7 +148,7 @@ function PizzaList() {
   async function ajouterAuPanier(pizza) {
     if (!(await clientConnecte())) {
       alert(MESSAGE_CONNEXION);
-      navigate("/login", { state: { retour: location.pathname } });
+      navigate("/signup", { state: { retour: location.pathname } });
       return;
     }
 
