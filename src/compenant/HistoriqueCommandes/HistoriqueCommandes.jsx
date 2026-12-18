@@ -1,39 +1,31 @@
+
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import styles from "./HistoriqueCommandes.module.css";
 
-const API = "http://localhost:8080/api";
-
-const LIBELLES_STATUT = {
-  "Confirmee": "Confirmée",
-  "En preparation": "En préparation",
-  "Prete": "Prête",
-  "En livraison": "En livraison",
-  "Livree": "Livrée",
-  "Recuperee": "Récupérée",
-  "Annulee": "Annulée"
-};
-
-const PRIX_PATE_EPAISSE = 1.5;
-
-// US14 : historique des commandes du client
 function HistoriqueCommandes() {
 
-  const navigate = useNavigate();
-
-  const [commandes, setCommandes] = useState(null);
-  const [ouverte, setOuverte] = useState(null);
+  const [commandes, setCommandes] = useState([]);
+  const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
-  const [message, setMessage] = useState("");
+
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Récupérer les informations de l'utilisateur connecté
+  const utilisateur = location.state?.utilisateur;
 
   useEffect(() => {
 
-    // T10 : commandes du client connecté (T12 : les plus récentes d'abord)
     async function chargerCommandes() {
       try {
-        const response = await fetch(`${API}/commandes/mes-commandes`, {
-          credentials: "include"
-        });
+        const response = await fetch(
+          "http://localhost:8080/api/commandes/mes-commandes",
+          {
+            method: "GET",
+            credentials: "include",
+          }
+        );
 
         if (response.status === 401) {
           navigate("/login", { replace: true });
@@ -41,13 +33,17 @@ function HistoriqueCommandes() {
         }
 
         if (!response.ok) {
-          throw new Error();
+          throw new Error("Impossible de charger les commandes.");
         }
 
-        setCommandes(await response.json());
+        const data = await response.json();
+        setCommandes(data);
 
-      } catch {
-        setErreur("Impossible de charger vos commandes.");
+      } catch (error) {
+        setErreur(error.message);
+
+      } finally {
+        setChargement(false);
       }
     }
 
@@ -57,20 +53,18 @@ function HistoriqueCommandes() {
 
   // US16 : remettre les pizzas d'une ancienne commande dans le panier
   async function recommander(commande) {
-    setMessage("");
-
     try {
       // T19 : prix et disponibilités actuels
       const [pizzas, tailles, garnitures] = await Promise.all([
-        fetch(`${API}/pizzas`).then((r) => r.json()),
-        fetch(`${API}/tailles`).then((r) => r.json()),
-        fetch(`${API}/garnitures`).then((r) => r.json())
+        fetch("http://localhost:8080/api/pizzas").then((r) => r.json()),
+        fetch("http://localhost:8080/api/tailles").then((r) => r.json()),
+        fetch("http://localhost:8080/api/garnitures").then((r) => r.json())
       ]);
 
       const indisponibles = [];
       const articles = [];
 
-      commande.details.forEach((detail, index) => {
+      (commande.details || []).forEach((detail, index) => {
         const pizza = pizzas.find((p) => p.id === detail.pizzaId);
 
         if (!pizza) {
@@ -83,7 +77,6 @@ function HistoriqueCommandes() {
         const listeGarnitures = (detail.garnitures || "")
           .split(",")
           .map((g) => g.trim())
-          .filter(Boolean)
           .filter((g) => garnitures.some((x) => x.nom === g));
 
         const prixGarnitures = listeGarnitures.reduce(
@@ -95,7 +88,7 @@ function HistoriqueCommandes() {
         const prix =
           Number(pizza.prix)
           + (taille ? Number(taille.supplement) : 0)
-          + (detail.pate === "Épaisse" ? PRIX_PATE_EPAISSE : 0)
+          + (detail.pate === "Épaisse" ? 1.5 : 0)
           + prixGarnitures;
 
         articles.push({
@@ -111,7 +104,7 @@ function HistoriqueCommandes() {
       });
 
       if (articles.length === 0) {
-        setMessage("Les pizzas de cette commande ne sont plus disponibles.");
+        alert("Les pizzas de cette commande ne sont plus disponibles.");
         return;
       }
 
@@ -140,139 +133,135 @@ function HistoriqueCommandes() {
       }
 
       // T20 : le client confirme la nouvelle commande depuis le panier
-      navigate("/validation-commande");
+      navigate("/validation-commande", { state: { utilisateur } });
 
     } catch {
-      setMessage("Impossible de recommander pour le moment.");
+      alert("Impossible de recommander pour le moment.");
     }
   }
 
+  if (chargement) {
+    return (
+      <div className={styles.container}>
+        Chargement des commandes...
+      </div>
+    );
+  }
+
   if (erreur) {
-    return <p className={styles.info}>{erreur}</p>;
-  }
-
-  if (!commandes) {
-    return <p className={styles.info}>Chargement...</p>;
-  }
-
-  return (
-    <div className={styles.page}>
-
-      <div className={styles.box}>
-
-        <h1>🍕 Historique de mes commandes</h1>
-
-        {message && <p className={styles.message}>{message}</p>}
-
-        {commandes.length === 0 ? (
-          <p className={styles.info}>
-            Vous n'avez pas encore passé de commande.
-          </p>
-        ) : (
-          <ul className={styles.liste}>
-            {commandes.map((commande) => (
-              <li key={commande.id} className={styles.carte}>
-
-                <div className={styles.entete}>
-                  <div>
-                    <strong>Commande n° {commande.id}</strong>
-                    <p className={styles.date}>
-                      {new Date(commande.date).toLocaleString("fr-FR", {
-                        dateStyle: "long",
-                        timeStyle: "short"
-                      })}
-                    </p>
-                  </div>
-
-                  <span className={styles.statut}>
-                    {LIBELLES_STATUT[commande.statut] || commande.statut}
-                  </span>
-                </div>
-
-                <p>
-                  {commande.modeReception === "RETRAIT"
-                    ? "Retrait sur place"
-                    : "Livraison"}
-                  {" · "}
-                  <strong>{Number(commande.total).toFixed(3)} DT</strong>
-                </p>
-
-                <div className={styles.actions}>
-                  <button
-                    className={styles.secondaire}
-                    onClick={() =>
-                      setOuverte(ouverte === commande.id ? null : commande.id)
-                    }
-                  >
-                    {ouverte === commande.id
-                      ? "Masquer le détail"
-                      : "Voir le détail"}
-                  </button>
-
-                  <button onClick={() => recommander(commande)}>
-                    Recommander
-                  </button>
-                </div>
-
-                {/* T11 : détail d'une commande */}
-                {ouverte === commande.id && (
-                  <div className={styles.detail}>
-
-                    {commande.modeReception === "LIVRAISON"
-                      && commande.adresseLivraison && (
-                      <p>
-                        <strong>Adresse :</strong> {commande.adresseLivraison}
-                      </p>
-                    )}
-
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Pizza</th>
-                          <th>Personnalisation</th>
-                          <th>Qté</th>
-                          <th>Prix</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {commande.details.map((detail, index) => (
-                          <tr key={index}>
-                            <td>{detail.pizzaNom}</td>
-                            <td>
-                              {detail.taille}, pâte {detail.pate}
-                              {detail.garnitures && (
-                                <> · {detail.garnitures}</>
-                              )}
-                            </td>
-                            <td>{detail.quantite}</td>
-                            <td>
-                              {(Number(detail.prixUnitaire)
-                                * detail.quantite).toFixed(3)} DT
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-
-                    <p className={styles.total}>
-                      Total : {Number(commande.total).toFixed(3)} DT
-                    </p>
-                  </div>
-                )}
-
-              </li>
-            ))}
-          </ul>
-        )}
-
+    return (
+      <div className={styles.container}>
+        {erreur}
         <button
-          className={styles.retour}
-          onClick={() => navigate("/espace-personnel")}
+          onClick={() =>
+            navigate("/espace-personnel", {
+              state: { utilisateur }
+            })
+          }
         >
           Retour à mon espace
         </button>
-
       </div>
+    );
+  }
+
+  return (
+    <div className={styles.container}>
+
+      <h1>Historique de mes commandes</h1>
+
+      {commandes.length === 0 ? (
+
+        <p>Vous n'avez pas encore effectué de commande.</p>
+
+      ) : (
+
+        <div className={styles.commandesList}>
+
+          {commandes.map((commande) => (
+
+            <div className={styles.commandeCard} key={commande.id}>
+
+              <h2>Commande N° {commande.id}</h2>
+
+              <p>
+                <strong>Date :</strong>{" "}
+                {commande.date
+                  ? new Date(commande.date).toLocaleString("fr-FR")
+                  : "Non disponible"}
+              </p>
+
+              <p>
+                <strong>Statut :</strong> {commande.statut}
+              </p>
+
+              <p>
+                <strong>Mode de réception :</strong>{" "}
+                {commande.modeReception === "LIVRAISON"
+                  ? "Livraison à domicile"
+                  : "Retrait sur place"}
+              </p>
+
+              {commande.modeReception === "LIVRAISON" && (
+                <p>
+                  <strong>Adresse :</strong> {commande.adresseLivraison}
+                </p>
+              )}
+
+              <h3>Détails de la commande</h3>
+
+              {commande.details?.map((detail, index) => (
+
+                <div key={index} className={styles.detail}>
+
+                  <p>
+                    {detail.pizzaNom} × {detail.quantite}
+                  </p>
+
+                  <p>Taille : {detail.taille}</p>
+
+                  <p>Pâte : {detail.pate}</p>
+
+                  <p>
+                    Garnitures : {detail.garnitures || "Aucune"}
+                  </p>
+
+                  <p>
+                    Prix unitaire :{" "}
+                    {Number(detail.prixUnitaire).toFixed(3)} DT
+                  </p>
+
+                </div>
+
+              ))}
+
+              <div className={styles.total}>
+                Total : {Number(commande.total).toFixed(3)} DT
+              </div>
+
+              {/* US16 (T17) : bouton « Recommander » */}
+              <button onClick={() => recommander(commande)}>
+                Recommander
+              </button>
+
+            </div>
+
+          ))}
+
+        </div>
+
+      )}
+
+      {/* RETOUR À L'ESPACE PERSONNEL */}
+      <button
+        onClick={() =>
+          navigate("/espace-personnel", {
+            state: { utilisateur }
+          })
+        }
+      >
+        Retour à mon espace
+      </button>
 
     </div>
   );

@@ -42,35 +42,45 @@ function EspacePersonnel() {
       description: "Découvrez toutes nos délicieuses pizzas.",
       icon: "🍕",
       bouton: "Découvrir le menu",
-      action: () => navigate("/menu")
+      action: () => navigate("/menu", {
+        state: { utilisateur }
+      })
     },
     {
       titre: "Mon panier",
       description: "Consultez et gérez vos pizzas sélectionnées.",
       icon: "🛒",
       bouton: "Voir mon panier",
-      action: () => navigate("/panier")
+      action: () => navigate("/validation-commande", {
+        state: { utilisateur }
+      })
     },
     {
       titre: "Mes commandes",
       description: "Consultez l'historique de vos commandes.",
       icon: "📋",
       bouton: "Voir mes commandes",
-      action: () => navigate("/historique-commandes")
+      action: () => navigate("/historique-commandes", {
+        state: { utilisateur }
+      })
     },
     {
       titre: "Suivi de commande",
       description: "Suivez l'avancement de vos commandes.",
       icon: "🚚",
       bouton: "Suivre ma commande",
-      action: () => navigate("/suivi-commande")
+      action: () => navigate("/suivi-commande", {
+        state: { utilisateur }
+      })
     },
     {
       titre: "Mes favoris",
       description: "Retrouvez facilement vos pizzas préférées.",
       icon: "❤️",
       bouton: "Voir mes favoris",
-      action: () => navigate("/favoris")
+      action: () => navigate("/favoris", {
+        state: { utilisateur }
+      })
     }
   ];
 
