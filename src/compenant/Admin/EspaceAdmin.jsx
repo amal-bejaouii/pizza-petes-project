@@ -126,6 +126,12 @@ function EspaceAdmin() {
           </button>
 
           <button
+            onClick={() => navigate("/admin/parametres")}
+          >
+            Tailles et garnitures
+          </button>
+
+          <button
             onClick={() => alert("Module de gestion des commandes à développer.")}
           >
             Gestion des commandes
