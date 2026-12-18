@@ -228,3 +228,14 @@
     padding: 22px;
   }
 }
+
+/* US27 : bouton d'ajout (gestion des pizzas) */
+.gestion-ajouter {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 8px;
+  background: #a3232b;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
