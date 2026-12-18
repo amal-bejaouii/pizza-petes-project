@@ -127,6 +127,19 @@
   font-weight: bold;
 }
 
+.detail-prendre {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #a3232b;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.detail-prendre:disabled,
 .detail-confirmer:disabled {
   opacity: 0.6;
   cursor: default;

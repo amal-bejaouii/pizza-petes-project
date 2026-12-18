@@ -15,6 +15,7 @@ import java.sql.Timestamp;
 // US20 (T29) : commandes attribuées au livreur connecté
 // US21 : détail d'une livraison (client et adresse)
 // US23 : mise à jour de l'état de la livraison
+// US22 : prise en charge d'une livraison
 // US24 : confirmation de la livraison
 @RestController
 @CrossOrigin(
@@ -84,6 +85,7 @@ public class LivreurController {
             LEFT JOIN details_commande dc ON dc.commande_id = c.id
             WHERE c.livreur_id = ?
               AND c.mode_reception = 'LIVRAISON'
+              AND c.statut <> 'Annulee'
             GROUP BY c.id, c.date_commande, c.montant_total, c.statut,
                      c.date_livraison
             ORDER BY (c.statut = ?) ASC, c.date_commande DESC
@@ -241,6 +243,14 @@ public class LivreurController {
             );
         }
 
+        // US22 : l'état n'a de sens qu'une fois la livraison prise en charge
+        if (!StatutCommande.EN_LIVRAISON.equals(statuts.get(0))) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Prenez d'abord la livraison en charge"
+            );
+        }
+
         Timestamp date = jdbcTemplate.queryForObject(
             """
             UPDATE commandes
@@ -323,6 +333,72 @@ public class LivreurController {
             "message", "Livraison confirmée",
             "statut", StatutCommande.LIVREE,
             "dateLivraison", date
+        );
+    }
+
+    // US22 (T35, T36) : le livreur prend en charge une livraison
+    @PutMapping("/livreur/commandes/{id}/prise-en-charge")
+    public Map<String, Object> prendreEnCharge(
+        @PathVariable Integer id,
+        HttpSession session
+    ) {
+
+        Integer livreurId = livreurConnecte(session);
+
+        // T35 : la commande doit être une livraison attribuée à ce livreur
+        List<String> statuts = jdbcTemplate.query(
+            """
+            SELECT statut FROM commandes
+            WHERE id = ?
+              AND livreur_id = ?
+              AND mode_reception = 'LIVRAISON'
+            """,
+            (rs, rowNum) -> rs.getString("statut"),
+            id,
+            livreurId
+        );
+
+        if (statuts.isEmpty()) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Cette livraison ne vous est pas attribuée"
+            );
+        }
+
+        String statut = statuts.get(0);
+
+        if (StatutCommande.EN_LIVRAISON.equals(statut)) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Cette livraison est déjà prise en charge"
+            );
+        }
+
+        if (!StatutCommande.CONFIRMEE.equals(statut)
+            && !StatutCommande.EN_PREPARATION.equals(statut)) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Cette commande ne peut plus être prise en charge"
+            );
+        }
+
+        // T36 : la livraison passe « En livraison » (en cours)
+        jdbcTemplate.update(
+            """
+            UPDATE commandes
+            SET statut = ?,
+                etat_livraison = 'EN_ROUTE',
+                date_etat_livraison = NOW()
+            WHERE id = ?
+            """,
+            StatutCommande.EN_LIVRAISON,
+            id
+        );
+
+        return Map.of(
+            "message", "Livraison prise en charge",
+            "statut", StatutCommande.EN_LIVRAISON,
+            "etatLivraison", "EN_ROUTE"
         );
     }
 }

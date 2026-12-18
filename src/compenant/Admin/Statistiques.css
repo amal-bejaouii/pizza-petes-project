@@ -1,0 +1,253 @@
+.stats-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 30px 15px;
+  background: linear-gradient(135deg, #fff1e8, #f5d8c9);
+  font-family: Arial, sans-serif;
+}
+
+.stats-box {
+  width: 100%;
+  max-width: 1000px;
+  padding: 40px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(50, 0, 0, 0.15);
+  align-self: flex-start;
+  color: #420b10;
+}
+
+.stats-box h1 {
+  text-align: center;
+  font-family: Georgia, serif;
+}
+
+.stats-box h2 {
+  text-align: center;
+  color: #a3232b;
+  margin: 20px 0 16px;
+}
+
+.stats-periodes {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.stats-periodes button {
+  padding: 8px 16px;
+  border: 1px solid #a3232b;
+  border-radius: 20px;
+  background: white;
+  color: #a3232b;
+  cursor: pointer;
+}
+
+.stats-periodes button.actif {
+  background: #a3232b;
+  color: white;
+}
+
+.stats-erreur {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fde2e2;
+  color: #a3232b;
+  font-weight: bold;
+}
+
+/* Tuiles de chiffres clés */
+.stats-tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.stats-tuile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #fff5eb;
+}
+
+.stats-tuile strong {
+  font-size: 22px;
+  color: #420b10;
+}
+
+.stats-libelle {
+  font-size: 13px;
+  color: #7a5b52;
+}
+
+.stats-sous {
+  font-size: 12px;
+  font-weight: normal;
+  color: #7a5b52;
+}
+
+.stats-section {
+  margin-top: 26px;
+}
+
+.stats-section h3 {
+  margin: 0 0 14px;
+  color: #420b10;
+}
+
+/* Colonnes des ventes par jour */
+.stats-colonnes {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 200px;
+  padding-top: 10px;
+  border-bottom: 1px solid #e6d3c6;
+}
+
+.stats-colonne-zone {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  cursor: default;
+}
+
+.stats-colonne {
+  width: 100%;
+  min-height: 0;
+  border-radius: 4px 4px 0 0;
+  background: #a3232b;
+}
+
+.stats-colonne-zone:hover .stats-colonne {
+  background: #7d1820;
+}
+
+.stats-infobulle {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #420b10;
+  color: white;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.stats-axe {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #7a5b52;
+  margin-top: 6px;
+}
+
+.stats-tableau {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.stats-tableau summary {
+  cursor: pointer;
+  color: #a3232b;
+}
+
+.stats-tableau table {
+  width: 100%;
+  max-width: 420px;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+
+.stats-tableau th,
+.stats-tableau td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid #f1e3d8;
+}
+
+/* Barres des pizzas les plus commandées */
+.stats-barres {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.stats-barres li {
+  display: grid;
+  grid-template-columns: 24px 140px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.stats-rang {
+  color: #7a5b52;
+}
+
+.stats-nom {
+  font-weight: bold;
+}
+
+.stats-barre-fond {
+  height: 14px;
+}
+
+.stats-barre {
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: #a3232b;
+}
+
+.stats-valeur {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.stats-vide,
+.stats-loading {
+  text-align: center;
+  color: #777;
+  padding: 30px;
+}
+
+.stats-retour {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  margin-top: 26px;
+  cursor: pointer;
+  font-size: 15px;
+  background: #d9a441;
+  color: #420b10;
+}
+
+@media (max-width: 600px) {
+  .stats-box {
+    padding: 22px;
+  }
+
+  .stats-barres li {
+    grid-template-columns: 20px 90px 1fr;
+  }
+
+  .stats-valeur {
+    grid-column: 2 / -1;
+  }
+}
