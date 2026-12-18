@@ -90,7 +90,7 @@ function SurpriseMe({ pizzas }) {
       {/* US18 (T27) : afficher le résultat */}
       {surprise && (
         <div className="surprise-carte" aria-live="polite">
-          <img src={surprise.image} alt={surprise.nom} />
+          {surprise.image && <img src={surprise.image} alt={surprise.nom} />}
 
           <h2>{surprise.nom}</h2>
 

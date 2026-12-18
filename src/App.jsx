@@ -19,6 +19,7 @@ import MissionsLivreur from "./compenant/livreur/MissionsLivreur";
 import DetailLivraison from "./compenant/livreur/DetailLivraison";
 import LoginAdmin from "./compenant/Admin/LoginAdmin";
 import EspaceAdmin from "./compenant/Admin/EspaceAdmin";
+import GestionPizzas from "./compenant/Admin/GestionPizzas";
 import GestionUtilisateurs from "./compenant/Admin/GestionUtilisateurs";
 import { Routes, Route, useNavigate } from "react-router-dom";
 
@@ -251,6 +252,11 @@ function App() {
       <Route
         path="/admin/utilisateurs"
         element={<GestionUtilisateurs />}
+      />
+
+      <Route
+        path="/admin/pizzas"
+        element={<GestionPizzas />}
       />
 
       <Route

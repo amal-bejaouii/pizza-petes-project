@@ -14,7 +14,8 @@ function PizzaList() {
   // Liste des id de pizzas mises en favoris
   const [favoris, setFavoris] = useState([]);
 
-  const pizzas = [
+  // Menu de secours, utilisé tant que le serveur n'a pas répondu
+  const pizzasParDefaut = [
     {
       id: 1,
       nom: "Neptune",
@@ -44,6 +45,38 @@ function PizzaList() {
       image: fromages,
     },
   ];
+
+  const [pizzas, setPizzas] = useState(pizzasParDefaut);
+
+  // US27 : le menu vient de la base (prix, noms et pizzas ajoutées par l'admin)
+  useEffect(() => {
+    async function chargerMenu() {
+      try {
+        const response = await fetch("http://localhost:8080/api/pizzas");
+
+        if (!response.ok) {
+          return;
+        }
+
+        const data = await response.json();
+
+        setPizzas(
+          data.map((p) => ({
+            id: p.id,
+            nom: p.nom,
+            description: p.description,
+            prix: Number(p.prix),
+            image: pizzasParDefaut.find((d) => d.id === p.id)?.image || null,
+          }))
+        );
+      } catch (error) {
+        console.error("Erreur chargement menu :", error);
+      }
+    }
+
+    chargerMenu();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Charger les favoris depuis PostgreSQL au chargement de la page
   useEffect(() => {
@@ -139,11 +172,15 @@ function PizzaList() {
 
           return (
             <div className="pizza-card" key={pizza.id}>
-              <img
-                src={pizza.image}
-                alt={pizza.nom}
-                className="pizza-image"
-              />
+              {pizza.image ? (
+                <img
+                  src={pizza.image}
+                  alt={pizza.nom}
+                  className="pizza-image"
+                />
+              ) : (
+                <div className="pizza-image pizza-sans-image">🍕</div>
+              )}
 
               {/* Bouton Favori */}
               <button

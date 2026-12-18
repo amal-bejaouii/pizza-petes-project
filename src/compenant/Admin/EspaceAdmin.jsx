@@ -120,7 +120,7 @@ function EspaceAdmin() {
           </button>
 
           <button
-            onClick={() => alert("Module de gestion des pizzas à développer.")}
+            onClick={() => navigate("/admin/pizzas")}
           >
             Gestion des pizzas
           </button>
