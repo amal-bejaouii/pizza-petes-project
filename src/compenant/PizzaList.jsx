@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import "./PizzaList.css";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { clientConnecte, MESSAGE_CONNEXION } from "../utils/session";
 import SurpriseMe from "./SurpriseMe/SurpriseMe";
 
 import neptune from "../assets/images/thon.png";
@@ -11,6 +12,9 @@ import fromages from "../assets/images/fromage.png";
 const API_URL = "http://localhost:8080/api/favoris";
 
 function PizzaList() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   // Liste des id de pizzas mises en favoris
   const [favoris, setFavoris] = useState([]);
 
@@ -140,8 +144,14 @@ function PizzaList() {
     }
   }
 
-  // Ajouter une pizza au panier
-  function ajouterAuPanier(pizza) {
+  // Ajouter une pizza au panier (réservé aux clients connectés)
+  async function ajouterAuPanier(pizza) {
+    if (!(await clientConnecte())) {
+      alert(MESSAGE_CONNEXION);
+      navigate("/login", { state: { retour: location.pathname } });
+      return;
+    }
+
     const panier = JSON.parse(localStorage.getItem("panier") || "[]");
 
     const pizzaExistante = panier.find((item) => item.id === pizza.id);

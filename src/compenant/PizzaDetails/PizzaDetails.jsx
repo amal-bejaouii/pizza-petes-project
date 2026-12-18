@@ -1,5 +1,6 @@
 
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
+import { clientConnecte, MESSAGE_CONNEXION } from "../../utils/session";
 import { useEffect, useState } from "react";
 import styles from "./PizzaDetails.module.css";
 
@@ -12,6 +13,7 @@ function PizzaDetails() {
 
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Choix de personnalisation
   const [taille, setTaille] = useState("Moyenne");
@@ -200,7 +202,14 @@ function PizzaDetails() {
       : 0;
 
   // Ajouter la pizza personnalisée au panier
-  function ajouterAuPanier() {
+  async function ajouterAuPanier() {
+    // Réservé aux clients connectés
+    if (!(await clientConnecte())) {
+      alert(MESSAGE_CONNEXION);
+      navigate("/login", { state: { retour: location.pathname } });
+      return;
+    }
+
     const nouvelArticle = {
       cartId: `${pizza.id}-${Date.now()}`,
       id: pizza.id,
