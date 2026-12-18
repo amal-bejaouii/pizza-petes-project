@@ -10,7 +10,8 @@ const LIBELLES = {
   "Prete": "Prête",
   "En livraison": "En livraison",
   "Livree": "Livrée",
-  "Recuperee": "Récupérée"
+  "Recuperee": "Récupérée",
+  "Annulee": "Annulée"
 };
 
 // US23 (T39) : états de livraison envoyés par le livreur
@@ -147,7 +148,13 @@ function SuiviCommande() {
                 </p>
               )}
 
-              {/* US17 (T23) : avancement de la commande */}
+              {/* US29 (T54) : une commande annulée n'avance plus */}
+              {commande.statut === "Annulee" ? (
+                <p className="suivi-annulee">
+                  Cette commande a été annulée par la pizzeria.
+                </p>
+              ) : (
+              /* US17 (T23) : avancement de la commande */
               <ol className="suivi-etapes">
                 {commande.etapes.map((etape, index) => (
                   <li
@@ -159,6 +166,7 @@ function SuiviCommande() {
                   </li>
                 ))}
               </ol>
+              )}
 
             </article>
           );

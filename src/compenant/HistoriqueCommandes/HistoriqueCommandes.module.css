@@ -100,3 +100,9 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* US16 : bouton « Recommander » dans chaque commande */
+.commandeCard button {
+  width: 100%;
+  margin-top: 15px;
+}

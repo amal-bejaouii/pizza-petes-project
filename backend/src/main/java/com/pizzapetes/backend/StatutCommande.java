@@ -12,6 +12,9 @@ public final class StatutCommande {
     public static final String LIVREE = "Livree";
     public static final String RECUPEREE = "Recuperee";
 
+    // US29 (T54) : commande annulée par l'administrateur
+    public static final String ANNULEE = "Annulee";
+
     private StatutCommande() {
     }
 
@@ -21,5 +24,12 @@ public final class StatutCommande {
             return List.of(CONFIRMEE, EN_PREPARATION, PRETE, RECUPEREE);
         }
         return List.of(CONFIRMEE, EN_PREPARATION, EN_LIVRAISON, LIVREE);
+    }
+
+    // Une commande terminée ou annulée ne change plus
+    public static boolean estTerminee(String statut) {
+        return LIVREE.equals(statut)
+            || RECUPEREE.equals(statut)
+            || ANNULEE.equals(statut);
     }
 }
