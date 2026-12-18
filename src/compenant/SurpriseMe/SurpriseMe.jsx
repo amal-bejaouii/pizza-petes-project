@@ -1,62 +1,80 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./SurpriseMe.css";
 
-// Mêmes choix et mêmes tarifs que la personnalisation (et le Backend)
-const TAILLES = { Petite: -2, Moyenne: 0, Grande: 4 };
+// Même pâte que la personnalisation (et le Backend)
 const PATES = { "Fine": 0, "Épaisse": 1.5 };
-const GARNITURES = [
-  "Champignons",
-  "Olives",
-  "Poivrons",
-  "Oignons",
-  "Mozzarella",
-  "Jambon de dinde",
-  "Poulet",
-  "Thon"
+
+// US28 : tailles et garnitures de secours, remplacées par celles de la base
+const TAILLES_PAR_DEFAUT = [
+  { nom: "Petite", supplement: -2 },
+  { nom: "Moyenne", supplement: 0 },
+  { nom: "Grande", supplement: 4 }
 ];
-const PRIX_GARNITURE = 1.5;
+
+const GARNITURES_PAR_DEFAUT = [
+  "Champignons", "Olives", "Poivrons", "Oignons",
+  "Mozzarella", "Jambon de dinde", "Poulet", "Thon"
+].map((nom) => ({ nom, prix: 1.5 }));
 
 function auHasard(liste) {
   return liste[Math.floor(Math.random() * liste.length)];
 }
 
 // US18 (T26) : générer une pizza aléatoire
-function genererPizza(pizzas) {
+function genererPizza(pizzas, tailles, garnituresDispo) {
   const base = auHasard(pizzas);
-  const taille = auHasard(Object.keys(TAILLES));
+  const taille = auHasard(tailles);
   const pate = auHasard(Object.keys(PATES));
 
   // Une ou deux garnitures différentes
-  const restantes = [...GARNITURES];
-  const garnitures = [];
-  const nombre = 1 + Math.floor(Math.random() * 2);
+  const restantes = [...garnituresDispo];
+  const choisies = [];
+  const nombre = Math.min(
+    1 + Math.floor(Math.random() * 2),
+    restantes.length
+  );
 
   for (let i = 0; i < nombre; i++) {
     const index = Math.floor(Math.random() * restantes.length);
-    garnitures.push(...restantes.splice(index, 1));
+    choisies.push(...restantes.splice(index, 1));
   }
 
   const prix =
-    base.prix + TAILLES[taille] + PATES[pate] +
-    garnitures.length * PRIX_GARNITURE;
+    base.prix + Number(taille.supplement) + PATES[pate] +
+    choisies.reduce((somme, g) => somme + Number(g.prix), 0);
 
   return {
     id: base.id,
     nom: base.nom,
     image: base.image,
     prix: Number(prix.toFixed(3)),
-    taille,
+    taille: taille.nom,
     pate,
-    garnitures
+    garnitures: choisies.map((g) => g.nom)
   };
 }
 
 function SurpriseMe({ pizzas }) {
   const [surprise, setSurprise] = useState(null);
   const [ajoutee, setAjoutee] = useState(false);
+  const [tailles, setTailles] = useState(TAILLES_PAR_DEFAUT);
+  const [garnituresDispo, setGarnituresDispo] = useState(GARNITURES_PAR_DEFAUT);
+
+  // US28 : tailles et garnitures gérées par l'administrateur
+  useEffect(() => {
+    fetch("http://localhost:8080/api/tailles")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => data && data.length > 0 && setTailles(data))
+      .catch(() => {});
+
+    fetch("http://localhost:8080/api/garnitures")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => data && data.length > 0 && setGarnituresDispo(data))
+      .catch(() => {});
+  }, []);
 
   function surprendre() {
-    setSurprise(genererPizza(pizzas));
+    setSurprise(genererPizza(pizzas, tailles, garnituresDispo));
     setAjoutee(false);
   }
 
