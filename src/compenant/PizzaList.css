@@ -169,3 +169,10 @@
     grid-template-columns: 1fr;
   }
 }
+/* US27 : pizza ajoutée par l'administrateur, sans photo */
+.pizza-sans-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 80px;
+}

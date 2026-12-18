@@ -1,6 +1,6 @@
 
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./PizzaDetails.module.css";
 
 import neptune from "../../assets/images/thon.png";
@@ -99,9 +99,36 @@ function PizzaDetails() {
     }
   ];
 
-  const pizza = pizzas.find(
-    (p) => p.id === Number(id)
-  );
+  // US27 : prix, nom et description viennent de la base de données
+  const [pizzasApi, setPizzasApi] = useState(null);
+
+  useEffect(() => {
+    fetch("http://localhost:8080/api/pizzas")
+      .then((response) => (response.ok ? response.json() : null))
+      .then(setPizzasApi)
+      .catch(() => {});
+  }, []);
+
+  const pizzaStatique = pizzas.find((p) => p.id === Number(id));
+  const pizzaApi = pizzasApi?.find((p) => p.id === Number(id));
+
+  // Une pizza supprimée par l'administrateur n'existe plus
+  const pizza =
+    pizzasApi && !pizzaApi
+      ? undefined
+      : pizzaStatique || pizzaApi
+        ? {
+            image: null,
+            ingredients: [],
+            caracteristiques: {},
+            ...pizzaStatique,
+            ...(pizzaApi && {
+              nom: pizzaApi.nom,
+              description: pizzaApi.description,
+              prix: Number(pizzaApi.prix)
+            })
+          }
+        : undefined;
 
   // Garnitures supplémentaires autorisées par le Backend
   const optionsGarnitures = [
@@ -191,7 +218,7 @@ function PizzaDetails() {
 
         {/* Image */}
         <div className={styles.imageSection}>
-          <img src={pizza.image} alt={pizza.nom} />
+          {pizza.image ? <img src={pizza.image} alt={pizza.nom} /> : <div style={{ fontSize: "120px" }}>🍕</div>}
         </div>
 
         {/* Informations */}
@@ -207,21 +234,29 @@ function PizzaDetails() {
             {pizza.description}
           </p>
 
-          <h2>Nos ingrédients</h2>
+          {pizza.ingredients.length > 0 && (
+            <>
+              <h2>Nos ingrédients</h2>
 
-          <ul className={styles.ingredientsList}>
-            {pizza.ingredients.map((ingredient, index) => (
-              <li key={index}>{ingredient}</li>
-            ))}
-          </ul>
+              <ul className={styles.ingredientsList}>
+                {pizza.ingredients.map((ingredient, index) => (
+                  <li key={index}>{ingredient}</li>
+                ))}
+              </ul>
+            </>
+          )}
 
-          <h2>Caractéristiques</h2>
+          {pizza.caracteristiques.categorie && (
+            <>
+              <h2>Caractéristiques</h2>
 
-          <div className={styles.characteristics}>
-            <p><strong>Catégorie :</strong> {pizza.caracteristiques.categorie}</p>
-            <p><strong>Base :</strong> {pizza.caracteristiques.base}</p>
-            <p><strong>Cuisson :</strong> {pizza.caracteristiques.cuisson}</p>
-          </div>
+              <div className={styles.characteristics}>
+                <p><strong>Catégorie :</strong> {pizza.caracteristiques.categorie}</p>
+                <p><strong>Base :</strong> {pizza.caracteristiques.base}</p>
+                <p><strong>Cuisson :</strong> {pizza.caracteristiques.cuisson}</p>
+              </div>
+            </>
+          )}
 
           {/* Personnalisation */}
           <div style={{ marginTop: "25px" }}>
