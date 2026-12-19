@@ -49,7 +49,8 @@ public class LoginController {
 
         // Meme nettoyage cote base de donnees pour comparer correctement
         String sql = """
-            SELECT id, nom, prenom, username, telephone
+            SELECT id, nom, prenom, username, telephone,
+                   UPPER(COALESCE(role, 'CLIENT')) AS role
             FROM utilisateurs
             WHERE regexp_replace(telephone, '[^0-9+]', '', 'g') = ?
             AND password_hash = crypt(?, password_hash)
@@ -61,6 +62,17 @@ public class LoginController {
         if (users.isEmpty()) {
             return ResponseEntity.status(401).body(
                 Map.of("message", "Numero de telephone ou mot de passe incorrect")
+            );
+        }
+
+        // Seuls les comptes CLIENT entrent dans l'espace client :
+        // un livreur ou un administrateur doit choisir son propre statut
+        String role = String.valueOf(users.get(0).get("role"));
+        if (!"CLIENT".equals(role)) {
+            String statut = "ADMIN".equals(role) ? "Administrateur" : "Livreur";
+            return ResponseEntity.status(403).body(
+                Map.of("message", "Ce compte n'est pas un compte client. "
+                    + "Choisissez le statut \"" + statut + "\" pour vous connecter.")
             );
         }
 
