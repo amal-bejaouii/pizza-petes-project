@@ -1,4 +1,3 @@
-/* Zone des pizzas avec le même fond rouge que « Créer un compte » */
 .pizza-container {
   padding: 40px 20px;
   text-align: center;
@@ -30,6 +29,7 @@
 
 /* Cartes sombres avec bordure dorée */
 .pizza-card {
+  position: relative;
   background: rgba(45, 10, 12, 0.94);
   border: 1px solid rgba(255, 215, 150, 0.4);
   border-radius: 15px;
@@ -67,6 +67,46 @@
   font-weight: bold;
   margin-top: 20px;
 }
+
+
+/* Bouton cœur « Favori » : contour blanc, rouge rempli une fois actif */
+.fav-btn {
+  display: block;
+  margin: 0 auto 6px;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  line-height: 0;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.fav-btn:hover {
+  transform: scale(1.15);
+}
+
+.fav-btn:focus-visible {
+  outline: 2px solid #f8d28a;
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+.fav-icon {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  transition: fill 0.2s, stroke 0.2s;
+}
+
+.fav-btn.active .fav-icon {
+  fill: #e11d2e;
+  stroke: #e11d2e;
+}
+
 
 /* Bouton « Voir les détails » */
 .details-btn {
@@ -130,4 +170,11 @@
   .pizza-list {
     grid-template-columns: 1fr;
   }
+}
+/* US27 : pizza ajoutée par l'administrateur, sans photo */
+.pizza-sans-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 80px;
 }

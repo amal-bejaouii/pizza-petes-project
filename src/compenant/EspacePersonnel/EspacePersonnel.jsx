@@ -1,4 +1,7 @@
+
 import { useLocation, useNavigate, Navigate } from "react-router-dom";
+import Header from "../header/header";
+import Footer from "../footer/footer";
 import "./EspacePersonnel.css";
 
 function EspacePersonnel() {
@@ -13,6 +16,7 @@ function EspacePersonnel() {
   }
 
   // Deconnexion du client
+
   async function deconnexion() {
     try {
       const response = await fetch(
@@ -34,52 +38,149 @@ function EspacePersonnel() {
     }
   }
 
+  const fonctionnalites = [
+    {
+      titre: "Notre menu",
+      description: "Découvrez toutes nos délicieuses pizzas.",
+      icon: "🍕",
+      bouton: "Découvrir le menu",
+      action: () => navigate("/menu", {
+        state: { utilisateur }
+      })
+    },
+    {
+      titre: "Mon panier",
+      description: "Consultez et gérez vos pizzas sélectionnées.",
+      icon: "🛒",
+      bouton: "Voir mon panier",
+      action: () => navigate("/validation-commande", {
+        state: { utilisateur }
+      })
+    },
+    {
+      titre: "Mes commandes",
+      description: "Consultez l'historique de vos commandes.",
+      icon: "📋",
+      bouton: "Voir mes commandes",
+      action: () => navigate("/historique-commandes", {
+        state: { utilisateur }
+      })
+    },
+    {
+      titre: "Suivi de commande",
+      description: "Suivez l'avancement de vos commandes.",
+      icon: "🚚",
+      bouton: "Suivre ma commande",
+      action: () => navigate("/suivi-commande", {
+        state: { utilisateur }
+      })
+    },
+    {
+      titre: "Mes favoris",
+      description: "Retrouvez facilement vos pizzas préférées.",
+      icon: "❤️",
+      bouton: "Voir mes favoris",
+      action: () => navigate("/favoris", {
+        state: { utilisateur }
+      })
+    }
+  ];
+
   return (
-    <div className="espace-container">
+    <div className="dashboard-client">
 
-      <div className="espace-box">
+      <Header />
 
-        <h1>Mon espace personnel</h1>
+      <main className="dashboard-main">
 
-        <h2>
-          Bienvenue {utilisateur.prenom} {utilisateur.nom} !
-        </h2>
+        {/* BIENVENUE ET PROFIL CLIENT */}
+        <section className="dashboard-hero">
 
-        <p>
-          Vous êtes connecté à votre compte Pizza Pete's.
-        </p>
+          <div className="dashboard-hero-content">
 
-        <div className="espace-infos">
+            <span className="dashboard-label">
+              BIENVENUE CHEZ PIZZA PETE'S
+            </span>
 
-          <p>
-            <strong>Nom :</strong> {utilisateur.nom}
-          </p>
+            <div className="dashboard-hero-top">
 
-          <p>
-            <strong>Prénom :</strong> {utilisateur.prenom}
-          </p>
+              <div className="dashboard-greeting">
 
-          <p>
-            <strong>Téléphone :</strong> {utilisateur.telephone}
-          </p>
+                <h1>
+                  Bonjour {utilisateur.prenom} !
+                </h1>
 
-        </div>
+                <p>
+                  Heureux de vous retrouver.
+                  Découvrez nos pizzas et profitez de votre espace personnel.
+                </p>
 
-        <button onClick={() => navigate("/")}>
-          Retour à l'accueil
-        </button>
+              </div>
 
-        <button onClick={() => navigate("/menu")}>
-          Commander une pizza
-        </button>
-        <button onClick={() => navigate("/historique-commandes")}>
-          Historique de mes commandes
-        </button>
-        <button onClick={deconnexion}>
-          Se déconnecter
-        </button>
+              {/* INFORMATIONS DU CLIENT */}
+              <div className="dashboard-user-info">
 
-      </div>
+                <span className="user-icon">👤</span>
+
+                <div>
+                  <strong>
+                    {utilisateur.prenom} {utilisateur.nom}
+                  </strong>
+
+                  <small>
+                    {utilisateur.telephone}
+                  </small>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
+        {/* LES FONCTIONNALITES */}
+        <section className="dashboard-features">
+
+          <div className="dashboard-grid">
+
+            {fonctionnalites.map((item, index) => (
+
+              <article className="dashboard-card" key={index}>
+
+                <div className="dashboard-card-icon">
+                  {item.icon}
+                </div>
+
+                <h3>{item.titre}</h3>
+
+                <p>{item.description}</p>
+
+                <button onClick={item.action}>
+                  {item.bouton} →
+                </button>
+
+              </article>
+
+            ))}
+
+          </div>
+
+        </section>
+
+        {/* DECONNEXION */}
+        <section className="dashboard-logout">
+
+          <button onClick={deconnexion}>
+            Se déconnecter
+          </button>
+
+        </section>
+
+      </main>
+
+      <Footer />
 
     </div>
   );

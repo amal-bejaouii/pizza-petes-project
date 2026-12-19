@@ -114,22 +114,35 @@ function EspaceAdmin() {
           <h3>Gestion de la plateforme</h3>
 
           <button
-            onClick={() => alert("Module de gestion des utilisateurs à développer.")}
+            onClick={() => navigate("/admin/utilisateurs")}
           >
             Gestion des utilisateurs
           </button>
 
           <button
-            onClick={() => alert("Module de gestion des pizzas à développer.")}
+            onClick={() => navigate("/admin/pizzas")}
           >
             Gestion des pizzas
           </button>
 
           <button
-            onClick={() => alert("Module de gestion des commandes à développer.")}
+            onClick={() => navigate("/admin/parametres")}
+          >
+            Tailles et garnitures
+          </button>
+
+          <button
+            onClick={() => navigate("/admin/commandes")}
           >
             Gestion des commandes
           </button>
+
+          <button
+            onClick={() => navigate("/admin/statistiques")}
+          >
+            Statistiques
+          </button>
+
 
         </div>
 

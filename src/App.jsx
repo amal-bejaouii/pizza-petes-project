@@ -1,6 +1,10 @@
 import "./App.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { clientConnecte, MESSAGE_CONNEXION } from "./utils/session";
 import HistoriqueCommandes from "./compenant/HistoriqueCommandes/HistoriqueCommandes";
+import Favoris from "./compenant/favoris/favoris";
+import SuiviCommande from "./compenant/SuiviCommande/SuiviCommande";
+
 import Header from "./compenant/header/header";
 import Accueil from "./compenant/accueil/accueil";
 import Footer from "./compenant/footer/footer";
@@ -12,9 +16,16 @@ import EspacePersonnel from "./compenant/EspacePersonnel/EspacePersonnel";
 import ValidationCommande from "./compenant/ValidationCommande/ValidationCommande";
 import LoginLivreur from "./compenant/livreur/LoginLivreur";
 import EspaceLivreur from "./compenant/livreur/espacelivreur";
-
+import MissionsLivreur from "./compenant/livreur/MissionsLivreur";
+import DetailLivraison from "./compenant/livreur/DetailLivraison";
 import LoginAdmin from "./compenant/Admin/LoginAdmin";
 import EspaceAdmin from "./compenant/Admin/EspaceAdmin";
+import GestionPizzas from "./compenant/Admin/GestionPizzas";
+import GestionParametres from "./compenant/Admin/GestionParametres";
+import GestionUtilisateurs from "./compenant/Admin/GestionUtilisateurs";
+import GestionCommandes from "./compenant/Admin/GestionCommandes";
+import Statistiques from "./compenant/Admin/Statistiques";
+
 import { Routes, Route, useNavigate } from "react-router-dom";
 
 function HomePage() {
@@ -44,11 +55,24 @@ function CommandePage() {
 
   const navigate = useNavigate();
 
+  // Le panier est réservé aux clients connectés
+  useEffect(() => {
+    async function verifierConnexion() {
+      if (!(await clientConnecte())) {
+        alert(MESSAGE_CONNEXION);
+        navigate("/login", {
+          replace: true,
+          state: { retour: "/validation-commande" }
+        });
+      }
+    }
+
+    verifierConnexion();
+  }, [navigate]);
+
   const [panier, setPanier] = useState(() => {
     try {
-      return JSON.parse(
-        localStorage.getItem("panier") || "[]"
-      );
+      return JSON.parse(localStorage.getItem("panier") || "[]");
     } catch {
       return [];
     }
@@ -57,7 +81,6 @@ function CommandePage() {
   const [confirmation, setConfirmation] = useState(null);
 
   async function enregistrerCommande(panier, modeReception, adresseLivraison) {
-
     const response = await fetch(
       "http://localhost:8080/api/commandes",
       {
@@ -67,13 +90,12 @@ function CommandePage() {
         headers: {
           "Content-Type": "application/json"
         },
-
         body: JSON.stringify({
           panier: panier.map((pizza) => ({
             id: pizza.id,
             quantite: pizza.quantite,
-            taille: pizza.taille,
-            pate: pizza.pate,
+            taille: pizza.taille || "Moyenne",
+            pate: pizza.pate || "Fine",
             garnitures: pizza.garnitures || []
           })),
           modeReception,
@@ -103,29 +125,32 @@ function CommandePage() {
     localStorage.removeItem("panier");
     setPanier([]);
   }
+
   // Modifier la quantité d'une pizza dans le panier
   function modifierQuantite(id, variation) {
-     const nouveauPanier = panier.map((pizza) => {
-        if ((pizza.cartId || pizza.id) === id) {
+    const nouveauPanier = panier.map((pizza) => {
+      if ((pizza.cartId || pizza.id) === id) {
         return {
-           ...pizza,
-              quantite: Math.max(1, pizza.quantite + variation)
-          };
-       }
-       return pizza;
-   });
-   setPanier(nouveauPanier);
-    // Enregistrer le panier modifié dans localStorage
+          ...pizza,
+          quantite: Math.max(1, pizza.quantite + variation)
+        };
+      }
+      return pizza;
+    });
+
+    setPanier(nouveauPanier);
+
     localStorage.setItem(
       "panier",
-       JSON.stringify(nouveauPanier)
-      );
- }
-   // Supprimer une pizza du panier
+      JSON.stringify(nouveauPanier)
+    );
+  }
+
+  // Supprimer une pizza du panier
   function supprimerPizza(id) {
-   const nouveauPanier = panier.filter(
-  (pizza) => (pizza.cartId || pizza.id) !== id
-  );
+    const nouveauPanier = panier.filter(
+      (pizza) => (pizza.cartId || pizza.id) !== id
+    );
 
     setPanier(nouveauPanier);
 
@@ -139,7 +164,6 @@ function CommandePage() {
     return (
       <div className="commande-container">
         <div className="commande-box">
-
           <h1 style={{ color: "green" }}>
             ✓ Commande confirmée !
           </h1>
@@ -175,7 +199,6 @@ function CommandePage() {
           >
             Retour à l'accueil
           </button>
-
         </div>
       </div>
     );
@@ -195,7 +218,6 @@ function CommandePage() {
 function App() {
   return (
     <Routes>
-
       <Route path="/" element={<HomePage />} />
 
       <Route path="/signup" element={<Signup />} />
@@ -218,30 +240,76 @@ function App() {
         path="/validation-commande"
         element={<CommandePage />}
       />
+
       <Route
-  path="/login-livreur"
-  element={<LoginLivreur />}
-/>
+        path="/login-livreur"
+        element={<LoginLivreur />}
+      />
 
-<Route
-  path="/espace-livreur"
-  element={<EspaceLivreur />}
-/>
+      <Route
+        path="/espace-livreur"
+        element={<EspaceLivreur />}
+      />
 
-<Route
-  path="/login-admin"
-  element={<LoginAdmin />}
-/>
+      <Route
+        path="/missions-livreur"
+        element={<MissionsLivreur />}
+      />
 
-<Route
-  path="/espace-admin"
-  element={<EspaceAdmin />}
-/>
-<Route
-  path="/historique-commandes"
-  element={<HistoriqueCommandes />}
-/>
+      <Route
+        path="/missions-livreur/:id"
+        element={<DetailLivraison />}
+      />
 
+      <Route
+        path="/login-admin"
+        element={<LoginAdmin />}
+      />
+
+      <Route
+        path="/espace-admin"
+        element={<EspaceAdmin />}
+      />
+
+      <Route
+        path="/admin/utilisateurs"
+        element={<GestionUtilisateurs />}
+      />
+
+      <Route
+        path="/admin/commandes"
+        element={<GestionCommandes />}
+      />
+
+      <Route
+        path="/admin/statistiques"
+        element={<Statistiques />}
+      />
+
+      <Route
+        path="/admin/pizzas"
+        element={<GestionPizzas />}
+      />
+
+      <Route
+        path="/admin/parametres"
+        element={<GestionParametres />}
+      />
+
+      <Route
+        path="/historique-commandes"
+        element={<HistoriqueCommandes />}
+      />
+
+      <Route
+        path="/favoris"
+        element={<Favoris />}
+      />
+
+      <Route
+        path="/suivi-commande"
+        element={<SuiviCommande />}
+      />
     </Routes>
   );
 }

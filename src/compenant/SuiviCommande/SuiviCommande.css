@@ -1,0 +1,84 @@
+.suivi-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.suivi-main {
+  flex: 1;
+  padding: 110px 15px 40px;
+  background: #fff5eb;
+  color: #420b10;
+  text-align: center;
+}
+
+.suivi-carte {
+  max-width: 700px;
+  margin: 25px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(50, 0, 0, 0.12);
+}
+
+.suivi-etapes {
+  display: flex;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suivi-etapes li {
+  flex: 1;
+  padding: 12px 4px 0;
+  border-top: 6px solid #e6d8d0;
+  color: #8a7a7a;
+  font-size: 14px;
+}
+
+.suivi-etapes li.faite {
+  border-top-color: #a3232b;
+  color: #420b10;
+  font-weight: bold;
+}
+
+.suivi-erreur {
+  color: #a3232b;
+}
+
+.suivi-retour {
+  padding: 12px 30px;
+  border: none;
+  border-radius: 8px;
+  background: #420b10;
+  color: white;
+  cursor: pointer;
+}
+
+/* US23 (T39) : message du livreur */
+.suivi-info-livreur {
+  display: inline-block;
+  margin: 6px 0 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #fff0c2;
+  color: #7a5600;
+  font-weight: bold;
+}
+
+/* US24 (T42) : date de livraison */
+.suivi-date-livraison {
+  margin: 6px 0 0;
+  color: #1f6b33;
+  font-weight: bold;
+}
+
+/* US29 (T54) : commande annulée */
+.suivi-annulee {
+  margin: 10px 0 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #fde2e2;
+  color: #a3232b;
+  font-weight: bold;
+}

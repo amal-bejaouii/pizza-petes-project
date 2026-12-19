@@ -1,0 +1,241 @@
+.gestion-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 30px 15px;
+  background: linear-gradient(135deg, #fff1e8, #f5d8c9);
+  font-family: Arial, sans-serif;
+}
+
+.gestion-box {
+  width: 100%;
+  max-width: 1000px;
+  padding: 40px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(50, 0, 0, 0.15);
+  align-self: flex-start;
+}
+
+.gestion-box h1 {
+  text-align: center;
+  color: #420b10;
+  font-family: Georgia, serif;
+}
+
+.gestion-box h2 {
+  text-align: center;
+  color: #a3232b;
+  margin: 20px 0 8px;
+}
+
+.gestion-resume {
+  text-align: center;
+  color: #777;
+  margin-bottom: 20px;
+}
+
+.gestion-message,
+.gestion-erreur {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.gestion-message {
+  background: #d6f2dc;
+  color: #1f6b33;
+}
+
+.gestion-erreur {
+  background: #fde2e2;
+  color: #a3232b;
+}
+
+.gestion-form {
+  background: #fff5eb;
+  padding: 20px 22px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.gestion-form h3 {
+  color: #a3232b;
+  margin: 0 0 14px;
+}
+
+.gestion-form-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.gestion-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #420b10;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.gestion-form input,
+.gestion-form select {
+  padding: 10px;
+  border: 1px solid #d9a441;
+  border-radius: 8px;
+  font-size: 15px;
+  background: white;
+}
+
+.gestion-form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.gestion-form-actions button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #a3232b;
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.gestion-form-actions button.secondaire {
+  background: #eee;
+  color: #420b10;
+}
+
+.gestion-outils {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.gestion-filtres {
+  display: flex;
+  gap: 8px;
+}
+
+.gestion-filtres button {
+  padding: 8px 18px;
+  border: 1px solid #a3232b;
+  border-radius: 20px;
+  background: white;
+  color: #a3232b;
+  cursor: pointer;
+}
+
+.gestion-filtres button.actif {
+  background: #a3232b;
+  color: white;
+}
+
+.gestion-recherche {
+  flex: 1;
+  min-width: 200px;
+  max-width: 320px;
+  padding: 9px 12px;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  font-size: 14px;
+}
+
+.gestion-tableau {
+  overflow-x: auto;
+}
+
+.gestion-tableau table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #420b10;
+}
+
+.gestion-tableau th,
+.gestion-tableau td {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid #f1e3d8;
+}
+
+.gestion-tableau th {
+  background: #fff5eb;
+  color: #a3232b;
+  font-size: 14px;
+}
+
+.role {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.role-client {
+  background: #e3ecff;
+  color: #1d3f8f;
+}
+
+.role-livreur {
+  background: #fff0c2;
+  color: #7a5600;
+}
+
+.gestion-actions {
+  white-space: nowrap;
+}
+
+.gestion-actions button {
+  padding: 6px 12px;
+  margin-right: 6px;
+  border: none;
+  border-radius: 6px;
+  background: #420b10;
+  color: white;
+  cursor: pointer;
+}
+
+.gestion-actions button.danger {
+  background: #c0392b;
+}
+
+.gestion-vide,
+.gestion-loading {
+  text-align: center;
+  color: #777;
+  padding: 30px;
+}
+
+.gestion-retour {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  margin-top: 20px;
+  cursor: pointer;
+  font-size: 15px;
+  background: #d9a441;
+  color: #420b10;
+}
+
+@media (max-width: 600px) {
+  .gestion-box {
+    padding: 22px;
+  }
+}
+
+/* US27 : bouton d'ajout (gestion des pizzas) */
+.gestion-ajouter {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 8px;
+  background: #a3232b;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}

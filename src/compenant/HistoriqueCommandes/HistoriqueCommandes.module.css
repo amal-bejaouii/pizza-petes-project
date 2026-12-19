@@ -1,0 +1,108 @@
+
+.container {
+  min-height: 100vh;
+  padding: 50px 7%;
+  background:
+    linear-gradient(rgba(35, 0, 0, 0.92), rgba(20, 0, 0, 0.96)),
+    url("../../assets/wallpaper.jpeg");
+  background-size: cover;
+  background-position: center;
+  color: white;
+  text-align: center;
+}
+
+.container h1 {
+  color: #f8d28a;
+  font-family: Georgia, serif;
+  font-size: 34px;
+  margin-bottom: 40px;
+}
+
+.commandesList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 25px;
+}
+
+.commandeCard {
+  background: rgba(45, 10, 12, 0.94);
+  border: 1px solid rgba(255, 215, 150, 0.4);
+  border-radius: 15px;
+  padding: 25px;
+  text-align: left;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  transition: 0.3s;
+}
+
+.commandeCard:hover {
+  transform: translateY(-5px);
+}
+
+.commandeCard h2 {
+  color: #f8d28a;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.commandeCard h3 {
+  color: #f8d28a;
+  margin-top: 25px;
+  border-bottom: 1px solid rgba(255, 215, 150, 0.3);
+  padding-bottom: 10px;
+}
+
+.commandeCard p {
+  color: #eee;
+  line-height: 1.6;
+}
+
+.detail {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 12px;
+}
+
+.total {
+  color: #f8d28a;
+  font-size: 22px;
+  font-weight: bold;
+  text-align: center;
+  margin-top: 25px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255, 215, 150, 0.3);
+}
+
+.container button {
+  margin-top: 35px;
+  padding: 13px 30px;
+  background: #bd202e;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.container button:hover {
+  background: #e0ae59;
+  color: #321010;
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 35px 15px;
+  }
+
+  .commandesList {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* US16 : bouton « Recommander » dans chaque commande */
+.commandeCard button {
+  width: 100%;
+  margin-top: 15px;
+}
