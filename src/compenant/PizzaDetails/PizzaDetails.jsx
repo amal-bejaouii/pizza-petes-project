@@ -10,7 +10,6 @@ import pepperoni from "../../assets/images/pepperoni.png";
 import fromages from "../../assets/images/fromage.png";
 
 function PizzaDetails() {
-
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -20,6 +19,7 @@ function PizzaDetails() {
   const [pate, setPate] = useState("Fine");
   const [garnitures, setGarnitures] = useState([]);
 
+  // Données statiques des pizzas
   const pizzas = [
     {
       id: 1,
@@ -101,7 +101,7 @@ function PizzaDetails() {
     }
   ];
 
-  // US27 : prix, nom et description viennent de la base de données
+  // Récupération des pizzas depuis la base de données
   const [pizzasApi, setPizzasApi] = useState(null);
 
   useEffect(() => {
@@ -132,29 +132,39 @@ function PizzaDetails() {
           }
         : undefined;
 
-  // US28 : tailles et garnitures (noms et prix) gérés par l'administrateur.
-  // Valeurs de secours utilisées tant que le serveur n'a pas répondu.
+  // Tailles disponibles
   const [tailles, setTailles] = useState([
     { nom: "Petite", supplement: -2 },
     { nom: "Moyenne", supplement: 0 },
     { nom: "Grande", supplement: 4 }
   ]);
 
+  // Garnitures disponibles
   const [optionsGarnitures, setOptionsGarnitures] = useState(
-    ["Champignons", "Olives", "Poivrons", "Oignons",
-     "Mozzarella", "Jambon de dinde", "Poulet", "Thon"]
-      .map((nom) => ({ nom, prix: 1.5 }))
+    [
+      "Champignons",
+      "Olives",
+      "Poivrons",
+      "Oignons",
+      "Mozzarella",
+      "Jambon de dinde",
+      "Poulet",
+      "Thon"
+    ].map((nom) => ({ nom, prix: 1.5 }))
   );
 
+  // Récupération des tailles et garnitures depuis Spring Boot
   useEffect(() => {
     fetch("http://localhost:8080/api/tailles")
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
         if (data && data.length > 0) {
           setTailles(data);
-          // Si la taille choisie n'existe plus, prendre la première
+
           setTaille((actuelle) =>
-            data.some((t) => t.nom === actuelle) ? actuelle : data[0].nom
+            data.some((t) => t.nom === actuelle)
+              ? actuelle
+              : data[0].nom
           );
         }
       })
@@ -165,9 +175,11 @@ function PizzaDetails() {
       .then((data) => {
         if (data) {
           setOptionsGarnitures(data);
-          // Retirer les garnitures supprimées entre-temps
+
           setGarnitures((choisies) =>
-            choisies.filter((nom) => data.some((g) => g.nom === nom))
+            choisies.filter((nom) =>
+              data.some((g) => g.nom === nom)
+            )
           );
         }
       })
@@ -183,30 +195,37 @@ function PizzaDetails() {
     );
   }
 
-  // Calcul du prix final
+  // Calcul du prix de la taille
   const prixTaille = Number(
     tailles.find((t) => t.nom === taille)?.supplement ?? 0
   );
 
+  // Calcul du prix de la pâte
   const prixPate = pate === "Épaisse" ? 1.5 : 0;
 
+  // Calcul du prix des garnitures
   const prixGarnitures = garnitures.reduce(
     (somme, nom) =>
-      somme + Number(optionsGarnitures.find((g) => g.nom === nom)?.prix ?? 0),
+      somme +
+      Number(
+        optionsGarnitures.find((g) => g.nom === nom)?.prix ?? 0
+      ),
     0
   );
 
-  const prixFinal =
-    pizza
-      ? pizza.prix + prixTaille + prixPate + prixGarnitures
-      : 0;
+  // Calcul du prix final
+  const prixFinal = pizza
+    ? pizza.prix + prixTaille + prixPate + prixGarnitures
+    : 0;
 
   // Ajouter la pizza personnalisée au panier
   async function ajouterAuPanier() {
     // Réservé aux clients connectés
     if (!(await clientConnecte())) {
       alert(MESSAGE_CONNEXION);
-      navigate("/login", { state: { retour: location.pathname } });
+      navigate("/login", {
+        state: { retour: location.pathname }
+      });
       return;
     }
 
@@ -246,6 +265,7 @@ function PizzaDetails() {
     navigate("/validation-commande");
   }
 
+  // Pizza introuvable
   if (!pizza) {
     return (
       <div className={styles.notFound}>
@@ -259,12 +279,16 @@ function PizzaDetails() {
     <div className={styles.detailsPage}>
       <div className={styles.detailsContainer}>
 
-        {/* Image */}
+        {/* IMAGE EN HAUT */}
         <div className={styles.imageSection}>
-          {pizza.image ? <img src={pizza.image} alt={pizza.nom} /> : <div style={{ fontSize: "120px" }}>🍕</div>}
+          {pizza.image ? (
+            <img src={pizza.image} alt={pizza.nom} />
+          ) : (
+            <div style={{ fontSize: "120px" }}>🍕</div>
+          )}
         </div>
 
-        {/* Informations */}
+        {/* INFORMATIONS DE LA PIZZA */}
         <div className={styles.infoSection}>
 
           <span className={styles.subtitle}>
@@ -277,6 +301,7 @@ function PizzaDetails() {
             {pizza.description}
           </p>
 
+          {/* INGREDIENTS */}
           {pizza.ingredients.length > 0 && (
             <>
               <h2>Nos ingrédients</h2>
@@ -289,110 +314,148 @@ function PizzaDetails() {
             </>
           )}
 
+          {/* CARACTERISTIQUES */}
           {pizza.caracteristiques.categorie && (
             <>
               <h2>Caractéristiques</h2>
 
               <div className={styles.characteristics}>
-                <p><strong>Catégorie :</strong> {pizza.caracteristiques.categorie}</p>
-                <p><strong>Base :</strong> {pizza.caracteristiques.base}</p>
-                <p><strong>Cuisson :</strong> {pizza.caracteristiques.cuisson}</p>
+                <p>
+                  <strong>Catégorie :</strong>
+                  {pizza.caracteristiques.categorie}
+                </p>
+
+                <p>
+                  <strong>Base :</strong>
+                  {pizza.caracteristiques.base}
+                </p>
+
+                <p>
+                  <strong>Cuisson :</strong>
+                  {pizza.caracteristiques.cuisson}
+                </p>
               </div>
             </>
           )}
 
-          {/* Personnalisation */}
-          <div style={{ marginTop: "25px" }}>
+          {/* =================================
+              PERSONNALISATION ACCORDION
+          ================================= */}
+
+          <div className={styles.customisation}>
 
             <h2>Personnalisez votre pizza</h2>
 
-            {/* Taille */}
-            <h3>1. Choisir la taille</h3>
+            {/* 1. CHOISIR LA TAILLE */}
 
-            {tailles.map((option) => (
-              <label className={styles.optionCard}
-                key={option.nom}
-                style={{ display: "block", margin: "10px 0" }}
-              >
-                <input
-                  type="radio"
-                  name="taille"
-                  value={option.nom}
-                  checked={taille === option.nom}
-                  onChange={() => setTaille(option.nom)}
-                />
-                {" "}{option.nom}
-                {Number(option.supplement) === 0
-                  ? " (Prix de base)"
-                  : ` (${Number(option.supplement) > 0 ? "+" : "-"}${Math.abs(Number(option.supplement)).toFixed(3)} DT)`}
-              </label>
-            ))}
+            <details className={styles.accordion}>
+              <summary>
+                1. Choisir la taille
+              </summary>
 
-            {/* Pâte */}
-            <h3>2. Choisir la pâte</h3>
+              <div className={styles.accordionContent}>
+                {tailles.map((option) => (
+                  <label
+                    className={styles.optionCard}
+                    key={option.nom}
+                  >
+                    <input
+                      type="radio"
+                      name="taille"
+                      value={option.nom}
+                      checked={taille === option.nom}
+                      onChange={() => setTaille(option.nom)}
+                    />
 
-            {["Fine", "Épaisse"].map((option) => (
-              <label  className={styles.optionCard}
-                key={option}
-                style={{ display: "block", margin: "10px 0" }}
-              >
-                <input 
-                  type="radio"
-                  name="pate"
-                  value={option}
-                  checked={pate === option}
-                  onChange={() => setPate(option)}
-                />
-                {" "}{option}
-                {option === "Épaisse" && " (+1.500 DT)"}
-              </label>
-            ))}
+                    {option.nom}
 
-            {/* Garnitures */}
-            <h3>3. Ajouter des garnitures</h3>
+                    {Number(option.supplement) === 0
+                      ? " (Prix de base)"
+                      : ` (${Number(option.supplement) > 0 ? "+" : "-"}${Math.abs(
+                          Number(option.supplement)
+                        ).toFixed(3)} DT)`
+                    }
+                  </label>
+                ))}
+              </div>
+            </details>
 
-            {optionsGarnitures.map((option) => (
-              <label className={styles.garnitureCard}
-                key={option.nom}
-                style={{ display: "block", margin: "10px 0" }}
-              >
-                <input
-                  type="checkbox"
-                  checked={garnitures.includes(option.nom)}
-                  onChange={() => modifierGarniture(option.nom)}
-                />
-                {" "}{option.nom} (+{Number(option.prix).toFixed(3)} DT)
-              </label>
-            ))}
+            {/* 2. CHOISIR LA PATE */}
+
+            <details className={styles.accordion}>
+              <summary>
+                2. Choisir la pâte
+              </summary>
+
+              <div className={styles.accordionContent}>
+                {["Fine", "Épaisse"].map((option) => (
+                  <label
+                    className={styles.optionCard}
+                    key={option}
+                  >
+                    <input
+                      type="radio"
+                      name="pate"
+                      value={option}
+                      checked={pate === option}
+                      onChange={() => setPate(option)}
+                    />
+
+                    {option}
+
+                    {option === "Épaisse" && " (+1.500 DT)"}
+                  </label>
+                ))}
+              </div>
+            </details>
+
+            {/* 3. AJOUTER DES GARNITURES */}
+
+            <details className={styles.accordion}>
+              <summary>
+                3. Ajouter des garnitures
+              </summary>
+
+              <div className={styles.accordionContent}>
+                {optionsGarnitures.map((option) => (
+                  <label
+                    className={styles.garnitureCard}
+                    key={option.nom}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={garnitures.includes(option.nom)}
+                      onChange={() => modifierGarniture(option.nom)}
+                    />
+
+                    {option.nom} (+
+                    {Number(option.prix).toFixed(3)} DT)
+                  </label>
+                ))}
+              </div>
+            </details>
 
           </div>
 
-          {/* Prix final */}
+          {/* PRIX FINAL */}
+
           <div className={styles.price}>
             Prix de base : {pizza.prix.toFixed(3)} DT
             <br />
             Prix final : {prixFinal.toFixed(3)} DT
           </div>
 
-          {/* Ajouter au panier */}
+          {/* AJOUTER AU PANIER */}
+
           <button
             type="button"
             onClick={ajouterAuPanier}
-            style={{
-              padding: "12px 24px",
-              marginTop: "15px",
-              backgroundColor: "#d35400",
-              color: "white",
-              border: "none",
-              borderRadius: "8px",
-              cursor: "pointer",
-              fontWeight: "bold"
-            }}
+            className={styles.addCartBtn}
           >
             Ajouter au panier
           </button>
 
-          <br /><br />
+          {/* RETOUR AUX PIZZAS */}
 
           <Link to="/#menu" className={styles.backBtn}>
             ← Retour aux pizzas

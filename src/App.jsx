@@ -1,7 +1,12 @@
 
 import "./App.css";
 import { useEffect, useState } from "react";
-import { clientConnecte, MESSAGE_CONNEXION } from "./utils/session";
+
+import {
+  clientConnecte,
+  MESSAGE_CONNEXION
+} from "./utils/session";
+
 import HistoriqueCommandes from "./compenant/HistoriqueCommandes/HistoriqueCommandes";
 import Favoris from "./compenant/favoris/favoris";
 import SuiviCommande from "./compenant/SuiviCommande/SuiviCommande";
@@ -14,10 +19,12 @@ import Login from "./compenant/Login/Login";
 import PizzaList from "./compenant/PizzaList";
 import EspacePersonnel from "./compenant/EspacePersonnel/EspacePersonnel";
 import ValidationCommande from "./compenant/ValidationCommande/ValidationCommande";
+
 import LoginLivreur from "./compenant/livreur/LoginLivreur";
 import EspaceLivreur from "./compenant/livreur/espacelivreur";
 import MissionsLivreur from "./compenant/livreur/MissionsLivreur";
 import DetailLivraison from "./compenant/livreur/DetailLivraison";
+
 import LoginAdmin from "./compenant/Admin/LoginAdmin";
 import EspaceAdmin from "./compenant/Admin/EspaceAdmin";
 import GestionPizzas from "./compenant/Admin/GestionPizzas";
@@ -25,8 +32,15 @@ import GestionParametres from "./compenant/Admin/GestionParametres";
 import GestionUtilisateurs from "./compenant/Admin/GestionUtilisateurs";
 import GestionCommandes from "./compenant/Admin/GestionCommandes";
 import Statistiques from "./compenant/Admin/Statistiques";
-import { Routes, Route, useNavigate } from "react-router-dom";
 
+import {
+  Routes,
+  Route,
+  useNavigate,
+  useLocation
+} from "react-router-dom";
+
+// Page d'accueil
 function HomePage() {
   return (
     <div className="app">
@@ -40,6 +54,7 @@ function HomePage() {
   );
 }
 
+// Page menu
 function MenuPage() {
   return (
     <div className="app">
@@ -50,27 +65,19 @@ function MenuPage() {
   );
 }
 
+// Page commande
 function CommandePage() {
   const navigate = useNavigate();
+  const location = useLocation();
 
-  // Le panier est réservé aux clients connectés
-  useEffect(() => {
-    async function verifierConnexion() {
-      if (!(await clientConnecte())) {
-        alert(MESSAGE_CONNEXION);
-        navigate("/login", {
-          replace: true,
-          state: { retour: "/validation-commande" }
-        });
-      }
-    }
-
-    verifierConnexion();
-  }, [navigate]);
+  // Récupérer les informations du client
+  const utilisateur = location.state?.utilisateur;
 
   const [panier, setPanier] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("panier") || "[]");
+      return JSON.parse(
+        localStorage.getItem("panier") || "[]"
+      );
     } catch {
       return [];
     }
@@ -78,7 +85,30 @@ function CommandePage() {
 
   const [confirmation, setConfirmation] = useState(null);
 
-  async function enregistrerCommande(panier, modeReception, adresseLivraison) {
+  // Vérifier la connexion
+  useEffect(() => {
+    async function verifierConnexion() {
+      if (!(await clientConnecte())) {
+        alert(MESSAGE_CONNEXION);
+
+        navigate("/login", {
+          replace: true,
+          state: {
+            retour: "/validation-commande"
+          }
+        });
+      }
+    }
+
+    verifierConnexion();
+  }, [navigate]);
+
+  // Enregistrer la commande
+  async function enregistrerCommande(
+    panier,
+    modeReception,
+    adresseLivraison
+  ) {
     const response = await fetch(
       "http://localhost:8080/api/commandes",
       {
@@ -102,10 +132,14 @@ function CommandePage() {
     );
 
     if (response.status === 401) {
-      alert("Veuillez vous connecter pour valider votre commande.");
+      alert(
+        "Veuillez vous connecter pour valider votre commande."
+      );
 
       navigate("/login", {
-        state: { retour: "/validation-commande" }
+        state: {
+          retour: "/validation-commande"
+        }
       });
 
       return;
@@ -123,15 +157,19 @@ function CommandePage() {
     setPanier([]);
   }
 
-  // Modifier la quantité d'une pizza dans le panier
+  // Modifier la quantité
   function modifierQuantite(id, variation) {
     const nouveauPanier = panier.map((pizza) => {
       if ((pizza.cartId || pizza.id) === id) {
         return {
           ...pizza,
-          quantite: Math.max(1, pizza.quantite + variation)
+          quantite: Math.max(
+            1,
+            pizza.quantite + variation
+          )
         };
       }
+
       return pizza;
     });
 
@@ -143,7 +181,7 @@ function CommandePage() {
     );
   }
 
-  // Supprimer une pizza du panier
+  // Supprimer une pizza
   function supprimerPizza(id) {
     const nouveauPanier = panier.filter(
       (pizza) => (pizza.cartId || pizza.id) !== id
@@ -157,10 +195,12 @@ function CommandePage() {
     );
   }
 
+  // Page de confirmation
   if (confirmation) {
     return (
       <div className="commande-container">
         <div className="commande-box">
+
           <h1 style={{ color: "green" }}>
             ✓ Commande confirmée !
           </h1>
@@ -179,11 +219,14 @@ function CommandePage() {
           </p>
 
           {confirmation.modeReception === "LIVRAISON" && (
-            <p>Adresse : {confirmation.adresseLivraison}</p>
+            <p>
+              Adresse : {confirmation.adresseLivraison}
+            </p>
           )}
 
           <div className="commande-total">
-            Total : {Number(confirmation.total).toFixed(3)} DT
+            Total :{" "}
+            {Number(confirmation.total).toFixed(3)} DT
           </div>
 
           <p>
@@ -191,11 +234,18 @@ function CommandePage() {
           </p>
 
           <button
-            className="btn-valider"
-            onClick={() => navigate("/")}
+            type="button"
+            className="btn-retour"
+            onClick={() =>
+              navigate("/espace-personnel", {
+                state: { utilisateur },
+                replace: true
+              })
+            }
           >
-            Retour à l'accueil
+            Retour à mon espace
           </button>
+
         </div>
       </div>
     );
@@ -204,7 +254,11 @@ function CommandePage() {
   return (
     <ValidationCommande
       panier={panier}
-      onRetour={() => navigate("/menu")}
+      onRetour={() =>
+        navigate("/espace-personnel", {
+          state: { utilisateur }
+        })
+      }
       onValider={enregistrerCommande}
       onModifierQuantite={modifierQuantite}
       onSupprimer={supprimerPizza}
@@ -212,9 +266,11 @@ function CommandePage() {
   );
 }
 
+// Application principale
 function App() {
   return (
     <Routes>
+
       <Route path="/" element={<HomePage />} />
 
       <Route path="/signup" element={<Signup />} />
@@ -307,6 +363,7 @@ function App() {
         path="/suivi-commande"
         element={<SuiviCommande />}
       />
+
     </Routes>
   );
 }

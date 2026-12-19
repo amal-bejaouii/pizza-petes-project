@@ -1,12 +1,18 @@
+
 import { useState } from "react";
 import "./ValidationCommande.css";
 
-function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuantite, onSupprimer }) {
-
+function ValidationCommande({
+  panier = [],
+  onRetour,
+  onValider,
+  onModifierQuantite,
+  onSupprimer
+}) {
   const [erreur, setErreur] = useState("");
   const [chargement, setChargement] = useState(false);
 
-  // US09 : mode de réception et adresse de livraison
+  // Mode de réception et adresse de livraison
   const [modeReception, setModeReception] = useState("");
   const [rue, setRue] = useState("");
   const [ville, setVille] = useState("");
@@ -16,14 +22,14 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
       ? [rue.trim(), ville.trim()].filter(Boolean).join(", ")
       : "";
 
-  // Calculer le montant total
+  // Calcul du montant total
   const total = panier.reduce(
     (somme, pizza) =>
       somme + Number(pizza.prix) * pizza.quantite,
     0
   );
 
-  // Valider la commande
+  // Validation de la commande
   async function validerCommande() {
     setErreur("");
 
@@ -37,7 +43,10 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
       return;
     }
 
-    if (modeReception === "LIVRAISON" && (!rue.trim() || !ville.trim())) {
+    if (
+      modeReception === "LIVRAISON" &&
+      (!rue.trim() || !ville.trim())
+    ) {
       setErreur("Veuillez saisir votre adresse et votre ville.");
       return;
     }
@@ -49,7 +58,12 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
 
     try {
       setChargement(true);
-      await onValider(panier, modeReception, adresseLivraison);
+
+      await onValider(
+        panier,
+        modeReception,
+        adresseLivraison
+      );
     } catch {
       setErreur("Impossible de valider la commande.");
     } finally {
@@ -59,7 +73,6 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
 
   return (
     <div className="commande-container">
-
       <div className="commande-box">
 
         <h1>Validation de la commande</h1>
@@ -70,7 +83,6 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
           <p>Votre panier est vide.</p>
         ) : (
           <table className="commande-table">
-
             <thead>
               <tr>
                 <th>Pizza</th>
@@ -86,20 +98,22 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
                 <tr key={pizza.cartId || pizza.id}>
                   <td>
                     <strong>{pizza.nom}</strong>
-
-                      <br />
-                        <small>Taille : {pizza.taille || "Moyenne"}</small>
-
-                      <br />
-                        <small>Pâte : {pizza.pate || "Fine"}</small>
-
-                      <br />
-                        <small>
-                            Garnitures : {pizza.garnitures?.length
-                            ? pizza.garnitures.join(", ")
-                            : "Aucune"}
-                        </small>
-                    </td>
+                    <br />
+                    <small>
+                      Taille : {pizza.taille || "Moyenne"}
+                    </small>
+                    <br />
+                    <small>
+                      Pâte : {pizza.pate || "Fine"}
+                    </small>
+                    <br />
+                    <small>
+                      Garnitures :{" "}
+                      {pizza.garnitures?.length
+                        ? pizza.garnitures.join(", ")
+                        : "Aucune"}
+                    </small>
+                  </td>
 
                   <td>
                     {Number(pizza.prix).toFixed(3)} DT
@@ -109,7 +123,13 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
                     <div className="quantite-controle">
                       <button
                         type="button"
-                          onClick={() => onModifierQuantite(pizza.cartId || pizza.id, -1)}                        disabled={pizza.quantite <= 1}
+                        onClick={() =>
+                          onModifierQuantite(
+                            pizza.cartId || pizza.id,
+                            -1
+                          )
+                        }
+                        disabled={pizza.quantite <= 1}
                       >
                         -
                       </button>
@@ -118,35 +138,42 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
 
                       <button
                         type="button"
-                        onClick={() => onModifierQuantite(pizza.cartId || pizza.id, 1)}
-                     >
-                       +
-                     </button>
-
+                        onClick={() =>
+                          onModifierQuantite(
+                            pizza.cartId || pizza.id,
+                            1
+                          )
+                        }
+                      >
+                        +
+                      </button>
                     </div>
-                 </td>
+                  </td>
 
                   <td>
-                    {(Number(pizza.prix) *
-                      pizza.quantite).toFixed(3)} DT
+                    {(
+                      Number(pizza.prix) * pizza.quantite
+                    ).toFixed(3)} DT
                   </td>
+
                   <td>
                     <button
                       type="button"
                       className="btn-supprimer"
-                      onClick={() => onSupprimer(pizza.cartId || pizza.id)}
+                      onClick={() =>
+                        onSupprimer(pizza.cartId || pizza.id)
+                      }
                     >
                       ❌
                     </button>
                   </td>
                 </tr>
-                
               ))}
             </tbody>
-
           </table>
         )}
 
+        {/* Mode de réception */}
         <fieldset className="reception">
           <legend>Mode de réception</legend>
 
@@ -156,7 +183,9 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
               name="modeReception"
               value="LIVRAISON"
               checked={modeReception === "LIVRAISON"}
-              onChange={(e) => setModeReception(e.target.value)}
+              onChange={(e) =>
+                setModeReception(e.target.value)
+              }
             />
             Livraison à domicile
           </label>
@@ -167,12 +196,15 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
               name="modeReception"
               value="RETRAIT"
               checked={modeReception === "RETRAIT"}
-              onChange={(e) => setModeReception(e.target.value)}
+              onChange={(e) =>
+                setModeReception(e.target.value)
+              }
             />
             Retrait sur place
           </label>
         </fieldset>
 
+        {/* Adresse de livraison */}
         {modeReception === "LIVRAISON" && (
           <div className="adresse-livraison">
             <input
@@ -183,6 +215,7 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
               value={rue}
               onChange={(e) => setRue(e.target.value)}
             />
+
             <input
               type="text"
               placeholder="Ville"
@@ -197,11 +230,14 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
         {modeReception && (
           <p className="reception-recap">
             {modeReception === "LIVRAISON"
-              ? `Livraison à : ${adresseLivraison || "adresse à saisir"}`
+              ? `Livraison à : ${
+                  adresseLivraison || "adresse à saisir"
+                }`
               : "Vous retirerez votre commande sur place."}
           </p>
         )}
 
+        {/* Total */}
         <div className="commande-total">
           Montant total : {total.toFixed(3)} DT
         </div>
@@ -210,7 +246,9 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
           <p className="commande-erreur">{erreur}</p>
         )}
 
+        {/* Valider */}
         <button
+          type="button"
           className="btn-valider"
           onClick={validerCommande}
           disabled={chargement || panier.length === 0}
@@ -220,15 +258,16 @@ function ValidationCommande({ panier = [], onRetour, onValider, onModifierQuanti
             : "Valider ma commande"}
         </button>
 
+        {/* Retour à mon espace */}
         <button
+          type="button"
           className="btn-retour"
           onClick={onRetour}
         >
-          Retour au menu
+          Retour à mon espace
         </button>
 
       </div>
-
     </div>
   );
 }

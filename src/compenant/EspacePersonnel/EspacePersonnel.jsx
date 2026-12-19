@@ -1,22 +1,26 @@
 
-import { useLocation, useNavigate, Navigate } from "react-router-dom";
+import {
+  useLocation,
+  useNavigate,
+  Navigate
+} from "react-router-dom";
+
 import Header from "../header/header";
 import Footer from "../footer/footer";
 import "./EspacePersonnel.css";
 
 function EspacePersonnel() {
-
   const location = useLocation();
   const navigate = useNavigate();
 
   const utilisateur = location.state?.utilisateur;
 
+  // Vérifier les informations du client
   if (!utilisateur) {
     return <Navigate to="/login" replace />;
   }
 
-  // Deconnexion du client
-
+  // Déconnexion du client
   async function deconnexion() {
     try {
       const response = await fetch(
@@ -31,58 +35,66 @@ function EspacePersonnel() {
         throw new Error();
       }
 
-      navigate("/login", { replace: true });
+      navigate("/login", {
+        replace: true
+      });
 
     } catch {
       alert("Impossible de se déconnecter.");
     }
   }
 
+  // Fonctionnalités du client
   const fonctionnalites = [
     {
       titre: "Notre menu",
       description: "Découvrez toutes nos délicieuses pizzas.",
       icon: "🍕",
       bouton: "Découvrir le menu",
-      action: () => navigate("/menu", {
-        state: { utilisateur }
-      })
+      action: () =>
+        navigate("/menu", {
+          state: { utilisateur }
+        })
     },
     {
       titre: "Mon panier",
       description: "Consultez et gérez vos pizzas sélectionnées.",
       icon: "🛒",
       bouton: "Voir mon panier",
-      action: () => navigate("/validation-commande", {
-        state: { utilisateur }
-      })
+      action: () =>
+        navigate("/validation-commande", {
+          state: { utilisateur }
+        })
     },
     {
       titre: "Mes commandes",
       description: "Consultez l'historique de vos commandes.",
       icon: "📋",
       bouton: "Voir mes commandes",
-      action: () => navigate("/historique-commandes", {
-        state: { utilisateur }
-      })
+      action: () =>
+        navigate("/historique-commandes", {
+          state: { utilisateur }
+        })
     },
     {
       titre: "Suivi de commande",
       description: "Suivez l'avancement de vos commandes.",
       icon: "🚚",
       bouton: "Suivre ma commande",
-      action: () => navigate("/suivi-commande", {
-        state: { utilisateur }
-      })
+      action: () =>
+        navigate("/suivi-commande", {
+          state: { utilisateur }
+        })
     },
     {
       titre: "Mes favoris",
       description: "Retrouvez facilement vos pizzas préférées.",
       icon: "❤️",
       bouton: "Voir mes favoris",
-      action: () => navigate("/favoris", {
-        state: { utilisateur }
-      })
+      action: () =>
+        navigate("/favoris", {
+          state: { utilisateur }
+        })
     }
   ];
 
@@ -120,9 +132,12 @@ function EspacePersonnel() {
               {/* INFORMATIONS DU CLIENT */}
               <div className="dashboard-user-info">
 
-                <span className="user-icon">👤</span>
+                <span className="user-icon">
+                  👤
+                </span>
 
                 <div>
+
                   <strong>
                     {utilisateur.prenom} {utilisateur.nom}
                   </strong>
@@ -130,6 +145,7 @@ function EspacePersonnel() {
                   <small>
                     {utilisateur.telephone}
                   </small>
+
                 </div>
 
               </div>
@@ -140,14 +156,17 @@ function EspacePersonnel() {
 
         </section>
 
-        {/* LES FONCTIONNALITES */}
+        {/* LES FONCTIONNALITÉS */}
         <section className="dashboard-features">
 
           <div className="dashboard-grid">
 
             {fonctionnalites.map((item, index) => (
 
-              <article className="dashboard-card" key={index}>
+              <article
+                className="dashboard-card"
+                key={index}
+              >
 
                 <div className="dashboard-card-icon">
                   {item.icon}
@@ -169,7 +188,7 @@ function EspacePersonnel() {
 
         </section>
 
-        {/* DECONNEXION */}
+        {/* DÉCONNEXION */}
         <section className="dashboard-logout">
 
           <button onClick={deconnexion}>
