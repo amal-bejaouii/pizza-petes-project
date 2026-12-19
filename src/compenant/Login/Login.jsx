@@ -77,6 +77,10 @@ function Login() {
           });
         }
 
+      } else if (response.status === 403 && statut === "CLIENT") {
+        // Compte livreur ou administrateur : le serveur indique le bon statut
+        const data = await response.json().catch(() => ({}));
+        setErreur(data.message || "Ce compte n'est pas un compte client.");
       } else if (response.status === 401 || response.status === 403) {
         setErreur(
           statut === "CLIENT"

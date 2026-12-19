@@ -103,14 +103,14 @@ function Signup() {
       navigate("/espace-personnel", {
         state: {
           utilisateur: {
-          nom: formData.nom,
-          prenom: formData.prenom,
-          username: formData.username,
-          telephone: formData.telephone
-           }
+            nom: formData.nom,
+            prenom: formData.prenom,
+            username: formData.username,
+            telephone: formData.telephone
+          }
         },
-  replace: true
-});
+        replace: true
+      });
 
     } catch (error) {
       // Gérer les problèmes de connexion avec le backend

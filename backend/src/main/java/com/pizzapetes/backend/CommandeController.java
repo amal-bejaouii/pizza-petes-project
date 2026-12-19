@@ -132,6 +132,8 @@ public class CommandeController {
             );
 
             if (tailles.isEmpty()) {
+
+            if (tailles.isEmpty()) {
                 throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Taille invalide"
@@ -156,6 +158,8 @@ public class CommandeController {
                 : article.garnitures();
 
             if (garnitures.size() > 10
+
+
                 || new HashSet<>(garnitures).size() != garnitures.size()) {
 
                 throw new ResponseStatusException(
@@ -183,6 +187,7 @@ public class CommandeController {
 
                 prixGarnitures = prixGarnitures.add(prix.get(0));
             }
+
 
             // Récupération du prix de base depuis la base de données
             List<BigDecimal> resultats = jdbcTemplate.query(

@@ -199,6 +199,39 @@
   transition: 0.3s;
 }
 
+.espace-box button.btn-annuler:hover {
+  background: rgba(255, 215, 150, 0.15);
+  color: #f8d28a;
+}
+
+.dashboard-card button:hover {
+  background: #bd303b;
+}
+
+
+/* =================================
+   DECONNEXION
+================================= */
+
+.dashboard-logout {
+  text-align: center;
+  margin: 35px 0 10px;
+}
+
+.dashboard-logout button {
+  background: transparent;
+  color: white;
+
+  border: 1px solid white;
+  border-radius: 7px;
+
+  padding: 13px 28px;
+  font-size: 15px;
+
+  cursor: pointer;
+  transition: 0.3s;
+}
+
 .dashboard-logout button:hover {
   background: white;
   color: #92232c;

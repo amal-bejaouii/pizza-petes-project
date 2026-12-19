@@ -15,6 +15,8 @@ function EspacePersonnel() {
     return <Navigate to="/login" replace />;
   }
 
+  // Deconnexion du client
+
   async function deconnexion() {
     try {
       const response = await fetch(
