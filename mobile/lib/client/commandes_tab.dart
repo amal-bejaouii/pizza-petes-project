@@ -4,6 +4,16 @@ import '../api_client.dart';
 import '../cart.dart';
 import '../common.dart';
 
+const _or = Color(0xFFF8D38B);
+const _bordeaux = Color(0xFF4A0E15);
+const _rougeWeb = Color(0xFFB01030);
+
+String _libMode(dynamic mode) {
+  if (mode == 'LIVRAISON') return 'Livraison à domicile';
+  if (mode == 'RETRAIT') return 'Retrait sur place';
+  return 'Mode non précisé';
+}
+
 class CommandesTab extends StatelessWidget {
   const CommandesTab({super.key});
 
@@ -13,7 +23,15 @@ class CommandesTab extends StatelessWidget {
       length: 2,
       child: Column(
         children: [
-          TabBar(tabs: [Tab(text: 'Suivi'), Tab(text: 'Historique')]),
+          Material(
+            color: Color(0xFF2B050B),
+            child: TabBar(
+              labelColor: _or,
+              unselectedLabelColor: Colors.white70,
+              indicatorColor: _or,
+              tabs: [Tab(text: 'Suivi'), Tab(text: 'Historique')],
+            ),
+          ),
           Expanded(
             child: TabBarView(children: [SuiviView(), HistoriqueView()]),
           ),
@@ -69,16 +87,28 @@ class _SuiviViewState extends State<SuiviView> {
 
   @override
   Widget build(BuildContext context) {
-    return Etat(
-      chargement: _chargement,
-      erreur: _erreur,
-      recharger: _charger,
-      child: _commandes.isEmpty
-          ? const Center(child: Text('Aucune commande'))
-          : ListView(
-              padding: const EdgeInsets.all(12),
-              children: [for (final c in _commandes) _carteSuivi(c)],
-            ),
+    return Container(
+      color: const Color(0xFFFDF3EB),
+      child: Etat(
+        chargement: _chargement,
+        erreur: _erreur,
+        recharger: _charger,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            const Text('Suivi de mes commandes',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: _bordeaux)),
+            const SizedBox(height: 16),
+            if (_commandes.isEmpty)
+              const Text('Aucune commande', textAlign: TextAlign.center),
+            for (final c in _commandes) _carteSuivi(c),
+          ],
+        ),
+      ),
     );
   }
 
@@ -86,39 +116,67 @@ class _SuiviViewState extends State<SuiviView> {
     final etapes = (c['etapes'] as List?)?.cast<String>() ?? <String>[];
     final index = etapes.indexOf('${c['statut']}');
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Commande n°${c['id']} · ${dt(nombre(c['total']))}',
-                style: const TextStyle(fontWeight: FontWeight.bold)),
-            Text('${c['modeReception']} · ${dateCourte(c['date'])}'),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              children: [
-                for (var i = 0; i < etapes.length; i++)
-                  Chip(
-                    label: Text(libStatut(etapes[i])),
-                    backgroundColor:
-                        i <= index ? rouge : Colors.grey.shade200,
-                    labelStyle: TextStyle(
-                        color: i <= index ? Colors.white : Colors.black87),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: const [BoxShadow(color: Color(0x1A000000), blurRadius: 10)],
+      ),
+      child: Column(
+        children: [
+          Text('Commande n° ${c['id']}',
+              style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: _bordeaux)),
+          const SizedBox(height: 4),
+          Text(
+              '${dateCourte(c['date'])} · ${dt(nombre(c['total']))} · ${_libMode(c['modeReception'])}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.black54)),
+          Text('Statut : ${libStatut('${c['statut']}')}',
+              style: const TextStyle(
+                  fontWeight: FontWeight.bold, color: Colors.black87)),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < etapes.length; i++)
+                Expanded(
+                  child: Column(
+                    children: [
+                      Container(
+                        height: 5,
+                        color: i <= index ? _rougeWeb : Colors.black12,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(libStatut(etapes[i]),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontSize: 11,
+                              color:
+                                  i <= index ? Colors.black : Colors.black45,
+                              fontWeight: i <= index
+                                  ? FontWeight.bold
+                                  : FontWeight.normal)),
+                    ],
                   ),
-              ],
+                ),
+            ],
+          ),
+          if (c['etatLivraison'] != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                  'Livreur : ${etatsLivraison['${c['etatLivraison']}'] ?? c['etatLivraison']}',
+                  style: const TextStyle(color: Colors.black87)),
             ),
-            if (c['etatLivraison'] != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                    'Livreur : ${etatsLivraison['${c['etatLivraison']}'] ?? c['etatLivraison']}'),
-              ),
-            if (c['dateLivraison'] != null)
-              Text('Livrée le ${dateCourte(c['dateLivraison'])}'),
-          ],
-        ),
+          if (c['dateLivraison'] != null)
+            Text('Livrée le ${dateCourte(c['dateLivraison'])}',
+                style: const TextStyle(color: Colors.black87)),
+        ],
       ),
     );
   }
@@ -232,46 +290,91 @@ class _HistoriqueViewState extends State<HistoriqueView> {
     }
   }
 
+  Widget _carte(dynamic c) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF3A1417),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0x44F8D38B)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Commande N° ${c['id']}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  fontSize: 20, fontWeight: FontWeight.bold, color: _or)),
+          const SizedBox(height: 8),
+          Text(
+              'Date : ${dateCourte(c['date'])}\n'
+              'Statut : ${libStatut('${c['statut']}')}\n'
+              'Mode de réception : ${_libMode(c['modeReception'])}',
+              style: const TextStyle(color: Colors.white, height: 1.6)),
+          const SizedBox(height: 10),
+          const Text('Détails de la commande',
+              style: TextStyle(color: _or, fontWeight: FontWeight.bold)),
+          for (final d in c['details'] as List)
+            Container(
+              margin: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFF4A2024),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                  '${d['pizzaNom']} × ${d['quantite']}\n'
+                  'Taille : ${d['taille']}\n'
+                  'Pâte : ${d['pate']}\n'
+                  'Garnitures : ${'${d['garnitures'] ?? ''}'.isEmpty ? 'Aucune' : d['garnitures']}\n'
+                  'Prix unitaire : ${dt(nombre(d['prixUnitaire']))}',
+                  style: const TextStyle(color: Colors.white70, height: 1.5)),
+            ),
+          const SizedBox(height: 12),
+          Text('Total : ${dt(nombre(c['total']))}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  fontSize: 19, fontWeight: FontWeight.bold, color: _or)),
+          const SizedBox(height: 10),
+          FilledButton(
+            onPressed: () => _recommander(c),
+            style: FilledButton.styleFrom(
+              backgroundColor: _rougeWeb,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
+            ),
+            child: const Text('Recommander'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Etat(
-      chargement: _chargement,
-      erreur: _erreur,
-      recharger: _charger,
-      child: _commandes.isEmpty
-          ? const Center(child: Text('Aucune commande'))
-          : RefreshIndicator(
-              onRefresh: _charger,
-              child: ListView(
-                padding: const EdgeInsets.all(12),
-                children: [
-                  for (final c in _commandes)
-                    Card(
-                      child: ExpansionTile(
-                        title: Text(
-                            'Commande n°${c['id']} · ${dt(nombre(c['total']))}'),
-                        subtitle: Text(
-                            '${dateCourte(c['date'])} · ${libStatut('${c['statut']}')}'),
-                        childrenPadding: const EdgeInsets.all(12),
-                        expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final d in c['details'] as List)
-                            Text(
-                                '${d['quantite']} x ${d['pizzaNom']} (${d['taille']}, ${d['pate']})'
-                                '${'${d['garnitures'] ?? ''}'.isEmpty ? '' : ' + ${d['garnitures']}'}'
-                                ' - ${dt(nombre(d['prixUnitaire']))}'),
-                          const SizedBox(height: 8),
-                          OutlinedButton.icon(
-                            onPressed: () => _recommander(c),
-                            icon: const Icon(Icons.replay),
-                            label: const Text('Recommander'),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
+    return Container(
+      color: const Color(0xFF220507),
+      child: Etat(
+        chargement: _chargement,
+        erreur: _erreur,
+        recharger: _charger,
+        child: RefreshIndicator(
+          onRefresh: _charger,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (_commandes.isEmpty)
+                const Text('Aucune commande',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white)),
+              for (final c in _commandes) _carte(c),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

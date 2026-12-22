@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'login_page.dart';
 
@@ -15,6 +16,27 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFA3232B)),
       ),
+      // Fi Chrome, el app tji dima b taille iPhone 16
+      builder: (context, child) {
+        if (!kIsWeb) return child!;
+
+        const taille = Size(393, 852);
+        return ColoredBox(
+          color: const Color(0xFF333333),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox.fromSize(
+                size: taille,
+                child: MediaQuery(
+                  data: MediaQuery.of(context).copyWith(size: taille),
+                  child: ClipRect(child: child!),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
       home: const LoginPage(),
     );
   }
