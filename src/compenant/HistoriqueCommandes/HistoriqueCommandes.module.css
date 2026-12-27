@@ -106,3 +106,44 @@
   width: 100%;
   margin-top: 15px;
 }
+
+/* Bonus : avis du client */
+.avis {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(0, 0, 0, 0.2);
+}
+
+.avis .etoile {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0 2px;
+  margin: 0;
+  width: auto;
+  font-size: 28px;
+  color: #d4a84b;
+  cursor: pointer;
+}
+
+.avis .etoile:hover {
+  background: none;
+  transform: scale(1.15);
+}
+
+.etoilesDonnees {
+  font-size: 24px;
+  color: #d4a84b;
+  margin: 0;
+}
+
+.commentaire {
+  width: 100%;
+  min-height: 60px;
+  margin: 8px 0;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-family: inherit;
+  box-sizing: border-box;
+}

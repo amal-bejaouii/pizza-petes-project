@@ -12,6 +12,7 @@ class StatistiquesPage extends StatefulWidget {
 
 class _StatistiquesPageState extends State<StatistiquesPage> {
   Map<String, dynamic>? _stats;
+  Map<String, dynamic>? _avis;
   bool _chargement = true;
   String? _erreur;
   String _jours = '7';
@@ -32,6 +33,10 @@ class _StatistiquesPageState extends State<StatistiquesPage> {
       if (!mounted) return;
       if (ApiClient.ok(r)) {
         _stats = Map<String, dynamic>.from(ApiClient.decode(r));
+        final ra = await ApiClient.get('/admin/avis');
+        if (ApiClient.ok(ra)) {
+          _avis = Map<String, dynamic>.from(ApiClient.decode(ra));
+        }
       } else {
         _erreur = ApiClient.erreur(r);
       }
@@ -141,6 +146,40 @@ class _StatistiquesPageState extends State<StatistiquesPage> {
                       trailing: Text(dt(nombre(top[i]['ventes']))),
                     ),
                   const SizedBox(height: 12),
+
+                  // Bonus : avis des clients
+                  if (_avis != null) ...[
+                    const Text('Avis des clients',
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold)),
+                    if (nombre(_avis!['nombre']) == 0)
+                      const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: Text('Aucun avis pour le moment'),
+                      )
+                    else ...[
+                      ListTile(
+                        dense: true,
+                        leading: const Icon(Icons.star,
+                            color: Color(0xFFD4A84B), size: 32),
+                        title: Text(
+                            '${nombre(_avis!['moyenne']).toStringAsFixed(1)} / 5',
+                            style: const TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.bold)),
+                        subtitle: Text('${_avis!['nombre']} avis'),
+                      ),
+                      for (final a in (_avis!['avis'] as List? ?? []))
+                        ListTile(
+                          dense: true,
+                          title: Text(
+                              '${'★' * (a['note'] as int)}${'☆' * (5 - (a['note'] as int))}  ${a['client']}'),
+                          subtitle: Text(
+                              'Commande n°${a['commandeId']}'
+                              '${'${a['commentaire'] ?? ''}'.isEmpty ? '' : '\n« ${a['commentaire']} »'}'),
+                        ),
+                    ],
+                    const SizedBox(height: 12),
+                  ],
 
                   // T60 : ventes par jour
                   const Text('Ventes par jour',

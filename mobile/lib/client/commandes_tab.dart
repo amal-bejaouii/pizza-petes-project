@@ -192,6 +192,8 @@ class HistoriqueView extends StatefulWidget {
 
 class _HistoriqueViewState extends State<HistoriqueView> {
   List<dynamic> _commandes = [];
+  // Bonus : avis déjà donnés, par numéro de commande
+  final Map<int, dynamic> _avis = {};
   bool _chargement = true;
   String? _erreur;
 
@@ -211,6 +213,13 @@ class _HistoriqueViewState extends State<HistoriqueView> {
       if (!mounted) return;
       if (ApiClient.ok(r)) {
         _commandes = ApiClient.decode(r) as List;
+        final ra = await ApiClient.get('/avis/mes-avis');
+        if (ApiClient.ok(ra)) {
+          _avis.clear();
+          for (final a in ApiClient.decode(ra) as List) {
+            _avis[a['commandeId'] as int] = a;
+          }
+        }
       } else {
         _erreur = ApiClient.erreur(r);
       }
@@ -218,6 +227,75 @@ class _HistoriqueViewState extends State<HistoriqueView> {
       _erreur = 'Impossible de contacter le serveur';
     }
     if (mounted) setState(() => _chargement = false);
+  }
+
+  // Bonus : noter une commande livrée ou récupérée (1 à 5 étoiles)
+  Future<void> _noter(dynamic c) async {
+    var note = 0;
+    final commentaire = TextEditingController();
+
+    final valide = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          title: Text('Noter la commande N° ${c['id']}'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var n = 1; n <= 5; n++)
+                    IconButton(
+                      onPressed: () => setD(() => note = n),
+                      icon: Icon(
+                        n <= note ? Icons.star : Icons.star_border,
+                        color: const Color(0xFFD4A84B),
+                        size: 32,
+                      ),
+                    ),
+                ],
+              ),
+              TextField(
+                controller: commentaire,
+                maxLength: 500,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                    labelText: 'Commentaire (facultatif)'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: const Text('Annuler')),
+            FilledButton(
+                onPressed: note == 0 ? null : () => Navigator.of(ctx).pop(true),
+                child: const Text('Envoyer')),
+          ],
+        ),
+      ),
+    );
+
+    if (valide != true || !mounted) return;
+    try {
+      final r = await ApiClient.post('/commandes/${c['id']}/avis',
+          {'note': note, 'commentaire': commentaire.text});
+      if (!mounted) return;
+      if (ApiClient.ok(r)) {
+        setState(() => _avis[c['id'] as int] = ApiClient.decode(r));
+        toast(context, 'Merci pour votre avis !');
+      } else {
+        toast(context, ApiClient.erreur(r));
+      }
+    } catch (_) {
+      if (mounted) toast(context, 'Impossible de contacter le serveur');
+    }
+  }
+
+  String _etoiles(dynamic note) {
+    final n = (note as num).toInt();
+    return '${'★' * n}${'☆' * (5 - n)}';
   }
 
   // US16 : copier les articles dans le panier aux prix actuels
@@ -347,6 +425,33 @@ class _HistoriqueViewState extends State<HistoriqueView> {
             ),
             child: const Text('Recommander'),
           ),
+          // Bonus : avis après livraison
+          if (c['statut'] == 'Livree' || c['statut'] == 'Recuperee') ...[
+            const SizedBox(height: 10),
+            if (_avis.containsKey(c['id']))
+              Column(
+                children: [
+                  Text(_etoiles(_avis[c['id']]['note']),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontSize: 24, color: Color(0xFFD4A84B))),
+                  if ('${_avis[c['id']]['commentaire'] ?? ''}'.isNotEmpty)
+                    Text('« ${_avis[c['id']]['commentaire']} »',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white70)),
+                ],
+              )
+            else
+              OutlinedButton.icon(
+                onPressed: () => _noter(c),
+                icon: const Icon(Icons.star, color: Color(0xFFD4A84B)),
+                label: const Text('Noter cette commande',
+                    style: TextStyle(color: _or)),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: Color(0x44F8D38B)),
+                ),
+              ),
+          ],
         ],
       ),
     );

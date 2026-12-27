@@ -223,6 +223,11 @@ function DetailLivraison() {
     "https://www.google.com/maps/search/?api=1&query=" +
     encodeURIComponent(commande.adresseLivraison || "");
 
+  // Bonus : itinéraire Google Maps jusqu'à l'adresse du client
+  const lienItineraire =
+    "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=" +
+    encodeURIComponent(commande.adresseLivraison || "");
+
   return (
     <div className="detail-page">
 
@@ -252,6 +257,13 @@ function DetailLivraison() {
               "Non renseigné"
             )}
           </p>
+
+          {/* Bonus : appeler le client en un clic */}
+          {client.telephone && (
+            <a className="detail-action" href={`tel:${client.telephone}`}>
+              📞 Appeler le client
+            </a>
+          )}
         </section>
 
         {/* T33 : adresse de livraison */}
@@ -268,6 +280,17 @@ function DetailLivraison() {
               rel="noreferrer"
             >
               Voir sur la carte
+            </a>
+          )}
+
+          {commande.adresseLivraison && (
+            <a
+              className="detail-action"
+              href={lienItineraire}
+              target="_blank"
+              rel="noreferrer"
+            >
+              🧭 Itinéraire
             </a>
           )}
         </section>

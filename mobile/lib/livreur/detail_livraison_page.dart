@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../api_client.dart';
 import '../common.dart';
 
@@ -47,6 +48,16 @@ class _DetailLivraisonPageState extends State<DetailLivraisonPage> {
     if (ApiClient.ok(r)) _charger();
   }
 
+  // Bonus : appeler le client ou ouvrir l'itinéraire dans Google Maps
+  Future<void> _ouvrir(Uri lien) async {
+    try {
+      final ok = await launchUrl(lien, mode: LaunchMode.externalApplication);
+      if (!ok && mounted) toast(context, "Impossible d'ouvrir ce lien");
+    } catch (_) {
+      if (mounted) toast(context, "Impossible d'ouvrir ce lien");
+    }
+  }
+
   // US22 : le livreur prend la livraison en charge avant de partir
   Future<void> _prendreEnCharge() async {
     final r = await ApiClient.put('/livreur/commandes/${widget.id}/prise-en-charge');
@@ -81,6 +92,15 @@ class _DetailLivraisonPageState extends State<DetailLivraisonPage> {
                       leading: const Icon(Icons.person),
                       title: Text('${c['client']?['prenom']} ${c['client']?['nom']}'),
                       subtitle: Text('${c['client']?['telephone']}'),
+                      trailing: '${c['client']?['telephone'] ?? ''}'.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Appeler le client',
+                              icon: const Icon(Icons.call, color: Colors.green),
+                              onPressed: () => _ouvrir(Uri(
+                                  scheme: 'tel',
+                                  path: '${c['client']?['telephone']}')),
+                            ),
                     ),
                   ),
                   Card(
@@ -89,6 +109,38 @@ class _DetailLivraisonPageState extends State<DetailLivraisonPage> {
                       title: Text('${c['adresseLivraison'] ?? ''}'),
                     ),
                   ),
+                  // Bonus : boutons Appeler et Itinéraire
+                  Row(
+                    children: [
+                      if ('${c['client']?['telephone'] ?? ''}'.isNotEmpty)
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => _ouvrir(Uri(
+                                scheme: 'tel',
+                                path: '${c['client']?['telephone']}')),
+                            icon: const Icon(Icons.call),
+                            label: const Text('Appeler'),
+                          ),
+                        ),
+                      if ('${c['client']?['telephone'] ?? ''}'.isNotEmpty &&
+                          '${c['adresseLivraison'] ?? ''}'.isNotEmpty)
+                        const SizedBox(width: 8),
+                      if ('${c['adresseLivraison'] ?? ''}'.isNotEmpty)
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: () => _ouvrir(Uri.https(
+                                'www.google.com', '/maps/dir/', {
+                              'api': '1',
+                              'travelmode': 'driving',
+                              'destination': '${c['adresseLivraison']}',
+                            })),
+                            icon: const Icon(Icons.directions),
+                            label: const Text('Itinéraire'),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(12),

@@ -28,6 +28,7 @@ function Statistiques() {
   const [stats, setStats] = useState(null);
   const [erreur, setErreur] = useState("");
   const [survol, setSurvol] = useState(null);
+  const [avis, setAvis] = useState(null);
 
   useEffect(() => {
 
@@ -49,6 +50,15 @@ function Statistiques() {
 
         setStats(await response.json());
         setErreur("");
+
+        // Bonus : note moyenne et derniers avis des clients
+        const reponseAvis = await fetch(
+          "http://localhost:8080/api/admin/avis",
+          { credentials: "include" }
+        );
+        if (reponseAvis.ok) {
+          setAvis(await reponseAvis.json());
+        }
 
       } catch {
         setErreur("Impossible de charger les statistiques.");
@@ -234,6 +244,38 @@ function Statistiques() {
             </ul>
           )}
         </section>
+
+        {/* Bonus : avis des clients */}
+        {avis && (
+          <section className="stats-section">
+            <h3>Avis des clients</h3>
+
+            {Number(avis.nombre) === 0 ? (
+              <p className="stats-vide">Aucun avis pour le moment.</p>
+            ) : (
+              <>
+                <p className="stats-avis-moyenne">
+                  {"★".repeat(Math.round(Number(avis.moyenne)))}
+                  {"☆".repeat(5 - Math.round(Number(avis.moyenne)))}{" "}
+                  <strong>{Number(avis.moyenne).toFixed(1)} / 5</strong>{" "}
+                  <span className="stats-sous">({avis.nombre} avis)</span>
+                </p>
+
+                <ul className="stats-avis">
+                  {avis.avis.map((a) => (
+                    <li key={a.commandeId}>
+                      <span className="stats-avis-etoiles">
+                        {"★".repeat(a.note)}{"☆".repeat(5 - a.note)}
+                      </span>{" "}
+                      <strong>{a.client}</strong> · commande n° {a.commandeId}
+                      {a.commentaire && <div>« {a.commentaire} »</div>}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
+        )}
 
         <button
           className="stats-retour"

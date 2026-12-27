@@ -100,6 +100,18 @@ CREATE TABLE IF NOT EXISTS public.favoris (
     UNIQUE (utilisateur_id, pizza_id)
 );
 
+-- ---------- Bonus : avis du client sur une commande livree ----------
+CREATE TABLE IF NOT EXISTS public.avis (
+    id SERIAL PRIMARY KEY,
+    commande_id INTEGER NOT NULL UNIQUE
+        REFERENCES public.commandes(id) ON DELETE CASCADE,
+    utilisateur_id INTEGER NOT NULL
+        REFERENCES public.utilisateurs(id) ON DELETE CASCADE,
+    note INTEGER NOT NULL CHECK (note BETWEEN 1 AND 5),
+    commentaire TEXT,
+    date_avis TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
 -- ---------- US28 : tailles et garnitures ----------
 CREATE TABLE IF NOT EXISTS public.tailles (
     id SERIAL PRIMARY KEY,
