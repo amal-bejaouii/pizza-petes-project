@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'login_page.dart';
 
 const rouge = Color(0xFFA3232B);
 
@@ -13,6 +14,7 @@ const statutLibelles = {
   'En livraison': 'En livraison',
   'Livree': 'Livrée',
   'Recuperee': 'Récupérée',
+  'Annulee': 'Annulée',
 };
 
 String libStatut(String s) => statutLibelles[s] ?? s;
@@ -82,4 +84,18 @@ class Etat extends StatelessWidget {
     }
     return child;
   }
+}
+
+// Image d'une pizza : assets/images/<nom en minuscules, espaces -> _>.jpg
+String imagePizza(dynamic nom) =>
+    'assets/images/${'$nom'.toLowerCase().replaceAll(' ', '_')}.jpg';
+
+// Visiteur sans compte : il peut voir le menu mais pas commander
+bool connexionRequise(BuildContext context) {
+  if (Session.user != null && Session.role == 'CLIENT') return false;
+  toast(context,
+      'Connectez-vous ou créez un compte client pour ajouter des pizzas au panier.');
+  Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => const LoginPage()));
+  return true;
 }

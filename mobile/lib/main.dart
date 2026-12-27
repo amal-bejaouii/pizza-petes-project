@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'login_page.dart';
+import 'accueil_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -37,7 +37,7 @@ class MyApp extends StatelessWidget {
           ),
         );
       },
-      home: const LoginPage(),
+      home: const AccueilPage(),
     );
   }
 }

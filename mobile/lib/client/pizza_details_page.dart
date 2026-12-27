@@ -63,6 +63,7 @@ class _PizzaDetailsPageState extends State<PizzaDetailsPage> {
   }
 
   void _ajouter() {
+    if (connexionRequise(context)) return;
     Cart.instance.add(CartItem(
       id: widget.pizza['id'] as int,
       nom: '${widget.pizza['nom']}',
@@ -86,7 +87,19 @@ class _PizzaDetailsPageState extends State<PizzaDetailsPage> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const Center(child: Text('🍕', style: TextStyle(fontSize: 64))),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: Image.asset(
+                  imagePizza(widget.pizza['nom']),
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const Center(
+                      child: Text('🍕', style: TextStyle(fontSize: 64))),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             Text('${widget.pizza['description'] ?? ''}',
                 textAlign: TextAlign.center),
             const SizedBox(height: 16),

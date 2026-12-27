@@ -63,6 +63,7 @@ class _MenuTabState extends State<MenuTab> {
   }
 
   Future<void> _basculerFavori(int id) async {
+    if (connexionRequise(context)) return;
     final estFavori = _favoris.contains(id);
     final r = estFavori
         ? await ApiClient.delete('/favoris/$id')
@@ -77,6 +78,7 @@ class _MenuTabState extends State<MenuTab> {
 
   // Ajout rapide : première taille, première pâte, sans garniture.
   Future<void> _ajouterRapide(dynamic p) async {
+    if (connexionRequise(context)) return;
     final rt = await ApiClient.get('/tailles');
     if (!mounted) return;
     final tailles = ApiClient.ok(rt) ? ApiClient.decode(rt) as List : [];
