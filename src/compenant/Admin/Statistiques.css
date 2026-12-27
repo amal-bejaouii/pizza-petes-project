@@ -251,3 +251,29 @@
     grid-column: 2 / -1;
   }
 }
+
+/* Bonus : avis des clients */
+.stats-avis-moyenne {
+  font-size: 18px;
+  margin: 4px 0 10px;
+}
+
+.stats-avis-moyenne,
+.stats-avis-etoiles {
+  color: #d4a84b;
+}
+
+.stats-avis-moyenne strong {
+  color: inherit;
+}
+
+.stats-avis {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.stats-avis li {
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}

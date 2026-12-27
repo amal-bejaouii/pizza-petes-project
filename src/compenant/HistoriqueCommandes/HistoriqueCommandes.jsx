@@ -9,6 +9,10 @@ function HistoriqueCommandes() {
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
 
+  // Bonus : avis du client sur ses commandes terminées
+  const [avis, setAvis] = useState({});
+  const [brouillons, setBrouillons] = useState({});
+
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -38,6 +42,20 @@ function HistoriqueCommandes() {
 
         const data = await response.json();
         setCommandes(data);
+
+        // Charger les avis déjà donnés
+        const reponseAvis = await fetch(
+          "http://localhost:8080/api/avis/mes-avis",
+          { credentials: "include" }
+        );
+        if (reponseAvis.ok) {
+          const liste = await reponseAvis.json();
+          const parCommande = {};
+          liste.forEach((a) => {
+            parCommande[a.commandeId] = a;
+          });
+          setAvis(parCommande);
+        }
 
       } catch (error) {
         setErreur(error.message);
@@ -140,6 +158,54 @@ function HistoriqueCommandes() {
     }
   }
 
+  // Bonus : envoyer la note (1 à 5 étoiles) d'une commande terminée
+  async function envoyerAvis(commandeId) {
+    const brouillon = brouillons[commandeId] || {};
+
+    if (!brouillon.note) {
+      alert("Choisissez une note de 1 à 5 étoiles.");
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `http://localhost:8080/api/commandes/${commandeId}/avis`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            note: brouillon.note,
+            commentaire: brouillon.commentaire || ""
+          })
+        }
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        alert(data.message || "Impossible d'enregistrer votre avis.");
+        return;
+      }
+
+      setAvis({ ...avis, [commandeId]: data });
+
+    } catch {
+      alert("Impossible de contacter le serveur.");
+    }
+  }
+
+  function modifierBrouillon(commandeId, champ, valeur) {
+    setBrouillons({
+      ...brouillons,
+      [commandeId]: { ...brouillons[commandeId], [champ]: valeur }
+    });
+  }
+
+  function afficherEtoiles(note) {
+    return "★".repeat(note) + "☆".repeat(5 - note);
+  }
+
   if (chargement) {
     return (
       <div className={styles.container}>
@@ -238,6 +304,54 @@ function HistoriqueCommandes() {
               <div className={styles.total}>
                 Total : {Number(commande.total).toFixed(3)} DT
               </div>
+
+              {/* Bonus : noter une commande livrée ou récupérée */}
+              {(commande.statut === "Livree" || commande.statut === "Recuperee") && (
+                <div className={styles.avis}>
+                  <h3>Votre avis</h3>
+
+                  {avis[commande.id] ? (
+                    <>
+                      <p className={styles.etoilesDonnees}>
+                        {afficherEtoiles(avis[commande.id].note)}
+                      </p>
+                      {avis[commande.id].commentaire && (
+                        <p>« {avis[commande.id].commentaire} »</p>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <div>
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <button
+                            key={n}
+                            type="button"
+                            className={styles.etoile}
+                            onClick={() => modifierBrouillon(commande.id, "note", n)}
+                            aria-label={`${n} étoile(s)`}
+                          >
+                            {n <= (brouillons[commande.id]?.note || 0) ? "★" : "☆"}
+                          </button>
+                        ))}
+                      </div>
+
+                      <textarea
+                        className={styles.commentaire}
+                        placeholder="Un commentaire (facultatif)"
+                        maxLength={500}
+                        value={brouillons[commande.id]?.commentaire || ""}
+                        onChange={(e) =>
+                          modifierBrouillon(commande.id, "commentaire", e.target.value)
+                        }
+                      />
+
+                      <button onClick={() => envoyerAvis(commande.id)}>
+                        Envoyer mon avis
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
 
               {/* US16 (T17) : bouton « Recommander » */}
               <button onClick={() => recommander(commande)}>
