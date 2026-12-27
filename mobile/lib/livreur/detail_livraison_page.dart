@@ -47,6 +47,14 @@ class _DetailLivraisonPageState extends State<DetailLivraisonPage> {
     if (ApiClient.ok(r)) _charger();
   }
 
+  // US22 : le livreur prend la livraison en charge avant de partir
+  Future<void> _prendreEnCharge() async {
+    final r = await ApiClient.put('/livreur/commandes/${widget.id}/prise-en-charge');
+    if (!mounted) return;
+    toast(context, ApiClient.ok(r) ? 'Livraison prise en charge' : ApiClient.erreur(r));
+    if (ApiClient.ok(r)) _charger();
+  }
+
   Future<void> _confirmer() async {
     final r = await ApiClient.put('/livreur/commandes/${widget.id}/livree');
     if (!mounted) return;
@@ -103,7 +111,22 @@ class _DetailLivraisonPageState extends State<DetailLivraisonPage> {
                       ),
                     ),
                   ),
-                  if (c['statut'] != 'Livree') ...[
+                  // Avant le départ : bouton « Prendre en charge »
+                  if (c['statut'] == 'Confirmee' ||
+                      c['statut'] == 'En preparation' ||
+                      c['statut'] == 'Prete') ...[
+                    const SizedBox(height: 8),
+                    const Text(
+                        'Prenez la livraison en charge au moment de partir avec la commande.'),
+                    const SizedBox(height: 8),
+                    FilledButton.icon(
+                      onPressed: _prendreEnCharge,
+                      icon: const Icon(Icons.delivery_dining),
+                      label: const Text('Prendre en charge'),
+                    ),
+                  ],
+                  // Pendant la livraison : état et confirmation
+                  if (c['statut'] == 'En livraison') ...[
                     const SizedBox(height: 8),
                     const Text("Mettre à jour l'état",
                         style: TextStyle(fontWeight: FontWeight.bold)),
