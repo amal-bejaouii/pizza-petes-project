@@ -14,8 +14,11 @@ class ApiClient {
   // Chrome : localhost ; emulateur Android : 10.0.2.2 (= le PC)
   // Adresse de base de l'API...
   static const String base =
-      // ... localhost dans le navigateur, 10.0.2.2 depuis l'émulateur Android
-      kIsWeb ? 'http://localhost:8080/api' : 'http://10.0.2.2:8080/api';
+  // Chrome : localhost ; telephone sur le meme Wi-Fi : adresse IP du PC
+  // Adresse de base de l'API...
+  static const String base =
+      // ... localhost dans le navigateur, 192.168.100.12 (le PC) depuis le téléphone
+      kIsWeb ? 'http://localhost:8080/api' : 'http://192.168.100.12:8080/api'; main
 
   // Client http créé une seule fois
   static final http.Client _client = createClient();
