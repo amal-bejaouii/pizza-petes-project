@@ -164,6 +164,22 @@ class _MenuTabState extends State<MenuTab> {
 
   // Contenir un éventuel message d'erreur.
   String? _erreur;
+  
+  // Texte tapé dans la recherche
+  String _recherche = '';
+
+  // Ignore les majuscules et les accents
+  String _normaliser(String texte) => texte
+      .toLowerCase()
+      .replaceAll(RegExp('[éèêë]'), 'e')
+      .replaceAll(RegExp('[àâ]'), 'a')
+      .replaceAll(RegExp('[îï]'), 'i');
+
+  // Pizzas dont le nom ou la description contient le texte cherché
+  List<dynamic> get _pizzasFiltrees => _pizzas
+      .where((p) => _normaliser('${p['nom']} ${p['description'] ?? ''}')
+          .contains(_normaliser(_recherche.trim())))
+      .toList();
 
   // ----------------------------------------------------------
   // INITIALISATION
@@ -675,6 +691,20 @@ class _MenuTabState extends State<MenuTab> {
 
                         // Ajouter un espace vertical.
                         const SizedBox(height: 20),
+                        TextField(
+                          onChanged: (texte) => setState(() => _recherche = texte),
+                          style: const TextStyle(color: Colors.white),
+                          decoration: const InputDecoration(
+                            hintText: 'Rechercher une pizza...',
+                            hintStyle: TextStyle(color: Colors.white70),
+                            prefixIcon: Icon(Icons.search, color: PizzaColors.or),
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        if (_pizzasFiltrees.isEmpty)
+                          const Text('Aucune pizza trouvée.',
+                              style: TextStyle(color: Colors.white)),
 
                         // Organiser les cartes sur une ou deux colonnes.
                         Wrap(
@@ -686,8 +716,8 @@ class _MenuTabState extends State<MenuTab> {
 
                           // Construire une carte pour chaque pizza.
                           children: [
-                            // Parcourir toutes les pizzas.
-                            for (final p in _pizzas)
+                            // Parcourir les pizzas filtrées.
+                            for (final p in _pizzasFiltrees)
 
                               // Définir la largeur de chaque carte.
                               SizedBox(
