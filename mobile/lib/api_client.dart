@@ -13,7 +13,7 @@ import 'client_io.dart' if (dart.library.js_interop) 'client_web.dart';
 class ApiClient {
   // Emulateur Android : 10.0.2.2 (= le PC)
   static const String base =
-      kIsWeb ? 'http://localhost:8080/api' : 'http://10.0.2.2:8080/api';
+      kIsWeb ? 'http://localhost:8080/api' : 'http://192.168.100.12:8080/api';
 
   // Client http créé une seule fois
   static final http.Client _client = createClient();
