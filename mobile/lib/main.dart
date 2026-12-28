@@ -1,6 +1,10 @@
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+
 import 'accueil_page.dart';
+import 'login_page.dart';
+import 'signup_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -13,14 +17,25 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: "Pizza Pete's",
+
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFA3232B)),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFFA3232B),
+        ),
       ),
-      // Fi Chrome, el app tji dima b taille iPhone 16
+
+      // Routes de navigation
+      routes: {
+        '/login': (context) => const LoginPage(),
+        '/signup': (context) => const SignupPage(),
+      },
+
+      // Taille iPhone 16 sur Chrome
       builder: (context, child) {
         if (!kIsWeb) return child!;
 
         const taille = Size(393, 852);
+
         return ColoredBox(
           color: const Color(0xFF333333),
           child: Center(
@@ -37,6 +52,7 @@ class MyApp extends StatelessWidget {
           ),
         );
       },
+
       home: const AccueilPage(),
     );
   }

@@ -252,13 +252,47 @@ class _MenuTabState extends State<MenuTab> {
 }
 
 // ---------------- Surprise Me ----------------
+
 Future<void> afficherSurprise(
     BuildContext context, List<dynamic> pizzas) async {
   if (pizzas.isEmpty) return;
 
+  // Vérifier si le client est connecté
+  if (Session.user == null) {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Connexion requise'),
+        content: const Text(
+          'Vous devez être connecté pour utiliser Surprise Me.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.pushNamed(context, '/signup');
+            },
+            child: const Text('Créer un compte'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.pushNamed(context, '/login');
+            },
+            child: const Text("J'ai déjà un compte"),
+          ),
+        ],
+      ),
+    );
+    return;
+  }
+
+  // Charger les tailles et les garnitures
   final rt = await ApiClient.get('/tailles');
   final rg = await ApiClient.get('/garnitures');
+
   if (!context.mounted) return;
+
   if (!ApiClient.ok(rt) || !ApiClient.ok(rg)) {
     toast(context, 'Impossible de charger les options');
     return;
@@ -266,6 +300,7 @@ Future<void> afficherSurprise(
 
   final tailles = ApiClient.decode(rt) as List;
   final garnitures = ApiClient.decode(rg) as List;
+
   if (tailles.isEmpty) return;
 
   final hasard = Random();
@@ -277,16 +312,23 @@ Future<void> afficherSurprise(
 
     final restantes = List<dynamic>.from(garnitures);
     final choisies = <dynamic>[];
+
     final nombreG = min(1 + hasard.nextInt(2), restantes.length);
+
     for (var i = 0; i < nombreG; i++) {
-      choisies.add(restantes.removeAt(hasard.nextInt(restantes.length)));
+      choisies.add(
+        restantes.removeAt(hasard.nextInt(restantes.length)),
+      );
     }
 
     final prix = calculPrix(
       base: nombre(pizza['prix']),
       supplementTaille: nombre(taille['supplement']),
       pate: pate,
-      prixGarnitures: choisies.fold(0.0, (s, g) => s + nombre(g['prix'])),
+      prixGarnitures: choisies.fold(
+        0.0,
+        (s, g) => s + nombre(g['prix']),
+      ),
     );
 
     return CartItem(
@@ -295,7 +337,9 @@ Future<void> afficherSurprise(
       prixUnitaire: prix,
       taille: '${taille['nom']}',
       pate: pate,
-      garnitures: [for (final g in choisies) '${g['nom']}'],
+      garnitures: [
+        for (final g in choisies) '${g['nom']}'
+      ],
     );
   }
 
@@ -314,9 +358,13 @@ Future<void> afficherSurprise(
             Text('Pâte : ${courante.pate}'),
             Text('Garnitures : ${courante.garnitures.join(', ')}'),
             const SizedBox(height: 8),
-            Text(dt(courante.prixUnitaire),
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, fontSize: 18, color: rouge)),
+            Text(
+              dt(courante.prixUnitaire),
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                color: rouge,
+              ),
+            ),
           ],
         ),
         actions: [
