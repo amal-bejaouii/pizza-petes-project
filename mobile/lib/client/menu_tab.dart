@@ -55,6 +55,22 @@ class _MenuTabState extends State<MenuTab> {
   bool _chargement = true;
   // Message d'erreur
   String? _erreur;
+  
+  // Texte tapé dans la recherche
+  String _recherche = '';
+
+  // Ignore les majuscules et les accents
+  String _normaliser(String texte) => texte
+      .toLowerCase()
+      .replaceAll(RegExp('[éèêë]'), 'e')
+      .replaceAll(RegExp('[àâ]'), 'a')
+      .replaceAll(RegExp('[îï]'), 'i');
+
+  // Pizzas dont le nom ou la description contient le texte cherché
+  List<dynamic> get _pizzasFiltrees => _pizzas
+      .where((p) => _normaliser('${p['nom']} ${p['description'] ?? ''}')
+          .contains(_normaliser(_recherche.trim())))
+      .toList();
 
   // Redéfinit une méthode de la classe parente
   @override
@@ -413,6 +429,20 @@ class _MenuTabState extends State<MenuTab> {
                         ),
                         // Espace vertical
                         const SizedBox(height: 20),
+                                                TextField(
+                          onChanged: (texte) => setState(() => _recherche = texte),
+                          style: const TextStyle(color: Colors.white),
+                          decoration: const InputDecoration(
+                            hintText: 'Rechercher une pizza...',
+                            hintStyle: TextStyle(color: Colors.white70),
+                            prefixIcon: Icon(Icons.search, color: PizzaColors.or),
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        if (_pizzasFiltrees.isEmpty)
+                          const Text('Aucune pizza trouvée.',
+                              style: TextStyle(color: Colors.white)),
                         // Éléments qui passent à la ligne si besoin
                         Wrap(
                           // Espace entre les éléments
@@ -422,7 +452,7 @@ class _MenuTabState extends State<MenuTab> {
                           // Liste des éléments enfants
                           children: [
                             // Une carte pour chaque pizza
-                            for (final p in _pizzas)
+                                                      for (final p in _pizzasFiltrees)
                               // ... de la largeur calculée
                               SizedBox(width: largeurCarte, child: _carte(p)),
                           ],

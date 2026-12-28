@@ -74,6 +74,7 @@ function PizzaList() {
 
   // État : liste des pizzas affichées (d'abord le menu de secours)
   const [pizzas, setPizzas] = useState(pizzasParDefaut);
+    const [recherche, setRecherche] = useState("");
 
   // US27 : le menu vient de la base (prix, noms et pizzas ajoutées par l'admin)
   // Effet exécuté une seule fois au chargement de la page
@@ -263,20 +264,33 @@ function PizzaList() {
     // Message de confirmation
     alert(pizza.nom + " ajoutée au panier !");
   }
+  const normaliser = (texte) =>
+    (texte || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+  const pizzasFiltrees = pizzas.filter((pizza) =>
+    normaliser(pizza.nom + " " + pizza.description).includes(normaliser(recherche.trim()))
+  );
   // Renvoie le JSX de la page
   return (
     <div className="pizza-container">
       {/* Titre de la page */}
       <h1>Nos Pizzas</h1>
+      <input
+        type="search"
+        className="recherche-pizza"
+        placeholder="Rechercher une pizza..."
+        value={recherche}
+        onChange={(e) => setRecherche(e.target.value)}
+      />
 
+      {pizzasFiltrees.length === 0 && <p>Aucune pizza trouvée.</p>}
       {/* Bouton « Surprise Me », qui reçoit la liste des pizzas */}
       <SurpriseMe pizzas={pizzas} />
 
       {/* Grille des cartes de pizzas */}
       <div className="pizza-list">
         {/* Une carte pour chaque pizza */}
-        {pizzas.map((pizza) => {
+             {pizzasFiltrees.map((pizza) => {
           // Vrai si cette pizza est en favori
           const estFavori = favoris.includes(pizza.id);
 
