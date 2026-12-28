@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 // Page d'accueil de l'application
 import 'accueil_page.dart';
+import 'login_page.dart';
+import 'signup_page.dart';
 
 // Fonction lancée au démarrage
 void main() {

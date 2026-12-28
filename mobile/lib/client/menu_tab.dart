@@ -1,59 +1,168 @@
-// Fichier : client/menu_tab.dart
-// Menu mobile : liste des pizzas, favoris (US15), ajout rapide au panier (US10) et « Surprise Me » (US18).
-// Random, min : tirage au hasard
+
+// Fichier : mobile/lib/client/menu_tab.dart
+// Menu mobile : affichage des pizzas, favoris, ajout rapide et Surprise Me.
+
+// Importer les fonctions mathématiques : min().
 import 'dart:math';
-// Widgets Material de Flutter
+
+// Importer la page de connexion.
+import '../login_page.dart';
+
+// Importer la page d'inscription.
+import '../signup_page.dart';
+
+// Importer les widgets Flutter.
 import 'package:flutter/material.dart';
-// Appels à l'API Spring Boot
+
+// Importer le client API pour communiquer avec Spring Boot.
 import '../api_client.dart';
-// Panier
+
+// Importer les classes du panier.
 import '../cart.dart';
-// Outils communs (couleurs, Session, toast...)
+
+// Importer les fonctions et variables communes : Session, toast, etc.
 import '../common.dart';
-// Importe un autre fichier
+
+// Importer la page des détails d'une pizza.
 import 'pizza_details_page.dart';
 
-// ---------------- Couleurs (version web) ----------------
-// Couleurs reprises du site web :
+// ------------------------------------------------------------
+// COULEURS
+// ------------------------------------------------------------
+
+// Définir les couleurs utilisées dans le menu.
 class PizzaColors {
-  // barre
+  // Couleur de la barre supérieure.
   static const barre = Color(0xFF2B050B);
-  // haut du fond
+
+  // Couleur du haut du fond.
   static const fondHaut = Color(0xFF5C0B1A);
-  // bas du fond
+
+  // Couleur du bas du fond.
   static const fondBas = Color(0xFF240308);
-  // fond des cartes
+
+  // Couleur de fond des cartes.
   static const carte = Color(0xE62B050B);
-  // bordure des cartes
+
+  // Couleur de la bordure des cartes.
   static const bordure = Color(0x40F5D58A);
-  // doré
+
+  // Couleur dorée des textes.
   static const or = Color(0xFFF5D58A);
-  // bouton doré
+
+  // Couleur du bouton doré.
   static const orBouton = Color(0xFFD4A84B);
-  // rouge
+
+  // Couleur rouge des boutons.
   static const rouge = Color(0xFFB01030);
 }
 
-// Widget avec état (son affichage change)
+// ------------------------------------------------------------
+// VÉRIFICATION DE LA CONNEXION CLIENT
+// ------------------------------------------------------------
+
+// Vérifier si un client est connecté.
+// Si ce n'est pas le cas, proposer LoginPage ou SignupPage.
+Future<bool> _verifierClientEtDemanderConnexion(
+  BuildContext context,
+) async {
+  // Vérifier si une session existe et si son rôle est CLIENT.
+  if (Session.user != null && Session.role == 'CLIENT') {
+    // Le client est connecté : autoriser l'ajout au panier.
+    return true;
+  }
+
+  // Afficher une fenêtre demandant une connexion.
+  await showDialog<void>(
+    // Utiliser le contexte de la page actuelle.
+    context: context,
+
+    // Construire la fenêtre.
+    builder: (dialogContext) => AlertDialog(
+      // Titre de la fenêtre.
+      title: const Text('Connexion nécessaire'),
+
+      // Message affiché à l'utilisateur.
+      content: const Text(
+        'Vous devez être connecté en tant que client '
+        'pour ajouter une pizza au panier.',
+      ),
+
+      // Boutons disponibles dans la fenêtre.
+      actions: [
+        // Bouton de connexion.
+        TextButton(
+          // Action lorsque l'utilisateur clique sur Se connecter.
+          onPressed: () {
+            // Fermer la fenêtre de demande de connexion.
+            Navigator.of(dialogContext).pop();
+
+            // Ouvrir la page LoginPage.
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                // Construire la page de connexion.
+                builder: (_) => const LoginPage(),
+              ),
+            );
+          },
+
+          // Texte du bouton.
+          child: const Text('Se connecter'),
+        ),
+
+        // Bouton d'inscription.
+        FilledButton(
+          // Action lorsque l'utilisateur clique sur S'inscrire.
+          onPressed: () {
+            // Fermer la fenêtre de demande de connexion.
+            Navigator.of(dialogContext).pop();
+
+            // Ouvrir la page SignupPage.
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                // Construire la page d'inscription.
+                builder: (_) => const SignupPage(),
+              ),
+            );
+          },
+
+          // Texte du bouton.
+          child: const Text("S'inscrire"),
+        ),
+      ],
+    ),
+  );
+
+  // L'utilisateur n'était pas connecté : ne pas autoriser l'ajout.
+  return false;
+}
+
+// ------------------------------------------------------------
+// WIDGET MENU
+// ------------------------------------------------------------
+
+// Créer le widget MenuTab avec état.
 class MenuTab extends StatefulWidget {
-  // Constructeur constant
+  // Constructeur du widget.
   const MenuTab({super.key});
 
-  // Redéfinit une méthode de la classe parente
+  // Créer l'objet qui gère l'état du menu.
   @override
-  // Crée l'objet d'état
   State<MenuTab> createState() => _MenuTabState();
 }
 
-// Objet qui garde l'état de la page
+// Gérer les données et les actions du menu.
 class _MenuTabState extends State<MenuTab> {
-  // Liste des pizzas reçues
+  // Liste des pizzas récupérées depuis le backend.
   List<dynamic> _pizzas = [];
-  // Identifiants des pizzas favorites
+
+  // Ensemble des identifiants des pizzas favorites.
   final Set<int> _favoris = {};
-  // Vrai pendant le chargement
+
+  // Indiquer si le chargement est en cours.
   bool _chargement = true;
-  // Message d'erreur
+
+  // Contenir un éventuel message d'erreur.
   String? _erreur;
   
   // Texte tapé dans la recherche
@@ -72,262 +181,388 @@ class _MenuTabState extends State<MenuTab> {
           .contains(_normaliser(_recherche.trim())))
       .toList();
 
-  // Redéfinit une méthode de la classe parente
+  // ----------------------------------------------------------
+  // INITIALISATION
+  // ----------------------------------------------------------
+
+  // Appeler cette méthode à l'ouverture du menu.
   @override
-  // Appelée une fois à l'ouverture de la page
   void initState() {
-    // Appelle la version parente
+    // Initialiser l'état parent.
     super.initState();
-    // Charge les données dès l'ouverture
+
+    // Charger les pizzas et les favoris.
     _charger();
   }
 
-  // Charge les pizzas et les favoris
+  // ----------------------------------------------------------
+  // CHARGEMENT DES PIZZAS ET FAVORIS
+  // ----------------------------------------------------------
+
+  // Récupérer les pizzas et les favoris depuis le backend.
   Future<void> _charger() async {
-    // Met à jour l'affichage :
+    // Activer l'indicateur de chargement.
     setState(() {
-      // chargement en cours
+      // Indiquer que les données sont en cours de chargement.
       _chargement = true;
-      // pas d'erreur
+
+      // Effacer l'ancien message d'erreur.
       _erreur = null;
     });
-    // try : gestion des erreurs
+
+    // Gérer les éventuelles erreurs.
     try {
-      // GET /api/pizzas
+      // Envoyer GET /api/pizzas.
       final r = await ApiClient.get('/pizzas');
-      // GET /api/favoris (refusé si personne n'est connecté)
+
+      // Envoyer GET /api/favoris.
       final f = await ApiClient.get('/favoris');
-      // Page fermée : on arrête
+
+      // Vérifier si la page existe encore.
       if (!mounted) return;
-      // Erreur sur les pizzas...
+
+      // Vérifier si la requête des pizzas a échoué.
       if (!ApiClient.ok(r)) {
-        // ... on affiche le message
+        // Récupérer le message d'erreur.
         setState(() => _erreur = ApiClient.erreur(r));
-      // Sinon...
       } else {
-        // ... on garde la liste des pizzas
+        // Récupérer la liste des pizzas.
         _pizzas = ApiClient.decode(r) as List;
-        // on vide les favoris
+
+        // Supprimer les anciens favoris de la mémoire.
         _favoris.clear();
-        // si les favoris sont reçus...
+
+        // Vérifier si la requête des favoris a réussi.
         if (ApiClient.ok(f)) {
-          // ... pour chaque favori...
+          // Parcourir les favoris reçus.
           for (final p in ApiClient.decode(f) as List) {
-            // ... on garde l'identifiant
+            // Ajouter l'identifiant de chaque favori.
             _favoris.add(p['id'] as int);
           }
         }
       }
-    // Serveur injoignable...
     } catch (e) {
-      // ... message
+      // Afficher un message si le serveur est inaccessible.
       _erreur = 'Impossible de contacter le serveur';
     }
-    // Fin du chargement (si la page est encore ouverte)
-    if (mounted) setState(() => _chargement = false);
+
+    // Vérifier si la page existe toujours.
+    if (mounted) {
+      // Désactiver l'indicateur de chargement.
+      setState(() => _chargement = false);
+    }
   }
 
-  // Ajoute ou retire un favori
+  // ----------------------------------------------------------
+  // GESTION DES FAVORIS
+  // ----------------------------------------------------------
+
+  // Ajouter ou retirer une pizza des favoris.
   Future<void> _basculerFavori(int id) async {
-    // Visiteur sans compte : on arrête (connexionRequise ouvre la connexion)
+    // Vérifier si l'utilisateur est connecté.
     if (connexionRequise(context)) return;
-    // Vrai si la pizza est déjà favorite
+
+    // Vérifier si la pizza est déjà dans les favoris.
     final estFavori = _favoris.contains(id);
-    // Requête :
+
+    // Supprimer le favori s'il existe déjà.
+    // Sinon, ajouter la pizza aux favoris.
     final r = estFavori
-        // DELETE pour retirer...
         ? await ApiClient.delete('/favoris/$id')
-        // ... POST pour ajouter
         : await ApiClient.post('/favoris/$id');
-    // Page fermée : on arrête
+
+    // Vérifier si la page existe encore.
     if (!mounted) return;
-    // Réussite...
+
+    // Vérifier si l'opération a réussi.
     if (ApiClient.ok(r)) {
-      // ... on met à jour l'ensemble des favoris
-      setState(() => estFavori ? _favoris.remove(id) : _favoris.add(id));
-    // Sinon...
+      // Mettre à jour la liste des favoris.
+      setState(() {
+        // Retirer la pizza si elle était déjà favorite.
+        if (estFavori) {
+          _favoris.remove(id);
+        } else {
+          // Ajouter la pizza si elle ne l'était pas.
+          _favoris.add(id);
+        }
+      });
     } else {
-      // ... message d'erreur
+      // Afficher le message d'erreur du backend.
       toast(context, ApiClient.erreur(r));
     }
   }
 
-  // Ajout rapide : première taille, première pâte, sans garniture.
-  // Ajout rapide au panier (taille et pâte par défaut)
+  // ----------------------------------------------------------
+  // AJOUT RAPIDE AU PANIER
+  // ----------------------------------------------------------
+
+  // Ajouter une pizza avec une taille et une pâte par défaut.
   Future<void> _ajouterRapide(dynamic p) async {
-    // Visiteur sans compte : on arrête
-    if (connexionRequise(context)) return;
-    // GET /api/tailles
-    final rt = await ApiClient.get('/tailles');
-    // Page fermée : on arrête
+    // Vérifier que l'utilisateur est connecté comme client.
+    final autorise =
+        await _verifierClientEtDemanderConnexion(context);
+
+    // Si l'utilisateur n'est pas client, arrêter la fonction.
+    if (!autorise) return;
+
+    // Vérifier si la page existe encore.
     if (!mounted) return;
-    // Liste des tailles (vide en cas d'erreur)
-    final tailles = ApiClient.ok(rt) ? ApiClient.decode(rt) as List : [];
-    // Aucune taille...
+
+    // Envoyer GET /api/tailles pour récupérer les tailles.
+    final rt = await ApiClient.get('/tailles');
+
+    // Vérifier si la page existe encore.
+    if (!mounted) return;
+
+    // Récupérer les tailles si la requête a réussi.
+    final tailles = ApiClient.ok(rt)
+        ? ApiClient.decode(rt) as List
+        : [];
+
+    // Vérifier si une taille est disponible.
     if (tailles.isEmpty) {
-      // ... message...
+      // Afficher un message d'erreur.
       toast(context, 'Impossible de charger les options');
-      // ... et arrêt
+
+      // Arrêter la fonction.
       return;
     }
-    // Première taille de la liste
+
+    // Choisir la première taille disponible.
     final taille = tailles.first;
-    // Première pâte (Fine)
+
+    // Choisir la première pâte disponible.
     final pate = pates.first;
-    // Ajoute au panier un article :
-    Cart.instance.add(CartItem(
-      // identifiant
-      id: p['id'] as int,
-      // nom
-      nom: '${p['nom']}',
-      // prix calculé :
-      prixUnitaire: calculPrix(
-        // prix de base
-        base: nombre(p['prix']),
-        // supplément de la taille
-        supplementTaille: nombre(taille['supplement']),
-        // pâte
+
+    // Créer et ajouter l'article au panier.
+    Cart.instance.add(
+      CartItem(
+        // Identifiant de la pizza.
+        id: p['id'] as int,
+
+        // Nom de la pizza.
+        nom: '${p['nom']}',
+
+        // Calculer le prix final.
+        prixUnitaire: calculPrix(
+          // Prix de base de la pizza.
+          base: nombre(p['prix']),
+
+          // Supplément de la taille choisie.
+          supplementTaille: nombre(taille['supplement']),
+
+          // Pâte choisie.
+          pate: pate,
+
+          // Aucune garniture supplémentaire.
+          prixGarnitures: 0.0,
+        ),
+
+        // Nom de la taille choisie.
+        taille: '${taille['nom']}',
+
+        // Type de pâte choisi.
         pate: pate,
-        // aucune garniture
-        prixGarnitures: 0.0,
+
+        // Liste vide des garnitures.
+        garnitures: <String>[],
       ),
-      // taille
-      taille: '${taille['nom']}',
-      // pâte
-      pate: pate,
-      // garnitures vides
-      garnitures: <String>[],
-    ));
-    // Affiche un message en bas de l'écran
-    toast(context, 'Pizza ajoutée au panier (${taille['nom']}, $pate)');
-  // Message de confirmation
+    );
+
+    // Afficher le message de confirmation.
+    toast(
+      context,
+      'Pizza ajoutée au panier (${taille['nom']}, $pate)',
+    );
   }
 
-  // Fabrique la carte d'une pizza
-  Widget _carte(dynamic p) {
-    // Vrai si elle est favorite
-    final favori = _favoris.contains(p['id']);
-    // Nom du fichier image : « 4 Fromages » donne 4_fromages
-    final fichier = '${p['nom']}'.toLowerCase().replaceAll(' ', '_');
-    // Forme de la carte...
-    final forme =
-        // Rectangle aux coins arrondis
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(8));
-    // Emoji affiché si l'image manque
-    const emoji = Center(child: Text('🍕', style: TextStyle(fontSize: 64)));
-    // Style des titres des cartes
-    const titre = TextStyle(
-        // Taille du texte
-        fontSize: 20, fontWeight: FontWeight.bold, color: PizzaColors.or);
+  // ----------------------------------------------------------
+  // CRÉATION D'UNE CARTE PIZZA
+  // ----------------------------------------------------------
 
-    // Carte
+  // Construire l'affichage d'une pizza.
+  Widget _carte(dynamic p) {
+    // Vérifier si cette pizza est favorite.
+    final favori = _favoris.contains(p['id']);
+
+    // Construire le nom du fichier image.
+    final fichier =
+        '${p['nom']}'.toLowerCase().replaceAll(' ', '_');
+
+    // Définir la forme des boutons.
+    final forme = RoundedRectangleBorder(
+      // Arrondir les coins.
+      borderRadius: BorderRadius.circular(8),
+    );
+
+    // Afficher une pizza emoji si l'image est introuvable.
+    const emoji = Center(
+      child: Text(
+        '🍕',
+        style: TextStyle(fontSize: 64),
+      ),
+    );
+
+    // Définir le style du nom de la pizza.
+    const titre = TextStyle(
+      // Taille du texte.
+      fontSize: 20,
+
+      // Mettre le texte en gras.
+      fontWeight: FontWeight.bold,
+
+      // Utiliser la couleur dorée.
+      color: PizzaColors.or,
+    );
+
+    // Retourner le conteneur de la carte.
     return Container(
-      // Marge intérieure
+      // Ajouter une marge intérieure.
       padding: const EdgeInsets.all(12),
-      // Décoration
+
+      // Définir la décoration de la carte.
       decoration: BoxDecoration(
-        // Couleur
+        // Définir la couleur du fond.
         color: PizzaColors.carte,
-        // Coins arrondis
+
+        // Arrondir les coins.
         borderRadius: BorderRadius.circular(14),
-        // Bordure
+
+        // Ajouter une bordure.
         border: Border.all(color: PizzaColors.bordure),
       ),
-      // Éléments en colonne
+
+      // Organiser le contenu verticalement.
       child: Column(
-        // Alignement perpendiculaire des éléments
+        // Étendre les éléments sur toute la largeur.
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        // Liste des éléments enfants
+
+        // Contenu de la carte.
         children: [
-          // Coupe les coins arrondis
+          // Afficher l'image de la pizza.
           ClipRRect(
-            // Coins arrondis
+            // Arrondir les coins de l'image.
             borderRadius: BorderRadius.circular(10),
-            // Contenu
+
+            // Définir les dimensions de l'image.
             child: AspectRatio(
-              // Format de l'image 3/2
+              // Définir le rapport largeur/hauteur.
               aspectRatio: 3 / 2,
-              // Image du dossier assets
+
+              // Charger l'image depuis les assets.
               child: Image.asset(
-                // Chemin de l'image
+                // Chemin de l'image.
                 'assets/images/$fichier.jpg',
-                // Ajustement de l'image
+
+                // Adapter l'image au conteneur.
                 fit: BoxFit.cover,
-                // Si l'image manque : emoji
+
+                // Afficher un emoji si l'image est introuvable.
                 errorBuilder: (_, __, ___) => emoji,
               ),
             ),
           ),
-          // Bouton icône
+
+          // Afficher le bouton des favoris.
           IconButton(
-            // Clic sur le cœur
+            // Appeler la fonction lorsque l'utilisateur clique.
             onPressed: () => _basculerFavori(p['id'] as int),
-            // Icône
+
+            // Définir l'icône du bouton.
             icon: Icon(
-              // Cœur plein si favori, vide sinon
+              // Afficher un cœur plein si la pizza est favorite.
               favori ? Icons.favorite : Icons.favorite_border,
-              // Couleur
-              color: favori ? const Color(0xFFD00A35) : Colors.white,
-              // Taille
+
+              // Changer la couleur selon l'état du favori.
+              color: favori
+                  ? const Color(0xFFD00A35)
+                  : Colors.white,
+
+              // Définir la taille de l'icône.
               size: 30,
             ),
           ),
-          // Nom de la pizza
-          Text('${p['nom']}', textAlign: TextAlign.center, style: titre),
-          // Texte affiché
+
+          // Afficher le nom de la pizza.
           Text(
-            // Description
-            '${p['description'] ?? ''}',
-            // Alignement du texte
+            '${p['nom']}',
             textAlign: TextAlign.center,
-            // Style
+            style: titre,
+          ),
+
+          // Afficher la description de la pizza.
+          Text(
+            '${p['description'] ?? ''}',
+            textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.white),
           ),
-          // Espace vertical
+
+          // Ajouter un espace vertical.
           const SizedBox(height: 12),
-          // Prix
-          Text(dt(nombre(p['prix'])),
-              // Alignement du texte
-              textAlign: TextAlign.center, style: titre),
-          // Espace vertical
+
+          // Afficher le prix de la pizza.
+          Text(
+            dt(nombre(p['prix'])),
+            textAlign: TextAlign.center,
+            style: titre,
+          ),
+
+          // Ajouter un espace vertical.
           const SizedBox(height: 8),
-          // Centre le contenu
+
+          // Centrer le bouton des détails.
           Center(
-            // Bouton à contour
+            // Créer le bouton des détails.
             child: OutlinedButton(
-              // Ouvre la page de détail et personnalisation de cette pizza
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                  // ... (US03, US08)
-                  builder: (_) => PizzaDetailsPage(pizza: p))),
-              // Bouton à contour
+              // Ouvrir la page de détails.
+              onPressed: () => Navigator.of(context).push(
+                // Créer une nouvelle page.
+                MaterialPageRoute(
+                  // Transmettre la pizza sélectionnée.
+                  builder: (_) => PizzaDetailsPage(pizza: p),
+                ),
+              ),
+
+              // Définir le style du bouton.
               style: OutlinedButton.styleFrom(
-                // Couleur du texte et des icônes
+                // Définir la couleur du texte.
                 foregroundColor: PizzaColors.or,
-                // Bordure
-                side: const BorderSide(color: PizzaColors.bordure),
-                // Forme
+
+                // Définir la couleur de la bordure.
+                side: const BorderSide(
+                  color: PizzaColors.bordure,
+                ),
+
+                // Appliquer la forme définie précédemment.
                 shape: forme,
               ),
-              // Texte affiché
+
+              // Texte du bouton.
               child: const Text('Voir les détails'),
             ),
           ),
-          // Espace vertical
+
+          // Ajouter un espace vertical.
           const SizedBox(height: 10),
-          // Bouton Ajouter au panier
+
+          // Créer le bouton d'ajout rapide au panier.
           FilledButton(
-            // Ajout rapide
+            // Appeler la fonction d'ajout rapide.
             onPressed: () => _ajouterRapide(p),
-            // Bouton plein
+
+            // Définir le style du bouton.
             style: FilledButton.styleFrom(
-              // Couleur de fond
+              // Couleur de fond rouge.
               backgroundColor: PizzaColors.rouge,
-              // Couleur du texte et des icônes
+
+              // Couleur du texte blanc.
               foregroundColor: Colors.white,
-              // Forme
+
+              // Appliquer la forme définie précédemment.
               shape: forme,
             ),
-            // Texte affiché
+
+            // Texte du bouton.
             child: const Text('Ajouter au panier'),
           ),
         ],
@@ -335,101 +570,128 @@ class _MenuTabState extends State<MenuTab> {
     );
   }
 
-  // Redéfinit build
+  // ----------------------------------------------------------
+  // CONSTRUCTION DE LA PAGE MENU
+  // ----------------------------------------------------------
+
+  // Construire l'interface du menu.
   @override
-  // Décrit l'affichage du widget
   Widget build(BuildContext context) {
-    // Widget commun : chargement, erreur ou contenu
+    // Utiliser le widget Etat pour gérer le chargement et les erreurs.
     return Etat(
-      // vrai pendant le chargement
+      // Transmettre l'état du chargement.
       chargement: _chargement,
-      // message d'erreur
+
+      // Transmettre le message d'erreur.
       erreur: _erreur,
-      // fonction Réessayer
+
+      // Permettre de relancer le chargement.
       recharger: _charger,
-      // Boîte
+
+      // Construire le fond de la page.
       child: Container(
-        // Décoration
+        // Appliquer un dégradé de couleurs.
         decoration: const BoxDecoration(
-          // Dégradé de couleurs
+          // Définir le dégradé vertical.
           gradient: LinearGradient(
-            // Début du dégradé
+            // Commencer en haut.
             begin: Alignment.topCenter,
-            // Fin du dégradé
+
+            // Terminer en bas.
             end: Alignment.bottomCenter,
-            // Couleurs du dégradé
-            colors: [PizzaColors.fondHaut, PizzaColors.fondBas],
+
+            // Définir les deux couleurs du dégradé.
+            colors: [
+              PizzaColors.fondHaut,
+              PizzaColors.fondBas,
+            ],
           ),
         ),
-        // Tirer vers le bas : recharge le menu
+
+        // Permettre de rafraîchir la liste en tirant vers le bas.
         child: RefreshIndicator(
-          // Action d'actualisation
+          // Recharger les pizzas.
           onRefresh: _charger,
-          // Calcule la largeur disponible
+
+          // Adapter l'affichage à la largeur de l'écran.
           child: LayoutBuilder(
-            // Construit le contenu
+            // Construire le contenu selon la taille disponible.
             builder: (context, box) {
-              // 1 colonne sur téléphone, 2 sur écran large.
-              // Largeur utile (32 pixels de marge, 800 maximum)
-              final largeur = (box.maxWidth - 32).clamp(0.0, 800.0);
-              // 2 colonnes si l'écran est large, sinon 1
+              // Calculer la largeur disponible.
+              final largeur =
+                  (box.maxWidth - 32).clamp(0.0, 800.0);
+
+              // Utiliser deux colonnes sur les grands écrans.
               final colonnes = largeur >= 560 ? 2 : 1;
-              // Largeur d'une carte...
+
+              // Calculer la largeur de chaque carte.
               final largeurCarte =
-                  // ... selon le nombre de colonnes
                   (largeur - (colonnes - 1) * 16) / colonnes;
 
-              // Contenu défilant
+              // Permettre le défilement vertical.
               return SingleChildScrollView(
-                // Comportement du défilement
+                // Toujours autoriser le défilement pour RefreshIndicator.
                 physics: const AlwaysScrollableScrollPhysics(),
-                // Marge intérieure
+
+                // Ajouter une marge intérieure.
                 padding: const EdgeInsets.all(16),
-                // Centre le contenu
+
+                // Centrer le contenu.
                 child: Center(
-                  // Boîte de taille fixe
+                  // Limiter la largeur du menu.
                   child: SizedBox(
-                    // Largeur
+                    // Définir la largeur calculée.
                     width: largeur,
-                    // Éléments en colonne
+
+                    // Organiser les éléments verticalement.
                     child: Column(
-                      // Liste des éléments enfants
+                      // Définir les éléments de la page.
                       children: [
-                        // Texte affiché
+                        // Afficher le titre du menu.
                         const Text(
-                          // Titre de la page
                           'Nos Pizzas',
-                          // Style
+
+                          // Définir le style du titre.
                           style: TextStyle(
-                            // Police
+                            // Utiliser une police avec empattement.
                             fontFamily: 'serif',
-                            // Taille du texte
+
+                            // Définir la taille du titre.
                             fontSize: 30,
-                            // Épaisseur du texte
+
+                            // Mettre le titre en gras.
                             fontWeight: FontWeight.bold,
-                            // Couleur
+
+                            // Utiliser la couleur dorée.
                             color: PizzaColors.or,
                           ),
                         ),
-                        // Espace vertical
+
+                        // Ajouter un espace vertical.
                         const SizedBox(height: 12),
-                        // Bouton plein
+
+                        // Créer le bouton Surprise Me.
                         FilledButton(
-                          // Bouton Surprise Me
-                          onPressed: () => afficherSurprise(context, _pizzas),
-                          // Bouton plein
+                          // Ouvrir la fenêtre Surprise Me.
+                          onPressed: () =>
+                              afficherSurprise(context, _pizzas),
+
+                          // Définir le style du bouton.
                           style: FilledButton.styleFrom(
-                            // Couleur de fond
+                            // Utiliser un fond doré.
                             backgroundColor: PizzaColors.orBouton,
-                            // Couleur du texte et des icônes
+
+                            // Utiliser un texte foncé.
                             foregroundColor: PizzaColors.barre,
                           ),
-                          // Texte affiché
+
+                          // Texte du bouton.
                           child: const Text('🎲 Surprise Me'),
                         ),
-                        // Espace vertical
+
+                        // Ajouter un espace vertical.
                         const SizedBox(height: 20),
-                                                TextField(
+                        TextField(
                           onChanged: (texte) => setState(() => _recherche = texte),
                           style: const TextStyle(color: Colors.white),
                           decoration: const InputDecoration(
@@ -443,18 +705,28 @@ class _MenuTabState extends State<MenuTab> {
                         if (_pizzasFiltrees.isEmpty)
                           const Text('Aucune pizza trouvée.',
                               style: TextStyle(color: Colors.white)),
-                        // Éléments qui passent à la ligne si besoin
+
+                        // Organiser les cartes sur une ou deux colonnes.
                         Wrap(
-                          // Espace entre les éléments
+                          // Espacement horizontal entre les cartes.
                           spacing: 16,
-                          // Espace entre les lignes
+
+                          // Espacement vertical entre les lignes.
                           runSpacing: 16,
-                          // Liste des éléments enfants
+
+                          // Construire une carte pour chaque pizza.
                           children: [
-                            // Une carte pour chaque pizza
-                                                      for (final p in _pizzasFiltrees)
-                              // ... de la largeur calculée
-                              SizedBox(width: largeurCarte, child: _carte(p)),
+                            // Parcourir les pizzas filtrées.
+                            for (final p in _pizzasFiltrees)
+
+                              // Définir la largeur de chaque carte.
+                              SizedBox(
+                                // Appliquer la largeur calculée.
+                                width: largeurCarte,
+
+                                // Construire la carte de la pizza.
+                                child: _carte(p),
+                              ),
                           ],
                         ),
                       ],
@@ -470,146 +742,244 @@ class _MenuTabState extends State<MenuTab> {
   }
 }
 
-// ---------------- Surprise Me ----------------
-// US18 : affiche une pizza surprise dans une fenêtre
+// ------------------------------------------------------------
+// SURPRISE ME - US18
+// ------------------------------------------------------------
+
+// Afficher une pizza surprise dans une fenêtre.
 Future<void> afficherSurprise(
-    // Contexte et liste des pizzas
-    BuildContext context, List<dynamic> pizzas) async {
-  // Pas de pizza : rien à faire
+  // Contexte de la page actuelle.
+  BuildContext context,
+
+  // Liste des pizzas disponibles.
+  List<dynamic> pizzas,
+) async {
+  // Vérifier si la liste des pizzas est vide.
   if (pizzas.isEmpty) return;
 
-  // GET /api/tailles
+  // Envoyer GET /api/tailles.
   final rt = await ApiClient.get('/tailles');
-  // GET /api/garnitures
+
+  // Envoyer GET /api/garnitures.
   final rg = await ApiClient.get('/garnitures');
-  // Page fermée : on arrête
+
+  // Vérifier si la page existe encore.
   if (!context.mounted) return;
-  // Si une des deux requêtes échoue...
+
+  // Vérifier si les deux requêtes ont réussi.
   if (!ApiClient.ok(rt) || !ApiClient.ok(rg)) {
-    // ... message...
+    // Afficher un message d'erreur.
     toast(context, 'Impossible de charger les options');
-    // ... et arrêt
+
+    // Arrêter la fonction.
     return;
   }
 
-  // Liste des tailles
+  // Récupérer la liste des tailles.
   final tailles = ApiClient.decode(rt) as List;
-  // Liste des garnitures
-  final garnitures = ApiClient.decode(rg) as List;
-  // Aucune taille : on arrête
-  if (tailles.isEmpty) return;
 
-  // Générateur de nombres au hasard
+  // Récupérer la liste des garnitures.
+  final garnitures = ApiClient.decode(rg) as List;
+
+  // Vérifier qu'au moins une taille existe.
+  if (tailles.isEmpty) {
+    // Afficher un message.
+    toast(context, 'Aucune taille disponible');
+
+    // Arrêter la fonction.
+    return;
+  }
+
+  // Créer un générateur de nombres aléatoires.
   final hasard = Random();
 
-  // Fabrique une pizza surprise
+  // ----------------------------------------------------------
+  // FONCTION DE CRÉATION D'UNE PIZZA SURPRISE
+  // ----------------------------------------------------------
+
+  // Créer une pizza surprise avec des choix aléatoires.
   CartItem tirer() {
-    // pizza au hasard
+    // Choisir une pizza au hasard.
     final pizza = pizzas[hasard.nextInt(pizzas.length)];
-    // taille au hasard
+
+    // Choisir une taille au hasard.
     final taille = tailles[hasard.nextInt(tailles.length)];
-    // pâte au hasard
+
+    // Choisir une pâte au hasard.
     final pate = pates[hasard.nextInt(pates.length)];
 
-    // copie des garnitures
+    // Copier les garnitures disponibles.
     final restantes = List<dynamic>.from(garnitures);
-    // garnitures tirées
+
+    // Créer une liste vide pour les garnitures choisies.
     final choisies = <dynamic>[];
-    // 1 ou 2 garnitures, sans dépasser le nombre disponible
+
+    // Choisir une ou deux garnitures, selon leur disponibilité.
     final nombreG = min(1 + hasard.nextInt(2), restantes.length);
-    // répète nombreG fois :
+
+    // Répéter le choix pour obtenir les garnitures.
     for (var i = 0; i < nombreG; i++) {
-      // retire une garniture au hasard et l'ajoute (pas de doublon)
-      choisies.add(restantes.removeAt(hasard.nextInt(restantes.length)));
+      // Choisir une garniture au hasard et la retirer des restantes.
+      choisies.add(
+        restantes.removeAt(hasard.nextInt(restantes.length)),
+      );
     }
 
-    // prix de la surprise :
+    // Calculer le prix final de la pizza.
     final prix = calculPrix(
-      // prix de base
+      // Prix de base de la pizza.
       base: nombre(pizza['prix']),
-      // supplément de la taille
+
+      // Supplément de la taille.
       supplementTaille: nombre(taille['supplement']),
-      // pâte
+
+      // Type de pâte sélectionné.
       pate: pate,
-      // somme des prix des garnitures
-      prixGarnitures: choisies.fold(0.0, (s, g) => s + nombre(g['prix'])),
+
+      // Additionner le prix des garnitures choisies.
+      prixGarnitures: choisies.fold(
+        // Commencer le total à zéro.
+        0.0,
+
+        // Ajouter le prix de chaque garniture.
+        (s, g) => s + nombre(g['prix']),
+      ),
     );
 
-    // renvoie l'article :
+    // Retourner un article prêt à être ajouté au panier.
     return CartItem(
-      // identifiant
+      // Identifiant de la pizza.
       id: pizza['id'] as int,
-      // nom
+
+      // Nom de la pizza.
       nom: '${pizza['nom']}',
-      // prix
+
+      // Prix calculé.
       prixUnitaire: prix,
-      // taille
+
+      // Taille choisie.
       taille: '${taille['nom']}',
-      // pâte
+
+      // Pâte choisie.
       pate: pate,
-      // noms des garnitures
-      garnitures: [for (final g in choisies) '${g['nom']}'],
+
+      // Transformer les garnitures en liste de noms.
+      garnitures: [
+        for (final g in choisies) '${g['nom']}',
+      ],
     );
   }
 
-  // Première surprise
+  // Créer la première pizza surprise.
   var courante = tirer();
 
-  // Ouvre la fenêtre
+  // ----------------------------------------------------------
+  // AFFICHAGE DE LA FENÊTRE SURPRISE ME
+  // ----------------------------------------------------------
+
+  // Afficher une boîte de dialogue.
   await showDialog<void>(
-    // contexte
+    // Utiliser le contexte de la page.
     context: context,
-    // StatefulBuilder : la fenêtre peut se redessiner seule
+
+    // Construire la fenêtre.
     builder: (ctx) => StatefulBuilder(
-      // fenêtre de dialogue
+      // Permettre de mettre à jour la pizza dans la fenêtre.
       builder: (ctx, setLocal) => AlertDialog(
-        // Titre
+        // Afficher le nom de la pizza surprise.
         title: Text('🎲 ${courante.nom}'),
-        // Éléments en colonne
+
+        // Afficher les informations de la pizza.
         content: Column(
-          // Taille sur l'axe principal
+          // Adapter la hauteur au contenu.
           mainAxisSize: MainAxisSize.min,
-          // Alignement perpendiculaire des éléments
+
+          // Aligner le texte à gauche.
           crossAxisAlignment: CrossAxisAlignment.start,
-          // Liste des éléments enfants
+
+          // Contenu de la fenêtre.
           children: [
-            // Texte affiché
+            // Afficher la taille choisie.
             Text('Taille : ${courante.taille}'),
-            // Texte affiché
+
+            // Afficher la pâte choisie.
             Text('Pâte : ${courante.pate}'),
-            // Texte affiché
-            Text('Garnitures : ${courante.garnitures.join(', ')}'),
-            // Espace vertical
+
+            // Afficher les garnitures choisies.
+            Text(
+              'Garnitures : ${courante.garnitures.join(', ')}',
+            ),
+
+            // Ajouter un espace.
             const SizedBox(height: 8),
-            // Texte affiché
-            Text(dt(courante.prixUnitaire),
-                // Style
-                style: const TextStyle(
-                    // Épaisseur du texte
-                    fontWeight: FontWeight.bold, fontSize: 18, color: rouge)),
+
+            // Afficher le prix total.
+            Text(
+              dt(courante.prixUnitaire),
+
+              // Définir le style du prix.
+              style: const TextStyle(
+                // Mettre le prix en gras.
+                fontWeight: FontWeight.bold,
+
+                // Définir la taille du prix.
+                fontSize: 18,
+
+                // Utiliser la couleur rouge.
+                color: PizzaColors.rouge,
+              ),
+            ),
           ],
         ),
-        // Boutons à droite de la barre
+
+        // Définir les boutons de la fenêtre.
         actions: [
-          // Bouton texte
+          // Bouton pour tirer une nouvelle surprise.
           TextButton(
-            // Bouton « Une autre » : tire une nouvelle surprise
-            onPressed: () => setLocal(() => courante = tirer()),
-            // Texte affiché
+            // Exécuter cette action au clic.
+            onPressed: () {
+              // Mettre à jour la pizza affichée.
+              setLocal(() {
+                // Tirer une nouvelle pizza surprise.
+                courante = tirer();
+              });
+            },
+
+            // Texte du bouton.
             child: const Text('Relancer'),
           ),
-          // Bouton plein
+
+          // Bouton pour ajouter la pizza surprise au panier.
           FilledButton(
-            // Bouton Ajouter au panier :
-            onPressed: () {
-              // ajoute la surprise
+            // Exécuter cette action au clic.
+            onPressed: () async {
+              // Vérifier si le client est connecté.
+              final autorise =
+                  Session.user != null && Session.role == 'CLIENT';
+
+              // Si le client n'est pas connecté.
+              if (!autorise) {
+                // Fermer la fenêtre Surprise Me.
+                Navigator.of(ctx).pop();
+
+                // Proposer la connexion ou l'inscription.
+                await _verifierClientEtDemanderConnexion(context);
+
+                // Ne pas ajouter la pizza au panier.
+                return;
+              }
+
+              // Ajouter la pizza surprise au panier.
               Cart.instance.add(courante);
-              // ferme la fenêtre
+
+              // Fermer la fenêtre Surprise Me.
               Navigator.of(ctx).pop();
-              // Affiche un message en bas de l'écran
+
+              // Afficher le message de confirmation.
               toast(context, 'Pizza ajoutée au panier');
             },
-            // Texte affiché
+
+            // Texte du bouton.
             child: const Text('Ajouter au panier'),
           ),
         ],

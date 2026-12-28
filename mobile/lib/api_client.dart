@@ -99,4 +99,5 @@ class ApiClient {
     // Sinon : « Erreur » + code HTTP
     return 'Erreur ${r.statusCode}';
   }
+
 }
