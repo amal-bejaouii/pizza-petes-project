@@ -1,32 +1,56 @@
+// Fichier : PizzaDetails/PizzaDetails.jsx
+// US03 : détail d'une pizza ; US08 : personnalisation (taille, pâte, garnitures) et calcul du prix.
 
+// useParams lit l'id dans l'adresse /pizza/:id ; Link, navigate et location pour la navigation
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
+// Vérification de la connexion du client
 import { clientConnecte, MESSAGE_CONNEXION } from "../../utils/session";
+// Hooks React
 import { useEffect, useState } from "react";
+// Styles du composant (CSS module)
 import styles from "./PizzaDetails.module.css";
 
+// Image Neptune
 import neptune from "../../assets/images/thon.png";
+// Image Margherita
 import margherita from "../../assets/images/Margherita.png";
+// Image Pepperoni
 import pepperoni from "../../assets/images/pepperoni.png";
+// Image 4 Fromages
 import fromages from "../../assets/images/fromage.png";
 
+// Composant de la page de détail
 function PizzaDetails() {
-
+  // Identifiant de la pizza pris dans l'adresse
   const { id } = useParams();
+  // Fonction pour changer de page
   const navigate = useNavigate();
+  // Adresse actuelle
   const location = useLocation();
 
   // Choix de personnalisation
+  // État : taille choisie (Moyenne par défaut)
   const [taille, setTaille] = useState("Moyenne");
+  // État : pâte choisie (Fine par défaut)
   const [pate, setPate] = useState("Fine");
+  // État : garnitures cochées
   const [garnitures, setGarnitures] = useState([]);
 
+  // Données statiques des pizzas
+  // Informations fixes de chaque pizza (ingrédients et caractéristiques)
   const pizzas = [
     {
+      // Identifiant
       id: 1,
+      // Nom
       nom: "Neptune",
+      // Description
       description: "Thon et fromage",
+      // Prix
       prix: 18.900,
+      // Image
       image: neptune,
+      // Liste des ingrédients
       ingredients: [
         "Sauce tomate",
         "Thon",
@@ -34,10 +58,15 @@ function PizzaDetails() {
         "Olives",
         "Origan"
       ],
+      // Caractéristiques affichées
       caracteristiques: {
+        // Catégorie
         categorie: "Pizza classique",
+        // Taille de base
         taille: "Moyenne",
+        // Base de la pizza
         base: "Sauce tomate",
+        // Mode de cuisson
         cuisson: "Four traditionnel"
       }
     },
@@ -101,187 +130,322 @@ function PizzaDetails() {
     }
   ];
 
-  // US27 : prix, nom et description viennent de la base de données
+  // Récupération des pizzas depuis la base de données
+  // État : pizzas reçues du back-end (null tant qu'elles ne sont pas chargées)
   const [pizzasApi, setPizzasApi] = useState(null);
 
+  // Effet exécuté une fois au chargement
   useEffect(() => {
+    // Appelle GET /api/pizzas
     fetch("http://localhost:8080/api/pizzas")
+      // Lit le JSON si la réponse est bonne
       .then((response) => (response.ok ? response.json() : null))
+      // Enregistre la liste dans l'état
       .then(setPizzasApi)
+      // En cas d'erreur, on garde les données statiques
       .catch(() => {});
+  // Une seule fois
   }, []);
 
+  // Pizza des données fixes avec cet id
   const pizzaStatique = pizzas.find((p) => p.id === Number(id));
+  // Pizza de la base avec cet id (?. si la liste n'est pas encore chargée)
   const pizzaApi = pizzasApi?.find((p) => p.id === Number(id));
 
   // Une pizza supprimée par l'administrateur n'existe plus
+  // Pizza à afficher :
   const pizza =
+    // si la base est chargée mais ne contient plus cette pizza...
     pizzasApi && !pizzaApi
+      // ... elle n'existe plus ;
       ? undefined
+      // sinon, si on a une des deux versions...
       : pizzaStatique || pizzaApi
+        // ... on construit un objet :
         ? {
+            // image vide par défaut
             image: null,
+            // aucun ingrédient par défaut
             ingredients: [],
+            // aucune caractéristique par défaut
             caracteristiques: {},
+            // puis les données fixes...
             ...pizzaStatique,
+            // ... puis, si elle existe, les données de la base (prioritaires) :
             ...(pizzaApi && {
+              // nom
               nom: pizzaApi.nom,
+              // description
               description: pizzaApi.description,
+              // prix converti en nombre
               prix: Number(pizzaApi.prix)
             })
           }
+        // aucune version : pizza introuvable
         : undefined;
 
-  // US28 : tailles et garnitures (noms et prix) gérés par l'administrateur.
-  // Valeurs de secours utilisées tant que le serveur n'a pas répondu.
+  // Tailles disponibles
+  // État : tailles disponibles (valeurs de secours)
   const [tailles, setTailles] = useState([
+    // Petite : -2 DT
     { nom: "Petite", supplement: -2 },
+    // Moyenne : prix de base
     { nom: "Moyenne", supplement: 0 },
+    // Grande : +4 DT
     { nom: "Grande", supplement: 4 }
   ]);
 
+  // Garnitures disponibles
+  // État : garnitures disponibles (valeurs de secours)
   const [optionsGarnitures, setOptionsGarnitures] = useState(
-    ["Champignons", "Olives", "Poivrons", "Oignons",
-     "Mozzarella", "Jambon de dinde", "Poulet", "Thon"]
-      .map((nom) => ({ nom, prix: 1.5 }))
+    [
+      "Champignons",
+      "Olives",
+      "Poivrons",
+      "Oignons",
+      "Mozzarella",
+      "Jambon de dinde",
+      "Poulet",
+      "Thon"
+    // Chaque nom devient un objet avec un prix de 1,5 DT
+    ].map((nom) => ({ nom, prix: 1.5 }))
   );
 
+  // Récupération des tailles et garnitures depuis Spring Boot
+  // Effet exécuté une fois au chargement
   useEffect(() => {
+    // Appelle GET /api/tailles
     fetch("http://localhost:8080/api/tailles")
+      // Lit le JSON si la réponse est bonne
       .then((response) => (response.ok ? response.json() : null))
+      // Puis, avec les données reçues :
       .then((data) => {
+        // si la liste n'est pas vide...
         if (data && data.length > 0) {
+          // ... on remplace les tailles de secours
           setTailles(data);
-          // Si la taille choisie n'existe plus, prendre la première
+
+          // Garde la taille choisie si elle existe encore...
           setTaille((actuelle) =>
-            data.some((t) => t.nom === actuelle) ? actuelle : data[0].nom
+            // ... (on la cherche dans la nouvelle liste)
+            data.some((t) => t.nom === actuelle)
+              // ... sinon...
+              ? actuelle
+              // ... on prend la première taille
+              : data[0].nom
           );
         }
       })
+      // Erreur : on garde les valeurs de secours
       .catch(() => {});
 
+    // Appelle GET /api/garnitures
     fetch("http://localhost:8080/api/garnitures")
+      // Lit le JSON si la réponse est bonne
       .then((response) => (response.ok ? response.json() : null))
+      // Puis, avec les données reçues :
       .then((data) => {
+        // si on a des données...
         if (data) {
+          // ... on remplace les garnitures de secours
           setOptionsGarnitures(data);
-          // Retirer les garnitures supprimées entre-temps
+
+          // Retire des choix les garnitures qui n'existent plus
           setGarnitures((choisies) =>
-            choisies.filter((nom) => data.some((g) => g.nom === nom))
+            choisies.filter((nom) =>
+              data.some((g) => g.nom === nom)
+            )
           );
         }
       })
+      // Erreur : on garde les valeurs de secours
       .catch(() => {});
+  // Une seule fois
   }, []);
 
   // Ajouter ou retirer une garniture
+  // Coche ou décoche une garniture
   function modifierGarniture(nom) {
+    // Nouvel état calculé à partir de l'ancien :
     setGarnitures((anciennes) =>
+      // si elle était cochée...
       anciennes.includes(nom)
+        // ... on la retire
         ? anciennes.filter((g) => g !== nom)
+        // ... sinon on l'ajoute
         : [...anciennes, nom]
     );
   }
 
-  // Calcul du prix final
+  // Calcul du prix de la taille
+  // Supplément de la taille choisie...
   const prixTaille = Number(
+    // ... (0 si la taille n'est pas trouvée)
     tailles.find((t) => t.nom === taille)?.supplement ?? 0
   );
 
+  // Calcul du prix de la pâte
+  // Supplément de la pâte : 1,5 DT pour la pâte épaisse
   const prixPate = pate === "Épaisse" ? 1.5 : 0;
 
+  // Calcul du prix des garnitures
+  // Somme des prix des garnitures cochées :
   const prixGarnitures = garnitures.reduce(
+    // pour chaque garniture...
     (somme, nom) =>
-      somme + Number(optionsGarnitures.find((g) => g.nom === nom)?.prix ?? 0),
+      // ... on ajoute à la somme...
+      somme +
+      // ... son prix...
+      Number(
+        // ... trouvé dans la liste (0 si absent)
+        optionsGarnitures.find((g) => g.nom === nom)?.prix ?? 0
+      ),
+    // La somme commence à 0
     0
   );
 
-  const prixFinal =
-    pizza
-      ? pizza.prix + prixTaille + prixPate + prixGarnitures
-      : 0;
+  // Calcul du prix final
+  // Prix final affiché :
+  const prixFinal = pizza
+    // prix de base + taille + pâte + garnitures
+    ? pizza.prix + prixTaille + prixPate + prixGarnitures
+    // 0 si la pizza n'existe pas
+    : 0;
 
   // Ajouter la pizza personnalisée au panier
+  // Ajoute la pizza personnalisée au panier
   async function ajouterAuPanier() {
     // Réservé aux clients connectés
+    // Si aucun client n'est connecté...
     if (!(await clientConnecte())) {
+      // ... message
       alert(MESSAGE_CONNEXION);
-      navigate("/login", { state: { retour: location.pathname } });
+      // ... redirection vers la connexion...
+      navigate("/login", {
+        // ... puis retour sur cette page
+        state: { retour: location.pathname }
+      });
+      // Arrêt
       return;
     }
 
+    // Article à ajouter :
     const nouvelArticle = {
+      // identifiant unique dans le panier (une même pizza peut avoir plusieurs personnalisations)
       cartId: `${pizza.id}-${Date.now()}`,
+      // identifiant de la pizza
       id: pizza.id,
+      // nom
       nom: pizza.nom,
+      // prix final arrondi à 3 décimales
       prix: Number(prixFinal.toFixed(3)),
+      // quantité de départ
       quantite: 1,
+      // taille choisie
       taille: taille,
+      // pâte choisie
       pate: pate,
+      // copie des garnitures choisies
       garnitures: [...garnitures]
     };
 
+    // Panier vide par défaut
     let panier = [];
 
+    // try : le JSON pourrait être abîmé
     try {
+      // Lit le panier...
       panier = JSON.parse(
+        // ... dans le localStorage
         localStorage.getItem("panier") || "[]"
       );
 
+      // Si ce n'est pas un tableau...
       if (!Array.isArray(panier)) {
+        // ... on repart d'un panier vide
         panier = [];
       }
+    // JSON invalide...
     } catch {
+      // ... panier vide
       panier = [];
     }
 
+    // Ajoute l'article
     panier.push(nouvelArticle);
 
+    // Sauvegarde le panier...
     localStorage.setItem(
+      // ... clé panier...
       "panier",
+      // ... en JSON
       JSON.stringify(panier)
     );
 
+    // Message de confirmation
     alert("Pizza ajoutée au panier avec succès !");
+    // Va à la page de commande
     navigate("/validation-commande");
   }
 
+  // Pizza introuvable
+  // Si la pizza n'existe pas...
   if (!pizza) {
+    // ... on affiche un message
     return (
       <div className={styles.notFound}>
+        {/* Titre d'erreur */}
         <h1>Pizza introuvable !</h1>
+        {/* Lien vers l'accueil */}
         <Link to="/">Retour à l'accueil</Link>
       </div>
     );
   }
 
+  // Sinon, la page complète
   return (
     <div className={styles.detailsPage}>
+      {/* Conteneur principal */}
       <div className={styles.detailsContainer}>
 
-        {/* Image */}
+        {/* IMAGE EN HAUT */}
+        {/* Zone de l'image */}
         <div className={styles.imageSection}>
-          {pizza.image ? <img src={pizza.image} alt={pizza.nom} /> : <div style={{ fontSize: "120px" }}>🍕</div>}
+          {/* Image si elle existe, sinon un emoji */}
+          {pizza.image ? (
+            <img src={pizza.image} alt={pizza.nom} />
+          ) : (
+            <div style={{ fontSize: "120px" }}>🍕</div>
+          )}
         </div>
 
-        {/* Informations */}
+        {/* INFORMATIONS DE LA PIZZA */}
+        {/* Zone des informations */}
         <div className={styles.infoSection}>
 
+          {/* Petit titre */}
           <span className={styles.subtitle}>
             PIZZA PETE'S
           </span>
 
+          {/* Nom de la pizza */}
           <h1>{pizza.nom}</h1>
 
+          {/* Description */}
           <p className={styles.description}>
             {pizza.description}
           </p>
 
+          {/* INGREDIENTS */}
+          {/* Ingrédients, seulement s'il y en a */}
           {pizza.ingredients.length > 0 && (
             <>
+              {/* Titre */}
               <h2>Nos ingrédients</h2>
 
+              {/* Liste à puces */}
               <ul className={styles.ingredientsList}>
+                {/* Un élément par ingrédient */}
                 {pizza.ingredients.map((ingredient, index) => (
                   <li key={index}>{ingredient}</li>
                 ))}
@@ -289,111 +453,182 @@ function PizzaDetails() {
             </>
           )}
 
+          {/* CARACTERISTIQUES */}
+          {/* Caractéristiques, seulement s'il y en a */}
           {pizza.caracteristiques.categorie && (
             <>
+              {/* Titre */}
               <h2>Caractéristiques</h2>
 
+              {/* Bloc des caractéristiques */}
               <div className={styles.characteristics}>
-                <p><strong>Catégorie :</strong> {pizza.caracteristiques.categorie}</p>
-                <p><strong>Base :</strong> {pizza.caracteristiques.base}</p>
-                <p><strong>Cuisson :</strong> {pizza.caracteristiques.cuisson}</p>
+                {/* Catégorie */}
+                <p>
+                  <strong>Catégorie :</strong>
+                  {pizza.caracteristiques.categorie}
+                </p>
+
+                {/* Base */}
+                <p>
+                  <strong>Base :</strong>
+                  {pizza.caracteristiques.base}
+                </p>
+
+                {/* Cuisson */}
+                <p>
+                  <strong>Cuisson :</strong>
+                  {pizza.caracteristiques.cuisson}
+                </p>
               </div>
             </>
           )}
 
-          {/* Personnalisation */}
-          <div style={{ marginTop: "25px" }}>
+          {/* =================================
+              PERSONNALISATION ACCORDION
+          ================================= */}
 
+          {/* Bloc de personnalisation */}
+          <div className={styles.customisation}>
+
+            {/* Titre */}
             <h2>Personnalisez votre pizza</h2>
 
-            {/* Taille */}
-            <h3>1. Choisir la taille</h3>
+            {/* 1. CHOISIR LA TAILLE */}
 
-            {tailles.map((option) => (
-              <label className={styles.optionCard}
-                key={option.nom}
-                style={{ display: "block", margin: "10px 0" }}
-              >
-                <input
-                  type="radio"
-                  name="taille"
-                  value={option.nom}
-                  checked={taille === option.nom}
-                  onChange={() => setTaille(option.nom)}
-                />
-                {" "}{option.nom}
-                {Number(option.supplement) === 0
-                  ? " (Prix de base)"
-                  : ` (${Number(option.supplement) > 0 ? "+" : "-"}${Math.abs(Number(option.supplement)).toFixed(3)} DT)`}
-              </label>
-            ))}
+            {/* Accordéon 1 : la taille (details s'ouvre au clic) */}
+            <details className={styles.accordion}>
+              {/* Titre de l'accordéon */}
+              <summary>
+                1. Choisir la taille
+              </summary>
 
-            {/* Pâte */}
-            <h3>2. Choisir la pâte</h3>
+              {/* Contenu */}
+              <div className={styles.accordionContent}>
+                {/* Une case radio par taille */}
+                {tailles.map((option) => (
+                  <label
+                    className={styles.optionCard}
+                    key={option.nom}
+                  >
+                    {/* Bouton radio (une seule taille possible) */}
+                    <input
+                      type="radio"
+                      name="taille"
+                      value={option.nom}
+                      checked={taille === option.nom}
+                      onChange={() => setTaille(option.nom)}
+                    />
 
-            {["Fine", "Épaisse"].map((option) => (
-              <label  className={styles.optionCard}
-                key={option}
-                style={{ display: "block", margin: "10px 0" }}
-              >
-                <input 
-                  type="radio"
-                  name="pate"
-                  value={option}
-                  checked={pate === option}
-                  onChange={() => setPate(option)}
-                />
-                {" "}{option}
-                {option === "Épaisse" && " (+1.500 DT)"}
-              </label>
-            ))}
+                    {/* Nom de la taille */}
+                    {option.nom}
 
-            {/* Garnitures */}
-            <h3>3. Ajouter des garnitures</h3>
+                    {/* Supplément : « Prix de base » si 0, sinon +x ou -x DT */}
+                    {Number(option.supplement) === 0
+                      ? " (Prix de base)"
+                      : ` (${Number(option.supplement) > 0 ? "+" : "-"}${Math.abs(
+                          Number(option.supplement)
+                        ).toFixed(3)} DT)`
+                    }
+                  </label>
+                ))}
+              </div>
+            </details>
 
-            {optionsGarnitures.map((option) => (
-              <label className={styles.garnitureCard}
-                key={option.nom}
-                style={{ display: "block", margin: "10px 0" }}
-              >
-                <input
-                  type="checkbox"
-                  checked={garnitures.includes(option.nom)}
-                  onChange={() => modifierGarniture(option.nom)}
-                />
-                {" "}{option.nom} (+{Number(option.prix).toFixed(3)} DT)
-              </label>
-            ))}
+            {/* 2. CHOISIR LA PATE */}
+
+            {/* Accordéon 2 : la pâte */}
+            <details className={styles.accordion}>
+              {/* Titre */}
+              <summary>
+                2. Choisir la pâte
+              </summary>
+
+              {/* Contenu */}
+              <div className={styles.accordionContent}>
+                {/* Deux choix : Fine ou Épaisse */}
+                {["Fine", "Épaisse"].map((option) => (
+                  <label
+                    className={styles.optionCard}
+                    key={option}
+                  >
+                    {/* Bouton radio */}
+                    <input
+                      type="radio"
+                      name="pate"
+                      value={option}
+                      checked={pate === option}
+                      onChange={() => setPate(option)}
+                    />
+
+                    {/* Nom de la pâte */}
+                    {option}
+
+                    {/* Supplément affiché seulement pour la pâte épaisse */}
+                    {option === "Épaisse" && " (+1.500 DT)"}
+                  </label>
+                ))}
+              </div>
+            </details>
+
+            {/* 3. AJOUTER DES GARNITURES */}
+
+            {/* Accordéon 3 : les garnitures */}
+            <details className={styles.accordion}>
+              {/* Titre */}
+              <summary>
+                3. Ajouter des garnitures
+              </summary>
+
+              {/* Contenu */}
+              <div className={styles.accordionContent}>
+                {/* Une case à cocher par garniture */}
+                {optionsGarnitures.map((option) => (
+                  <label
+                    className={styles.garnitureCard}
+                    key={option.nom}
+                  >
+                    {/* Case à cocher (plusieurs choix possibles) */}
+                    <input
+                      type="checkbox"
+                      checked={garnitures.includes(option.nom)}
+                      onChange={() => modifierGarniture(option.nom)}
+                    />
+
+                    {/* Nom et prix de la garniture */}
+                    {option.nom} (+
+                    {Number(option.prix).toFixed(3)} DT)
+                  </label>
+                ))}
+              </div>
+            </details>
 
           </div>
 
-          {/* Prix final */}
+          {/* PRIX FINAL */}
+
+          {/* Bloc des prix */}
           <div className={styles.price}>
+            {/* Prix de base */}
             Prix de base : {pizza.prix.toFixed(3)} DT
             <br />
+            {/* Prix final recalculé à chaque choix */}
             Prix final : {prixFinal.toFixed(3)} DT
           </div>
 
-          {/* Ajouter au panier */}
+          {/* AJOUTER AU PANIER */}
+
+          {/* Bouton d'ajout au panier */}
           <button
             type="button"
             onClick={ajouterAuPanier}
-            style={{
-              padding: "12px 24px",
-              marginTop: "15px",
-              backgroundColor: "#d35400",
-              color: "white",
-              border: "none",
-              borderRadius: "8px",
-              cursor: "pointer",
-              fontWeight: "bold"
-            }}
+            className={styles.addCartBtn}
           >
             Ajouter au panier
           </button>
 
-          <br /><br />
+          {/* RETOUR AUX PIZZAS */}
 
+          {/* Lien de retour au menu */}
           <Link to="/#menu" className={styles.backBtn}>
             ← Retour aux pizzas
           </Link>
@@ -404,4 +639,5 @@ function PizzaDetails() {
   );
 }
 
+// Exporte le composant
 export default PizzaDetails;
