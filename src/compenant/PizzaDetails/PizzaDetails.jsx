@@ -18,6 +18,8 @@ import margherita from "../../assets/images/Margherita.png";
 import pepperoni from "../../assets/images/pepperoni.png";
 // Image 4 Fromages
 import fromages from "../../assets/images/fromage.png";
+// Images des pizzas trouvées par nom ou par id (nouvelles pizzas comprises)
+import { imagePizza } from "../imagesPizzas";
 
 // Composant de la page de détail
 function PizzaDetails() {
@@ -127,6 +129,72 @@ function PizzaDetails() {
         base: "Crème fraîche",
         cuisson: "Four traditionnel"
       }
+    },
+    // Nouvelle pizza : reconnue par son nom (son id dépend de la base)
+    {
+      id: "vegetarienne",
+      nom: "Végétarienne",
+      description: "Poivrons, champignons, oignons rouges, olives et mozzarella",
+      prix: 15.500,
+      image: imagePizza(null, "Végétarienne"),
+      ingredients: [
+        "Sauce tomate",
+        "Poivrons tricolores",
+        "Champignons",
+        "Oignons rouges",
+        "Olives noires",
+        "Mozzarella",
+        "Basilic"
+      ],
+      caracteristiques: {
+        categorie: "Pizza végétarienne",
+        taille: "Moyenne",
+        base: "Sauce tomate",
+        cuisson: "Four traditionnel"
+      }
+    },
+    // Nouvelle pizza : reconnue par son nom
+    {
+      id: "poulet-bbq",
+      nom: "Poulet BBQ",
+      description: "Poulet grillé, sauce barbecue, oignons rouges et mozzarella",
+      prix: 19.500,
+      image: imagePizza(null, "Poulet BBQ"),
+      ingredients: [
+        "Sauce barbecue",
+        "Poulet grillé",
+        "Oignons rouges",
+        "Mozzarella",
+        "Persil"
+      ],
+      caracteristiques: {
+        categorie: "Pizza gourmande",
+        taille: "Moyenne",
+        base: "Sauce barbecue",
+        cuisson: "Four traditionnel"
+      }
+    },
+    // Nouvelle pizza : reconnue par son nom
+    {
+      id: "tunisienne",
+      nom: "Tunisienne",
+      description: "Merguez, harissa, œuf, olives noires et mozzarella",
+      prix: 18.500,
+      image: imagePizza(null, "Tunisienne"),
+      ingredients: [
+        "Sauce tomate à la harissa",
+        "Merguez",
+        "Œuf",
+        "Olives noires",
+        "Mozzarella",
+        "Basilic"
+      ],
+      caracteristiques: {
+        categorie: "Pizza épicée",
+        taille: "Moyenne",
+        base: "Sauce tomate pimentée",
+        cuisson: "Four traditionnel"
+      }
     }
   ];
 
@@ -147,10 +215,12 @@ function PizzaDetails() {
   // Une seule fois
   }, []);
 
-  // Pizza des données fixes avec cet id
-  const pizzaStatique = pizzas.find((p) => p.id === Number(id));
   // Pizza de la base avec cet id (?. si la liste n'est pas encore chargée)
   const pizzaApi = pizzasApi?.find((p) => p.id === Number(id));
+  // Pizza des données fixes : même id, sinon même nom que dans la base (nouvelles pizzas)
+  const pizzaStatique =
+    pizzas.find((p) => p.id === Number(id)) ||
+    (pizzaApi && pizzas.find((p) => p.nom.toLowerCase() === String(pizzaApi.nom).toLowerCase()));
 
   // Une pizza supprimée par l'administrateur n'existe plus
   // Pizza à afficher :
@@ -163,8 +233,8 @@ function PizzaDetails() {
       : pizzaStatique || pizzaApi
         // ... on construit un objet :
         ? {
-            // image vide par défaut
-            image: null,
+            // image trouvée par id ou par nom (null pour une pizza ajoutée par l'admin)
+            image: imagePizza(id, pizzaApi?.nom),
             // aucun ingrédient par défaut
             ingredients: [],
             // aucune caractéristique par défaut
@@ -413,7 +483,12 @@ function PizzaDetails() {
         <div className={styles.imageSection}>
           {/* Image si elle existe, sinon un emoji */}
           {pizza.image ? (
-            <img src={pizza.image} alt={pizza.nom} />
+            <img
+              src={pizza.image}
+              alt={pizza.nom}
+              // Dessin SVG (nouvelles pizzas) : affiché en entier, qui tourne doucement
+              className={String(pizza.image).includes("svg") ? styles.dessin : undefined}
+            />
           ) : (
             <div style={{ fontSize: "120px" }}>🍕</div>
           )}

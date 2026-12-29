@@ -48,6 +48,21 @@ SELECT setval('public.pizzas_id_seq',
               -- ... sur le plus grand id existant
               (SELECT COALESCE(MAX(id), 1) FROM public.pizzas));
 
+-- Nouvelles pizzas du Sprint 2 (ajoutées seulement si leur nom n'existe pas encore)
+INSERT INTO public.pizzas (nom, description, prix)
+SELECT v.nom, v.description, v.prix
+FROM (VALUES
+    -- Pizza 5
+    ('Végétarienne', 'Poivrons, champignons, oignons rouges, olives et mozzarella', 15.500, 1),
+    -- Pizza 6
+    ('Poulet BBQ', 'Poulet grillé, sauce barbecue, oignons rouges et mozzarella', 19.500, 2),
+    -- Pizza 7
+    ('Tunisienne', 'Merguez, harissa, œuf, olives noires et mozzarella', 18.500, 3)
+) AS v(nom, description, prix, ordre)
+WHERE NOT EXISTS (SELECT 1 FROM public.pizzas p WHERE p.nom = v.nom)
+-- Garde l'ordre de la liste pour les id
+ORDER BY v.ordre;
+
 -- ---------- Utilisateurs ----------
 -- Table des comptes (clients, livreurs, administrateurs)
 CREATE TABLE IF NOT EXISTS public.utilisateurs (

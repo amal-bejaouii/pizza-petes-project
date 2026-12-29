@@ -75,6 +75,22 @@
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
 }
 
+/* Dessin SVG des nouvelles pizzas : entier, sans cadre, qui tourne lentement */
+.imageSection img.dessin {
+  width: 360px;
+  height: 360px;
+  object-fit: contain;
+  border: none;
+  border-radius: 50%;
+  box-shadow: none;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.5));
+  animation: tournerDessin 40s linear infinite;
+}
+
+@keyframes tournerDessin {
+  to { transform: rotate(360deg); }
+}
+
 /* =========================================
    INFORMATIONS DE LA PIZZA
 ========================================= */
@@ -535,6 +551,11 @@
 
   .imageSection img {
     height: 320px;
+  }
+
+  .imageSection img.dessin {
+    width: 300px;
+    height: 300px;
   }
 
   .infoSection h1 {

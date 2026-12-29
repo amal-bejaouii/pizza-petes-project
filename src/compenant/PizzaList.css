@@ -1,102 +1,557 @@
+/* Fichier : PizzaList.css — page du menu (nouveau design animé) */
+
+/* Couleurs de la page */
 .pizza-container {
-  padding: 40px 20px;
+  --or: #f8d28a;
+  --or-fonce: #e0ae59;
+  --rouge: #bd202e;
+  --carte: rgba(45, 10, 12, 0.82);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 100vh;
+  padding: 40px 20px 110px;
   text-align: center;
+  background: #1c0304;
+}
 
-  background-image:
-    linear-gradient(rgba(35, 0, 0, 0.72),
-                    rgba(35, 0, 0, 0.82)),
-    url("../assets/wallpaper.jpeg");
+/* ---------- Arrière-plan animé ---------- */
 
+/* Photo de fond qui zoome et glisse lentement (effet « Ken Burns ») */
+.fond-anime {
+  position: absolute;
+  top: -4%;
+  left: -6%;
+  right: -6%;
+  height: 125vh;
+  /* La photo s'efface vers le bas de la page */
+  -webkit-mask-image: linear-gradient(#000 65%, transparent);
+  mask-image: linear-gradient(#000 65%, transparent);
+  z-index: -3;
+  background-image: url("../assets/wallpaper.jpeg");
   background-size: cover;
   background-position: center;
-  background-repeat: no-repeat;
+  animation: kenBurns 28s ease-in-out infinite alternate;
 }
 
-.pizza-container h1 {
-  color: #f8d28a;
+/* Voile sombre + halos de couleur qui respirent par-dessus la photo */
+.pizza-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(248, 210, 138, 0.16), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(189, 32, 46, 0.3), transparent 45%),
+    linear-gradient(rgba(35, 0, 0, 0.78), rgba(25, 0, 0, 0.9));
+  background-size: 140% 140%, 140% 140%, 100% 100%;
+  animation: halos 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes kenBurns {
+  0%   { transform: scale(1) translate(0, 0); }
+  50%  { transform: scale(1.08) translate(-1.5%, 1%); }
+  100% { transform: scale(1.14) translate(1.5%, -1.5%); }
+}
+
+@keyframes halos {
+  0%   { background-position: 0% 0%, 100% 100%, 0 0; }
+  100% { background-position: 30% 20%, 70% 60%, 0 0; }
+}
+
+/* Braises : petites lumières orangées qui montent et clignotent */
+.braises {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.braises span {
+  position: absolute;
+  bottom: -20px;
+  left: calc(var(--i) * 6.2% + 1%);
+  width: calc(5px + var(--t) * 1.5px);
+  height: calc(5px + var(--t) * 1.5px);
+  border-radius: 50%;
+  background: #ffb347;
+  box-shadow: 0 0 10px 3px rgba(255, 140, 40, 0.75);
+  opacity: 0;
+  animation: braise calc(16s + var(--d) * 2s) linear infinite;
+  animation-delay: calc(var(--i) * -1.7s);
+}
+
+@keyframes braise {
+  0%   { bottom: -20px; transform: translateX(0) scale(1.2); opacity: 0; }
+  8%   { opacity: 1; }
+  30%  { transform: translateX(25px) scale(1); opacity: 0.6; }
+  55%  { transform: translateX(-20px) scale(0.9); opacity: 1; }
+  80%  { transform: translateX(15px) scale(0.6); opacity: 0.7; }
+  100% { bottom: 102%; transform: translateX(-10px) scale(0.3); opacity: 0; }
+}
+
+/* Ingrédients qui flottent : ils montent en se balançant et en tournant */
+.decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.decor span {
+  position: absolute;
+  bottom: -60px;
+  left: calc(var(--i) * 7% + 1%);
+  font-size: calc(22px + var(--t) * 6px);
+  opacity: 0;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+  animation: flotter calc(26s + var(--d) * 4s) linear infinite;
+  animation-delay: calc(var(--i) * -2.1s);
+}
+
+@keyframes flotter {
+  0%   { bottom: -60px; transform: translateX(0) rotate(0deg); opacity: 0; }
+  6%   { opacity: 0.5; }
+  25%  { transform: translateX(35px) rotate(90deg); }
+  50%  { transform: translateX(-30px) rotate(180deg); }
+  75%  { transform: translateX(35px) rotate(270deg); }
+  94%  { opacity: 0.5; }
+  100% { bottom: 102%; transform: translateX(0) rotate(360deg); opacity: 0; }
+}
+
+/* ---------- En-tête ---------- */
+.menu-hero {
+  margin-bottom: 26px;
+  animation: apparaitre 0.7s ease-out both;
+}
+
+.hero-pizza {
+  display: inline-block;
+  font-size: 46px;
+  animation: tourner 8s linear infinite;
+}
+
+.menu-hero h1 {
+  margin: 6px 0 8px;
   font-family: Georgia, serif;
-  font-size: 36px;
-  margin-bottom: 30px;
+  font-size: 46px;
+  letter-spacing: 1px;
+  /* Texte doré avec un reflet qui passe */
+  background: linear-gradient(100deg, var(--or) 30%, #fff6dc 50%, var(--or) 70%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: reflet 4s ease-in-out infinite;
 }
 
+.hero-sous-titre {
+  color: #f3e3c3;
+  font-size: 16px;
+  opacity: 0.85;
+}
+
+@keyframes reflet {
+  0%, 100% { background-position: 100% 0; }
+  50%      { background-position: 0 0; }
+}
+
+@keyframes tourner {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes apparaitre {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Recherche, filtres et tri ---------- */
+.menu-outils {
+  max-width: 900px;
+  margin: 0 auto 18px;
+  animation: apparaitre 0.7s 0.15s ease-out both;
+}
+
+.recherche-wrap {
+  position: relative;
+  width: min(480px, 100%);
+  margin: 0 auto 16px;
+}
+
+.loupe {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  opacity: 0.7;
+}
+
+.recherche-pizza {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 18px 13px 44px;
+  border: 1px solid rgba(248, 210, 138, 0.45);
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 16px;
+  outline: none;
+  backdrop-filter: blur(6px);
+  transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+}
+
+.recherche-pizza::placeholder {
+  color: rgba(255, 240, 215, 0.6);
+}
+
+.recherche-pizza:focus {
+  border-color: var(--or);
+  background: rgba(255, 255, 255, 0.13);
+  box-shadow: 0 0 0 4px rgba(248, 210, 138, 0.18);
+}
+
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.filtre {
+  padding: 8px 18px;
+  border: 1px solid rgba(248, 210, 138, 0.5);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--or);
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s, transform 0.25s, box-shadow 0.25s;
+}
+
+.filtre:hover {
+  transform: translateY(-2px);
+  background: rgba(248, 210, 138, 0.12);
+}
+
+.filtre.actif {
+  background: var(--or);
+  color: #3a0d0d;
+  box-shadow: 0 6px 18px rgba(248, 210, 138, 0.35);
+}
+
+.menu-ligne {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 900px;
+  margin: 0 auto;
+  color: #f3e3c3;
+  font-size: 14px;
+}
+
+.tri {
+  padding: 7px 12px;
+  border: 1px solid rgba(248, 210, 138, 0.45);
+  border-radius: 8px;
+  background: #3a0d0f;
+  color: var(--or);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* ---------- Grille des cartes ---------- */
 .pizza-list {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 25px;
-  max-width: 750px;
-  margin: auto;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 28px;
+  max-width: 1100px;
+  margin: 24px auto 0;
 }
 
-/* Cartes sombres avec bordure dorée */
+/* Carte : verre sombre, bordure dorée, apparition décalée */
 .pizza-card {
   position: relative;
-  background: rgba(45, 10, 12, 0.94);
-  border: 1px solid rgba(255, 215, 150, 0.4);
-  border-radius: 15px;
-  padding: 20px;
-  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5);
-  transition: transform 0.3s;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 18px 18px 20px;
+  border: 1px solid rgba(255, 215, 150, 0.3);
+  border-radius: 20px;
+  background: var(--carte);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+  text-align: left;
+  opacity: 0;
+  animation: apparaitre 0.6s ease-out forwards;
+  animation-delay: calc(var(--i) * 90ms);
+  transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+/* Reflet lumineux qui traverse la carte au survol */
+.pizza-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
 }
 
 .pizza-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-8px);
+  border-color: rgba(248, 210, 138, 0.75);
+  box-shadow: 0 22px 45px rgba(0, 0, 0, 0.55), 0 0 25px rgba(248, 210, 138, 0.15);
+}
+
+.pizza-card:hover::after {
+  animation: balayage 0.9s ease;
+}
+
+@keyframes balayage {
+  to { left: 130%; }
+}
+
+/* Image : cercle, halo et rotation au survol */
+.pizza-visuel {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 210px;
+  margin-bottom: 12px;
+}
+
+.halo {
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(248, 210, 138, 0.35), transparent 70%);
+  transition: transform 0.5s ease;
 }
 
 .pizza-image {
-  width: 100%;
-  height: 220px;
+  position: relative;
+  width: 190px;
+  height: 190px;
   object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5);
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pizza-card:hover .pizza-image {
+  transform: rotate(25deg) scale(1.07);
+}
+
+.pizza-card:hover .halo {
+  transform: scale(1.25);
+}
+
+/* Pizza ajoutée par l'administrateur, sans image */
+.pizza-sans-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(248, 210, 138, 0.12);
+  font-size: 90px;
+}
+
+/* Badge en haut à gauche */
+.badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  padding: 5px 11px;
   border-radius: 12px;
-  margin-bottom: 15px;
+  background: var(--or);
+  color: #3a0d0d;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.3px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.badge-nouveau {
+  background: #2e7d32;
+  color: #fff;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.badge-epicee {
+  background: #e65100;
+  color: #fff;
+}
+
+.badge-bestseller {
+  background: var(--rouge);
+  color: #fff;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.6); }
+  50%      { box-shadow: 0 0 0 8px rgba(46, 125, 50, 0); }
+}
+
+/* Texte de la carte */
+.pizza-corps {
+  flex: 1;
 }
 
 .pizza-card h2 {
-  color: #f8d28a;
+  margin: 0 0 6px;
+  color: var(--or);
+  font-family: Georgia, serif;
   font-size: 23px;
 }
 
-.pizza-card p {
+.pizza-description {
+  margin: 0 0 10px;
   color: #eee;
-  font-size: 15px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: rgba(248, 210, 138, 0.13);
+  color: #f3e3c3;
+  font-size: 11px;
+}
+
+/* Bas de la carte */
+.pizza-pied {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(248, 210, 138, 0.3);
 }
 
 .pizza-price {
   display: block;
-  color: #f8d28a;
-  font-size: 22px;
+  margin-bottom: 12px;
+  color: var(--or);
+  font-size: 24px;
   font-weight: bold;
-  margin-top: 20px;
 }
 
-/* Bouton cœur « Favori » : contour blanc, rouge rempli une fois actif */
-.fav-btn {
+.pizza-price small {
   display: block;
-  margin: 0 auto 6px;
-  padding: 0;
-  background: none;
+  color: #d9c7a5;
+  font-size: 11px;
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.pizza-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+}
+
+/* Bouton « Détails » */
+.details-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 10px;
+  border: 1px solid rgba(255, 215, 150, 0.6);
+  border-radius: 10px;
+  color: var(--or);
+  font-weight: bold;
+  text-decoration: none;
+  transition: background 0.3s, transform 0.3s;
+}
+
+.details-btn:hover {
+  background: rgba(255, 215, 150, 0.15);
+  transform: translateY(-2px);
+}
+
+/* Bouton « Ajouter » */
+.ajouter-panier-btn {
+  padding: 11px 10px;
   border: none;
-  box-shadow: none;
-  outline: none;
-  appearance: none;
-  -webkit-appearance: none;
-  line-height: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #d32f3c, var(--rouge));
+  color: #fff;
+  font-size: 15px;
+  font-weight: bold;
   cursor: pointer;
-  transition: transform 0.2s;
+  box-shadow: 0 6px 16px rgba(189, 32, 46, 0.4);
+  transition: transform 0.2s, background 0.3s, color 0.3s;
+}
+
+.ajouter-panier-btn:hover {
+  background: var(--or-fonce);
+  color: #321010;
+  transform: translateY(-2px);
+}
+
+.ajouter-panier-btn:active {
+  transform: scale(0.95);
+}
+
+/* Bouton juste après l'ajout : vert avec un rebond */
+.ajouter-panier-btn.ajoutee {
+  background: #2e7d32;
+  color: #fff;
+  animation: rebond 0.45s ease;
+}
+
+@keyframes rebond {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Cœur des favoris ---------- */
+.fav-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
 }
 
 .fav-btn:hover {
-  transform: scale(1.15);
+  transform: scale(1.12);
+  background: rgba(0, 0, 0, 0.55);
 }
 
 .fav-btn:focus-visible {
-  outline: 2px solid #f8d28a;
-  outline-offset: 4px;
-  border-radius: 50%;
+  outline: 2px solid var(--or);
+  outline-offset: 3px;
 }
 
 .fav-icon {
   fill: none;
-  stroke: #ffffff;
+  stroke: #fff;
   stroke-width: 2;
   transition: fill 0.2s, stroke 0.2s;
 }
@@ -106,82 +561,123 @@
   stroke: #e11d2e;
 }
 
-/* Bouton « Voir les détails » */
-.details-btn {
+/* Petit « pop » du cœur quand on clique */
+.fav-btn.pop {
+  animation: pop 0.45s ease;
+}
+
+@keyframes pop {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.45); }
+  70%  { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Aucun résultat ---------- */
+.aucun-resultat {
+  margin: 40px auto;
+  color: #f3e3c3;
+}
+
+.aucun-resultat span {
   display: inline-block;
-  padding: 12px 22px;
-  background: transparent;
-  color: #f8d28a;
-  border: 1px solid rgba(255, 215, 150, 0.6);
-  text-decoration: none;
-  border-radius: 7px;
-  font-weight: bold;
-  transition: 0.3s;
+  font-size: 60px;
+  animation: tourner 3s linear infinite;
 }
 
-.details-btn:hover {
-  background: rgba(255, 215, 150, 0.15);
-  transform: translateY(-3px);
-}
-
-/* Bouton « Ajouter au panier » */
-.ajouter-panier-btn {
-  display: block;
-  width: 100%;
-  background-color: #bd202e;
-  color: white;
-  padding: 12px;
-  border: none;
-  border-radius: 8px;
+/* ---------- Bouton flottant du panier ---------- */
+.voir-panier-btn {
+  position: fixed !important;
+  right: 24px;
+  bottom: 24px;
+  z-index: 10 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 24px;
+  border-radius: 40px;
+  background: linear-gradient(135deg, #d32f3c, var(--rouge));
+  color: #fff;
   font-size: 16px;
   font-weight: bold;
-  cursor: pointer;
-  margin-top: 12px;
-  transition: 0.3s;
-}
-
-.ajouter-panier-btn:hover {
-  background-color: #e0ae59;
-  color: #321010;
-}
-
-/* Bouton « Voir mon panier » */
-.voir-panier-btn {
-  display: inline-block;
-  background-color: #bd202e;
-  color: white;
-  padding: 15px 35px;
-  border-radius: 8px;
   text-decoration: none;
-  font-size: 18px;
-  font-weight: bold;
-  margin: 30px auto;
-  transition: 0.3s;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  transition: transform 0.3s, background 0.3s, color 0.3s;
 }
 
 .voir-panier-btn:hover {
-  background-color: #e0ae59;
+  background: var(--or-fonce);
   color: #321010;
+  transform: translateY(-3px);
 }
 
+.panier-compteur {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--rouge);
+  font-size: 13px;
+}
+
+.panier-compteur.bump {
+  animation: rebond 0.45s ease;
+}
+
+/* ---------- Notification (toast) ---------- */
+.toast {
+  position: fixed !important;
+  left: 50%;
+  bottom: 30px;
+  z-index: 20 !important;
+  padding: 13px 22px;
+  border-radius: 12px;
+  background: #1f3d22;
+  color: #fff;
+  font-weight: bold;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  transform: translateX(-50%);
+  animation: toast 2.5s ease forwards;
+}
+
+.toast-erreur {
+  background: #7a1414;
+}
+
+@keyframes toast {
+  0%   { opacity: 0; transform: translate(-50%, 30px); }
+  10%  { opacity: 1; transform: translate(-50%, 0); }
+  85%  { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 20px); }
+}
+
+/* ---------- Petits écrans ---------- */
 @media (max-width: 600px) {
+  .menu-hero h1 {
+    font-size: 36px;
+  }
+
   .pizza-list {
     grid-template-columns: 1fr;
   }
+
+  .voir-panier-btn {
+    right: 14px;
+    bottom: 14px;
+    padding: 12px 18px;
+  }
 }
-/* US27 : pizza ajoutée par l'administrateur, sans photo */
-.pizza-sans-image {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 80px;
-}
-.recherche-pizza {
-  display: block;
-  width: min(400px, 90%);
-  margin: 0 auto 20px;
-  padding: 10px 16px;
-  border: 1px solid #ccc;
-  border-radius: 20px;
-  font-size: 16px;
+
+/* Moins d'animations si l'utilisateur l'a demandé dans son système */
+@media (prefers-reduced-motion: reduce) {
+  .pizza-container *,
+  .pizza-container *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

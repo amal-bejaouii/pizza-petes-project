@@ -7,28 +7,9 @@ import { Link } from "react-router-dom";
 // Styles de la page
 import "./favoris.css";
 
-// Image Neptune
-import neptune from "../../assets/images/thon.png";
-// Image Margherita
-import margherita from "../../assets/images/Margherita.png";
-// Image Pepperoni
-import pepperoni from "../../assets/images/pepperoni.png";
-// Image 4 Fromages
-import fromages from "../../assets/images/fromage.png";
+// Images des pizzas trouvées par id ou par nom (nouvelles pizzas comprises)
+import { imagePizza } from "../imagesPizzas";
 
-// Image correspondant à chaque identifiant de pizza
-const imagesPizzas = {
-  // pizza 1
-  1: neptune,
-  // pizza 2
-  2: margherita,
-  // pizza 3
-  3: pepperoni,
-  // pizza 4
-  4: fromages,
-};
-
-// Style inline de secours : il garantit la taille même si un autre CSS interfère
 // Style appliqué directement aux images :
 const imageStyle = {
   // bloc
@@ -88,7 +69,7 @@ function Favoris() {
           // ... prix en nombre...
           prix: Number(pizza.prix),
           // ... et son image
-          image: imagesPizzas[Number(pizza.id)],
+          image: imagePizza(pizza.id, pizza.nom),
         }))
       );
     // Erreur...
@@ -246,4 +227,4 @@ function Favoris() {
 }
 
 // Exporte le composant
-export default Favoris;
+export default Favoris;
