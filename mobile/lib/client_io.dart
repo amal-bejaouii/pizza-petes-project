@@ -3,6 +3,6 @@
 // Bibliothèque http
 import 'package:http/http.dart' as http;
 
-// Android / iOS : client normal (le cookie est gere dans ApiClient)
+// Android / iOS : client http normal (le token JWT est ajouté par ApiClient dans l'en-tête Authorization)
 // Crée un client http normal
 http.Client createClient() => http.Client();
