@@ -311,6 +311,107 @@
   }
 }
 
+/* Code promo */
+
+.promo-zone {
+  margin: 20px 0 10px;
+  padding: 16px 18px;
+  border: 1px dashed rgba(248, 210, 138, 0.6);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  text-align: left;
+}
+
+.promo-zone label {
+  display: block;
+  margin-bottom: 10px;
+  color: #f8d28a;
+  font-weight: bold;
+}
+
+.promo-saisie {
+  display: flex;
+  gap: 10px;
+}
+
+.promo-saisie input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid #e0ae59;
+  border-radius: 8px;
+  font-size: 15px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.promo-saisie button,
+.promo-retirer {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background-color: #bd202e;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.promo-saisie button:hover,
+.promo-retirer:hover {
+  background-color: #e0ae59;
+  color: #321010;
+}
+
+.promo-saisie button:disabled {
+  background-color: #6b5a5a;
+  cursor: not-allowed;
+}
+
+/* Code accepté : badge vert qui apparaît avec un petit rebond */
+.promo-applique {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(46, 125, 50, 0.25);
+  border: 1px solid #4caf50;
+  color: #e8ffe9;
+  animation: promoOk 0.4s ease;
+}
+
+/* Code appliqué mais minimum plus atteint : badge orange */
+.promo-applique.promo-attente {
+  background: rgba(230, 81, 0, 0.2);
+  border-color: #e65100;
+}
+
+.promo-erreur {
+  margin: 8px 0 0;
+  color: #ff9a9a;
+  font-size: 14px;
+}
+
+.total-barre {
+  display: block;
+  color: #bfa98a;
+  font-size: 15px;
+  text-decoration: line-through;
+}
+
+.total-remise {
+  display: block;
+  color: #7ee08a;
+  font-size: 16px;
+}
+
+@keyframes promoOk {
+  0%   { transform: scale(0.95); opacity: 0; }
+  60%  { transform: scale(1.03); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
 /* Responsive */
 
 @media (max-width: 600px) {

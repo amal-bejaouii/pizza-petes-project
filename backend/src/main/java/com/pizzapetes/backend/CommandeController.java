@@ -82,7 +82,9 @@ public class CommandeController {
         // LIVRAISON ou RETRAIT
         String modeReception,
         // Adresse (seulement pour une livraison)
-        String adresseLivraison
+        String adresseLivraison,
+        // Code promo saisi dans le panier (facultatif)
+        String codePromo
     ) {}
 
     // La pâte reste dans le code ; les tailles et les garnitures
@@ -370,6 +372,23 @@ public class CommandeController {
         // Total final arrondi à 3 décimales
         total = total.setScale(3, RoundingMode.HALF_UP);
 
+        // Code promo : le serveur recalcule lui-même la réduction (on ne fait pas confiance au navigateur)
+        // Code retenu (null si aucun)
+        String codePromo = null;
+        // Remise en DT (0 si aucun code)
+        BigDecimal remise = BigDecimal.ZERO.setScale(3);
+        // Si un code a été saisi...
+        if (data.codePromo() != null && !data.codePromo().isBlank()) {
+            // ... on vérifie qu'il est valide (erreur 404 sinon)
+            PromoController.Promo promo = PromoController.trouverPromo(jdbcTemplate, data.codePromo());
+            // ... on calcule la remise sur le total recalculé (erreur 400 si minimum non atteint)
+            remise = PromoController.calculerRemise(promo, total);
+            // ... on garde le code
+            codePromo = promo.code();
+            // ... et on enlève la remise du total
+            total = total.subtract(remise);
+        }
+
         // Création de la commande
         // Insère la commande et récupère son identifiant
         Integer commandeId = jdbcTemplate.queryForObject(
@@ -380,9 +399,11 @@ public class CommandeController {
             -- Colonnes remplies...
             (utilisateur_id, montant_total, statut,
              -- ... (suite)
-             mode_reception, adresse_livraison)
+             mode_reception, adresse_livraison,
+             -- ... code promo et remise
+             code_promo, remise)
             -- Statut de départ : Confirmee
-            VALUES (?, ?, 'Confirmee', ?, ?)
+            VALUES (?, ?, 'Confirmee', ?, ?, ?, ?)
             -- PostgreSQL renvoie l’id créé
             RETURNING id
             """,
@@ -395,7 +416,11 @@ public class CommandeController {
             // Mode de réception
             mode,
             // Adresse (ou null pour un retrait)
-            adresse
+            adresse,
+            // Code promo (ou null)
+            codePromo,
+            // Remise en DT
+            remise
         );
 
         // Enregistrement des détails et personnalisations
@@ -446,7 +471,11 @@ public class CommandeController {
             // Mode
             "modeReception", mode,
             // Adresse (texte vide si retrait)
-            "adresseLivraison", adresse == null ? "" : adresse
+            "adresseLivraison", adresse == null ? "" : adresse,
+            // Code promo utilisé (texte vide si aucun)
+            "codePromo", codePromo == null ? "" : codePromo,
+            // Remise en DT
+            "remise", remise
         );
     }
 
@@ -576,4 +605,4 @@ public class CommandeController {
         // Renvoie la liste complète en JSON
         return commandes;
     }
-}
+}

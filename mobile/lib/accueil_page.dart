@@ -8,6 +8,8 @@ import 'client/menu_tab.dart';
 import 'login_page.dart';
 // Page d'inscription
 import 'signup_page.dart';
+// Fond vidéo de l'accueil
+import 'fond_video_accueil.dart';
 
 // US01 : page d'accueil (même contenu que la page d'accueil du site)
 // Page d'accueil (sans état qui change)
@@ -87,23 +89,17 @@ class AccueilPage extends StatelessWidget {
           children: [
             // Bandeau avec la photo de pizza, comme sur le site
             // Bandeau du haut
+            // Calques : la vidéo en fond, le contenu par-dessus
+            Stack(
+              children: [
+                // Fond : la vidéo de l'équipe en plein écran (boucle, sans son)
+                const Positioned.fill(child: FondVideoAccueil()),
             Container(
-              // Marges intérieures
+              // Marges intérieures (plus de place en haut pour voir la vidéo)
               padding: const EdgeInsets.fromLTRB(24, 56, 24, 32),
-              // Décoration :
-              decoration: const BoxDecoration(
-                // image de fond
-                image: DecorationImage(
-                  // photo de pizza
-                  image: AssetImage('assets/images/wallpaper.jpg'),
-                  // qui couvre tout le bandeau
-                  fit: BoxFit.cover,
-                  // assombrie...
-                  colorFilter: ColorFilter.mode(
-                      // ... par un voile rouge foncé
-                      Color(0xB3240308), BlendMode.darken),
-                ),
-              ),
+              // Hauteur minimale : au moins tout l'écran du téléphone
+              constraints: BoxConstraints(
+                  minHeight: MediaQuery.of(context).size.height * 0.85),
               // Contenu du bandeau
               child: Column(
                 // aligné à gauche
@@ -191,6 +187,8 @@ class AccueilPage extends StatelessWidget {
                       () => _ouvrir(context, const MenuVisiteurPage())),
                 ],
               ),
+            ),
+              ],
             ),
 
             // Pied de page, comme sur le site

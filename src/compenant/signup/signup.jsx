@@ -164,7 +164,9 @@ function Signup() {
             prenom: formData.prenom,
             username: formData.username,
             telephone: formData.telephone
-          }
+          },
+          // nouveau client : l'espace personnel affiche le message de bienvenue avec le code promo
+          nouveauClient: true
         },
         // remplace la page d'inscription dans l'historique
         replace: true

@@ -3,6 +3,8 @@
 .home {
   position: relative;
   z-index: 1;
+  isolation: isolate;
+  overflow: hidden;
 
   width: 100%;
   flex: 1;
@@ -17,6 +19,111 @@
   color: white;
 }
 
+
+/* ---------- Fond animé, comme une vidéo ---------- */
+
+/* Calque du fond, derrière le texte */
+.fond {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* La vidéo couvre tout le fond, avec un zoom très lent */
+.videoFond {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  filter: brightness(0.8) saturate(1.15) contrast(1.05);
+  animation: zoomLent 20s ease-in-out infinite alternate;
+}
+
+@keyframes zoomLent {
+  from { transform: scale(1); }
+  to   { transform: scale(1.08); }
+}
+
+/* Voile : sombre à gauche (texte lisible), transparent à droite (pizza visible) */
+.voile {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(30, 0, 3, 0.88) 0%, rgba(30, 0, 3, 0.6) 45%, rgba(30, 0, 3, 0.1) 80%),
+    linear-gradient(0deg, rgba(20, 0, 2, 0.55), transparent 35%);
+}
+
+/* Vapeur : nuages blancs flous qui montent sur la droite */
+.vapeur {
+  position: absolute;
+  bottom: 5%;
+  left: calc(55% + var(--i) * 8%);
+  width: 200px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.25), transparent 65%);
+  filter: blur(20px);
+  opacity: 0;
+  animation: vapeur 8s ease-out infinite;
+  animation-delay: calc(var(--i) * -1.6s);
+}
+
+@keyframes vapeur {
+  0%   { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  20%  { opacity: 0.9; }
+  55%  { transform: translate(35px, -35vh) scale(1.1) rotate(10deg); opacity: 0.5; }
+  100% { transform: translate(-25px, -70vh) scale(1.7) rotate(-8deg); opacity: 0; }
+}
+
+/* Braises : petits points orangés qui montent en clignotant */
+.braise {
+  position: absolute;
+  bottom: -10px;
+  left: calc(var(--i) * 8% + 2%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffb347;
+  box-shadow: 0 0 10px 3px rgba(255, 140, 40, 0.8);
+  opacity: 0;
+  animation: braise calc(10s + var(--d) * 2s) linear infinite;
+  animation-delay: calc(var(--i) * -1.4s);
+}
+
+@keyframes braise {
+  0%   { transform: translate(0, 0) scale(1.2); opacity: 0; }
+  10%  { opacity: 1; }
+  50%  { transform: translate(25px, -45vh) scale(0.9); opacity: 0.6; }
+  80%  { opacity: 0.9; }
+  100% { transform: translate(-15px, -95vh) scale(0.3); opacity: 0; }
+}
+
+/* Le texte apparaît en glissant à l'ouverture de la page */
+.home > :not(.fond) {
+  animation: entree 0.8s ease-out both;
+}
+
+.home > :nth-child(3) { animation-delay: 0.1s; }
+.home > :nth-child(4) { animation-delay: 0.2s; }
+.home > :nth-child(5) { animation-delay: 0.3s; }
+.home > :nth-child(6) { animation-delay: 0.4s; }
+
+@keyframes entree {
+  from { opacity: 0; transform: translateY(25px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Moins d'animations si l'utilisateur l'a demandé dans son système */
+@media (prefers-reduced-motion: reduce) {
+  .home * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
 
 .subtitle {
   color: #f5c979;

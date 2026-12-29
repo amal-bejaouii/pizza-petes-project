@@ -17,6 +17,8 @@ import Header from "../header/header";
 import Footer from "../footer/footer";
 // Styles de la page
 import "./EspacePersonnel.css";
+// Code promo : fenêtre de bienvenue et carte « Mes codes promo »
+import { BienvenuePromo, MesCodesPromo } from "../CodesPromo/CodesPromo";
 
 // Composant de l'espace personnel
 function EspacePersonnel() {
@@ -219,6 +221,9 @@ function EspacePersonnel() {
 
         {/* LES FONCTIONNALITÉS */}
         {/* Section des cartes */}
+        {/* Codes promo du client */}
+        <MesCodesPromo />
+
         <section className="dashboard-features">
 
           {/* Grille des cartes */}
@@ -255,6 +260,17 @@ function EspacePersonnel() {
           </div>
 
         </section>
+
+        {/* Message de bienvenue avec le code offert, juste après l'inscription */}
+        {location.state?.nouveauClient && (
+          <BienvenuePromo
+            prenom={utilisateur.prenom}
+            // Fermeture : on enlève « nouveauClient » pour ne pas la revoir
+            onFermer={() =>
+              navigate("/espace-personnel", { replace: true, state: { utilisateur } })
+            }
+          />
+        )}
 
         {/* DÉCONNEXION */}
         {/* Section de déconnexion */}

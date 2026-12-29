@@ -4,12 +4,39 @@
 import styles from './accueil.module.css';
 // Link : lien interne de React Router
 import { Link } from "react-router-dom";
+// Vidéo de l'équipe (faite avec Gemini), sans le son
+import videoPizza from "../../assets/videos/pizza-accueil.mp4";
+// Image affichée avant le chargement de la vidéo
+import affichePizza from "../../assets/videos/pizza-accueil.jpg";
 
 // Composant de la page d'accueil
 function Accueil() {
   // Renvoie le JSX
   return (
     <main className={styles.home} id="accueil">
+
+      {/* Fond : la vidéo de l'équipe en grand, sur tout l'écran (boucle, sans son) */}
+      <div className={styles.fond} aria-hidden="true">
+        <video
+          className={styles.videoFond}
+          src={videoPizza}
+          poster={affichePizza}
+          autoPlay
+          muted
+          loop
+          playsInline
+        ></video>
+        {/* Voile sombre à gauche pour bien lire le texte */}
+        <div className={styles.voile}></div>
+        {/* Vapeur chaude qui monte */}
+        {Array.from({ length: 5 }, (_, i) => (
+          <span key={`v${i}`} className={styles.vapeur} style={{ "--i": i }}></span>
+        ))}
+        {/* Braises lumineuses */}
+        {Array.from({ length: 12 }, (_, i) => (
+          <span key={`b${i}`} className={styles.braise} style={{ "--i": i, "--d": (i * 3) % 5 }}></span>
+        ))}
+      </div>
 
       {/* Petit titre de bienvenue */}
       <span className={styles.subtitle}>

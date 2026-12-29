@@ -67,6 +67,58 @@ class _SignupPageState extends State<SignupPage> {
   // ================= INSCRIPTION =================
 
   // Envoie l'inscription au serveur
+  // Fenêtre de bienvenue : affiche le code promo offert (GET /api/promo/bienvenue)
+  Future<void> _bienvenue() async {
+    Map<String, dynamic>? promo;
+    try {
+      final r = await ApiClient.get('/promo/bienvenue');
+      if (ApiClient.ok(r)) {
+        promo = Map<String, dynamic>.from(ApiClient.decode(r) as Map);
+      }
+    } catch (_) {
+      // Serveur injoignable : pas de fenêtre
+    }
+    if (promo == null || !mounted) return;
+    // Copie non nulle du code (utilisée dans la fenêtre)
+    final p = promo;
+    // Montant minimum du code (texte vide s'il n'y en a pas)
+    final minimum = nombre(p['minimum']);
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Bienvenue chez Pizza Pete\'s ! 🍕'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Votre cadeau : -${p['pourcentage']} % sur votre première commande'
+                '${minimum > 0 ? ' dès ${dt(minimum)}' : ''}.'),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                border: Border.all(color: rouge, width: 2),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: SelectableText('${p['code']}',
+                  style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 2)),
+            ),
+            const SizedBox(height: 10),
+            const Text('Saisissez ce code dans votre panier.',
+                style: TextStyle(fontSize: 12)),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Super, merci !')),
+        ],
+      ),
+    );
+  }
+
   Future<void> _inscription() async {
     // Met à jour l'affichage :
     setState(() {
@@ -97,6 +149,10 @@ class _SignupPageState extends State<SignupPage> {
 
       // Inscription réussie...
       if (ApiClient.ok(r)) {
+        // ... message de bienvenue avec le code promo offert...
+        await _bienvenue();
+        // La page a pu être fermée pendant la fenêtre
+        if (!mounted) return;
         // ... message...
         toast(context, 'Inscription réussie, connectez-vous');
         // ... et retour à la page de connexion

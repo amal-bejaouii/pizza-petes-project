@@ -276,8 +276,19 @@ function PizzaList() {
   // Renvoie le JSX de la page
   return (
     <div className="pizza-container">
-      {/* Arrière-plan animé : photo qui zoome lentement */}
-      <div className="fond-anime" aria-hidden="true"></div>
+      {/* Arrière-plan animé : 3 photos sombres qui se remplacent en fondu en zoomant lentement */}
+      <div className="fond-anime" aria-hidden="true">
+        <div className="fond-photo fond-1"></div>
+        <div className="fond-photo fond-2"></div>
+        <div className="fond-photo fond-3"></div>
+      </div>
+
+      {/* Arrière-plan animé : vapeur chaude qui monte, comme d'une pizza qui sort du four */}
+      <div className="vapeur" aria-hidden="true">
+        {Array.from({ length: 6 }, (_, i) => (
+          <span key={i} style={{ "--i": i }}></span>
+        ))}
+      </div>
 
       {/* Arrière-plan animé : braises lumineuses qui montent du four */}
       <div className="braises" aria-hidden="true">

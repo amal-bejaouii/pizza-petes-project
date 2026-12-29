@@ -179,7 +179,9 @@ function CommandePage() {
     // LIVRAISON ou RETRAIT
     modeReception,
     // Adresse saisie
-    adresseLivraison
+    adresseLivraison,
+    // Code promo appliqué (null si aucun)
+    codePromo
   ) {
     // Envoie la commande au back-end...
     const response = await fetch(
@@ -213,7 +215,9 @@ function CommandePage() {
           // Mode de réception
           modeReception,
           // Adresse de livraison
-          adresseLivraison
+          adresseLivraison,
+          // Code promo (le serveur recalcule la remise)
+          codePromo
         })
       }
     );
@@ -351,6 +355,13 @@ function CommandePage() {
           {confirmation.modeReception === "LIVRAISON" && (
             <p>
               Adresse : {confirmation.adresseLivraison}
+            </p>
+          )}
+
+          {/* Code promo utilisé et remise, s'il y en a une */}
+          {Number(confirmation.remise) > 0 && (
+            <p>
+              Code promo {confirmation.codePromo} : -{Number(confirmation.remise).toFixed(3)} DT
             </p>
           )}
 

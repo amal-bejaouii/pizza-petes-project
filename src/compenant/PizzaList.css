@@ -17,21 +17,90 @@
 
 /* ---------- Arrière-plan animé ---------- */
 
-/* Photo de fond qui zoome et glisse lentement (effet « Ken Burns ») */
+/* Fond : 3 photos sombres qui se remplacent en fondu (24 s pour un tour complet) */
 .fond-anime {
   position: absolute;
-  top: -4%;
-  left: -6%;
-  right: -6%;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 125vh;
-  /* La photo s'efface vers le bas de la page */
+  z-index: -3;
+  overflow: hidden;
+  /* Le fond s'efface vers le bas de la page */
   -webkit-mask-image: linear-gradient(#000 65%, transparent);
   mask-image: linear-gradient(#000 65%, transparent);
-  z-index: -3;
-  background-image: url("../assets/wallpaper.jpeg");
+}
+
+/* Chaque photo : plein cadre, assombrie et réchauffée, avec zoom lent + fondu */
+.fond-photo {
+  position: absolute;
+  inset: -6%;
   background-size: cover;
   background-position: center;
-  animation: kenBurns 28s ease-in-out infinite alternate;
+  filter: brightness(0.55) saturate(1.25) contrast(1.1);
+  opacity: 0;
+  animation:
+    kenBurns 24s ease-in-out infinite,
+    fondu 24s linear infinite;
+}
+
+/* Photo 1 : la Pepperoni (photo du projet) */
+.fond-1 {
+  background-image: url("../assets/images/pepperoni.png");
+}
+
+/* Photo 2 : la 4 Fromages, décalée de 8 s */
+.fond-2 {
+  background-image: url("../assets/images/fromage.png");
+  animation-delay: -8s, -8s;
+}
+
+/* Photo 3 : le fond d'origine du site, décalé de 16 s */
+.fond-3 {
+  background-image: url("../assets/wallpaper.jpeg");
+  animation-delay: -16s, -16s;
+}
+
+/* Fondu : chaque photo est visible un tiers du temps */
+@keyframes fondu {
+  0%   { opacity: 0; }
+  6%   { opacity: 1; }
+  33%  { opacity: 1; }
+  40%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Vapeur : nuages blancs flous qui montent, grossissent et disparaissent */
+.vapeur {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.vapeur span {
+  position: absolute;
+  bottom: 10%;
+  left: calc(var(--i) * 15% + 6%);
+  width: 180px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.22), transparent 65%);
+  filter: blur(18px);
+  opacity: 0;
+  animation: vapeur 9s ease-out infinite;
+  animation-delay: calc(var(--i) * -1.5s);
+}
+
+@keyframes vapeur {
+  0%   { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  20%  { opacity: 0.8; }
+  50%  { transform: translate(30px, -30vh) scale(1.1) rotate(10deg); opacity: 0.5; }
+  100% { transform: translate(-20px, -65vh) scale(1.6) rotate(-8deg); opacity: 0; }
 }
 
 /* Voile sombre + halos de couleur qui respirent par-dessus la photo */
@@ -43,7 +112,7 @@
   background:
     radial-gradient(circle at 20% 15%, rgba(248, 210, 138, 0.16), transparent 40%),
     radial-gradient(circle at 85% 80%, rgba(189, 32, 46, 0.3), transparent 45%),
-    linear-gradient(rgba(35, 0, 0, 0.78), rgba(25, 0, 0, 0.9));
+    linear-gradient(rgba(35, 0, 0, 0.55), rgba(20, 0, 0, 0.85));
   background-size: 140% 140%, 140% 140%, 100% 100%;
   animation: halos 14s ease-in-out infinite alternate;
   pointer-events: none;

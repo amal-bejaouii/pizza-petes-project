@@ -32,6 +32,16 @@ function ValidationCommande({
   // État : ville saisie
   const [ville, setVille] = useState("");
 
+  // Code promo
+  // État : texte tapé dans le champ du code promo
+  const [codeSaisi, setCodeSaisi] = useState("");
+  // État : code promo accepté par le serveur (null si aucun)
+  const [promo, setPromo] = useState(null);
+  // État : message d'erreur du code promo
+  const [erreurPromo, setErreurPromo] = useState("");
+  // État : vrai pendant la vérification du code
+  const [verification, setVerification] = useState(false);
+
   // Adresse complète :
   const adresseLivraison =
     // seulement pour une livraison...
@@ -51,6 +61,71 @@ function ValidationCommande({
     // La somme commence à 0
     0
   );
+
+  // Code promo appliqué seulement si le panier atteint encore le minimum du code
+  const promoValide = promo && total >= Number(promo.minimum);
+  // Remise en DT : total × pourcentage ÷ 100, arrondie au millime (le serveur refait le calcul)
+  const remise = promoValide
+    ? Math.round(total * promo.pourcentage * 10) / 1000
+    : 0;
+  // Total à payer après la remise
+  const totalFinal = total - remise;
+
+  // Vérifie le code promo auprès du serveur (POST /api/promo/verifier)
+  async function appliquerCode() {
+    // Efface l'ancien message
+    setErreurPromo("");
+    // Code tapé, sans espaces autour
+    const code = codeSaisi.trim();
+    // Champ vide : message et arrêt
+    if (!code) {
+      setErreurPromo("Saisissez un code promo.");
+      return;
+    }
+    // try : gestion des erreurs réseau
+    try {
+      // Vérification en cours (bouton désactivé)
+      setVerification(true);
+      // Appelle le serveur avec le code et le sous-total
+      const response = await fetch("http://localhost:8080/api/promo/verifier", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, sousTotal: total })
+      });
+      // Code accepté : on garde le résultat (code, pourcentage, minimum)
+      if (response.ok) {
+        setPromo(await response.json());
+        return;
+      }
+      // Code refusé : on enlève l'ancien code
+      setPromo(null);
+      // Message selon la réponse du serveur
+      if (response.status === 401) {
+        setErreurPromo("Connectez-vous pour utiliser un code promo.");
+      } else if (response.status === 400) {
+        setErreurPromo("Le montant de la commande est trop petit pour ce code.");
+      } else {
+        setErreurPromo("Code promo invalide ou expiré.");
+      }
+    // Serveur injoignable
+    } catch {
+      setErreurPromo("Impossible de vérifier le code (serveur injoignable).");
+    // Dans tous les cas, fin de la vérification
+    } finally {
+      setVerification(false);
+    }
+  }
+
+  // Retire le code promo appliqué
+  function retirerCode() {
+    // Plus de code appliqué
+    setPromo(null);
+    // Champ vidé
+    setCodeSaisi("");
+    // Plus de message
+    setErreurPromo("");
+  }
 
   // Validation de la commande
   // Appelée au clic sur « Valider ma commande »
@@ -107,7 +182,9 @@ function ValidationCommande({
         // mode
         modeReception,
         // adresse
-        adresseLivraison
+        adresseLivraison,
+        // code promo (null si aucun ou si le minimum n'est plus atteint)
+        promoValide ? promo.code : null
       );
     // En cas d'erreur...
     } catch {
@@ -325,8 +402,67 @@ function ValidationCommande({
 
         {/* Total */}
         {/* Total du panier */}
+        {/* Code promo */}
+        <div className="promo-zone">
+          {/* Titre de la zone */}
+          <label htmlFor="code-promo">🎟️ Code promo</label>
+
+          {/* Code déjà appliqué : badge + bouton Retirer */}
+          {promo ? (
+            <div className={`promo-applique ${promoValide ? "" : "promo-attente"}`}>
+              <span>
+                <strong>{promo.code}</strong> : -{promo.pourcentage} %
+                {/* Si le panier est passé sous le minimum du code */}
+                {!promoValide && (
+                  <small> (commande minimum : {Number(promo.minimum).toFixed(3)} DT)</small>
+                )}
+              </span>
+              <button type="button" className="promo-retirer" onClick={retirerCode}>
+                Retirer
+              </button>
+            </div>
+          ) : (
+            // Pas de code : champ + bouton Appliquer
+            <div className="promo-saisie">
+              <input
+                id="code-promo"
+                type="text"
+                placeholder="Ex : PIZZA10"
+                maxLength={30}
+                value={codeSaisi}
+                // Le code s'écrit en majuscules
+                onChange={(e) => setCodeSaisi(e.target.value.toUpperCase())}
+                // Entrée = Appliquer
+                onKeyDown={(e) => e.key === "Enter" && appliquerCode()}
+              />
+              <button
+                type="button"
+                onClick={appliquerCode}
+                disabled={verification || panier.length === 0}
+              >
+                {verification ? "..." : "Appliquer"}
+              </button>
+            </div>
+          )}
+
+          {/* Message d'erreur du code */}
+          {erreurPromo && <p className="promo-erreur">{erreurPromo}</p>}
+        </div>
+
+        {/* Total : avec la remise si un code est appliqué */}
         <div className="commande-total">
-          Montant total : {total.toFixed(3)} DT
+          {remise > 0 ? (
+            <>
+              {/* Ancien total barré */}
+              <span className="total-barre">{total.toFixed(3)} DT</span>
+              {/* Remise */}
+              <span className="total-remise">Remise : -{remise.toFixed(3)} DT</span>
+              {/* Nouveau total */}
+              <span>Montant total : {totalFinal.toFixed(3)} DT</span>
+            </>
+          ) : (
+            <>Montant total : {total.toFixed(3)} DT</>
+          )}
         </div>
 
         {/* Message d'erreur s'il y en a un */}

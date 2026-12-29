@@ -1,0 +1,202 @@
+/* Fichier : CodesPromo/CodesPromo.css — fenêtre de bienvenue et carte « Mes codes promo » */
+
+/* ---------- Fenêtre de bienvenue ---------- */
+.bienvenue-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  animation: fondin 0.3s ease;
+}
+
+.bienvenue-boite {
+  position: relative;
+  overflow: hidden;
+  width: min(440px, 100%);
+  padding: 30px 26px 24px;
+  border: 1px solid rgba(248, 210, 138, 0.6);
+  border-radius: 20px;
+  background: linear-gradient(160deg, #4a1015, #24050a);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+  color: #f3e3c3;
+  text-align: center;
+  animation: boitein 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.bienvenue-pizza {
+  font-size: 54px;
+  animation: tournerPizza 6s linear infinite;
+}
+
+.bienvenue-boite h2 {
+  margin: 8px 0;
+  color: #f8d28a;
+  font-family: Georgia, serif;
+  font-size: 28px;
+}
+
+.bienvenue-boite p {
+  line-height: 1.5;
+}
+
+.bienvenue-boite small {
+  display: block;
+  margin-top: 10px;
+  opacity: 0.8;
+}
+
+.bienvenue-ok {
+  margin-top: 18px;
+  padding: 12px 26px;
+  border: none;
+  border-radius: 10px;
+  background: #bd202e;
+  color: #fff;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s;
+}
+
+.bienvenue-ok:hover {
+  background: #e0ae59;
+  color: #321010;
+}
+
+/* Confettis qui tombent */
+.confettis span {
+  position: absolute;
+  top: -12px;
+  left: calc(var(--i) * 7% + 2%);
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  background: hsl(calc(var(--i) * 40), 85%, 60%);
+  animation: confetti 2.8s ease-in infinite;
+  animation-delay: calc(var(--i) * 0.18s);
+}
+
+@keyframes confetti {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(420px) rotate(540deg); opacity: 0; }
+}
+
+@keyframes fondin {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes boitein {
+  from { opacity: 0; transform: scale(0.7) translateY(30px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes tournerPizza {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Ticket (code + bouton Copier) ---------- */
+.ticket {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 2px dashed #f8d28a;
+  border-radius: 12px;
+  background: rgba(248, 210, 138, 0.1);
+}
+
+.ticket-code {
+  color: #fff;
+  font-family: "Courier New", monospace;
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.ticket button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #f8d28a;
+  color: #3a0d0d;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.ticket button:hover {
+  transform: scale(1.06);
+}
+
+/* ---------- Carte « Mes codes promo » ---------- */
+.mes-codes {
+  width: 85%;
+  max-width: 1100px;
+  margin: 30px auto 0;
+  padding: 26px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #4a1015, #2a070b);
+  color: #f3e3c3;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+.mes-codes h2 {
+  margin: 0 0 6px;
+  color: #f8d28a;
+  font-family: Georgia, serif;
+}
+
+.mes-codes p {
+  margin: 0;
+  opacity: 0.85;
+}
+
+.mes-codes-grille {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+/* Ticket en colonne, qui apparaît l'un après l'autre */
+.ticket-carte {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  opacity: 0;
+  animation: ticketin 0.5s ease forwards;
+  animation-delay: calc(var(--i) * 120ms);
+}
+
+.ticket-pourcentage {
+  color: #7ee08a;
+  font-size: 26px;
+  font-weight: bold;
+}
+
+.ticket-carte button {
+  align-self: stretch;
+  margin-top: 4px;
+}
+
+@keyframes ticketin {
+  from { opacity: 0; transform: translateY(15px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bienvenue-fond *,
+  .mes-codes * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

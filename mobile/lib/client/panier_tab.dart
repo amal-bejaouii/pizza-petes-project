@@ -35,6 +35,14 @@ class _PanierTabState extends State<PanierTab> {
   final _adresse = TextEditingController();
   // Vrai pendant l'envoi de la commande
   bool _envoi = false;
+  // Champ du code promo
+  final _code = TextEditingController();
+  // Code promo accepté par le serveur (null si aucun)
+  Map<String, dynamic>? _promo;
+  // Message d'erreur du code promo
+  String? _erreurPromo;
+  // Vrai pendant la vérification du code
+  bool _verif = false;
 
   // Redéfinit une méthode de la classe parente
   @override
@@ -42,8 +50,160 @@ class _PanierTabState extends State<PanierTab> {
   void dispose() {
     // Libère la mémoire du contrôleur
     _adresse.dispose();
+    // Libère aussi le champ du code promo
+    _code.dispose();
     // Appelle la version parente
     super.dispose();
+  }
+
+  // Vrai si un code est appliqué et que le panier atteint son minimum
+  bool _promoValide(double total) =>
+      _promo != null && total >= nombre(_promo!['minimum']);
+
+  // Remise en DT : total × pourcentage ÷ 100, arrondie au millime (le serveur refait le calcul)
+  double _remise(double total) => _promoValide(total)
+      ? (total * nombre(_promo!['pourcentage']) * 10).round() / 1000
+      : 0;
+
+  // Vérifie le code promo auprès du serveur (POST /api/promo/verifier)
+  Future<void> _appliquerCode() async {
+    // Code tapé, en majuscules et sans espaces autour
+    final code = _code.text.trim().toUpperCase();
+    // Champ vide : message et arrêt
+    if (code.isEmpty) {
+      setState(() => _erreurPromo = 'Saisissez un code promo.');
+      return;
+    }
+    // Vérification en cours
+    setState(() {
+      _verif = true;
+      _erreurPromo = null;
+    });
+    // try : gestion des erreurs réseau
+    try {
+      // Appelle le serveur avec le code et le sous-total
+      final r = await ApiClient.post('/promo/verifier',
+          {'code': code, 'sousTotal': Cart.instance.total});
+      // La page a pu être fermée pendant l'attente
+      if (!mounted) return;
+      setState(() {
+        // Code accepté : on garde le résultat
+        if (ApiClient.ok(r)) {
+          _promo = Map<String, dynamic>.from(ApiClient.decode(r) as Map);
+        } else {
+          // Code refusé : message selon la réponse
+          _promo = null;
+          _erreurPromo = r.statusCode == 401
+              ? 'Connectez-vous pour utiliser un code promo.'
+              : r.statusCode == 400
+                  ? 'Le montant de la commande est trop petit pour ce code.'
+                  : 'Code promo invalide ou expiré.';
+        }
+      });
+    // Serveur injoignable
+    } catch (e) {
+      if (mounted) {
+        setState(() => _erreurPromo = 'Impossible de vérifier le code.');
+      }
+    }
+    // Fin de la vérification
+    if (mounted) setState(() => _verif = false);
+  }
+
+  // Retire le code promo appliqué
+  void _retirerCode() => setState(() {
+        _promo = null;
+        _erreurPromo = null;
+        _code.clear();
+      });
+
+  // Zone du code promo : champ + bouton, ou badge du code appliqué
+  Widget _zonePromo(double total) {
+    // Vrai si le code appliqué compte encore
+    final valide = _promoValide(total);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: _cadre(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Titre
+          const Text('🎟️ Code promo',
+              style: TextStyle(
+                  color: _or, fontSize: 17, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 10),
+          // Code appliqué : badge vert (orange si minimum plus atteint) + Retirer
+          if (_promo != null)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: valide ? const Color(0x402E7D32) : const Color(0x33E65100),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                    color: valide ? const Color(0xFF4CAF50) : const Color(0xFFE65100)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      valide
+                          ? '${_promo!['code']} : -${_promo!['pourcentage']} %'
+                          : '${_promo!['code']} : minimum ${dt(nombre(_promo!['minimum']))}',
+                      style: const TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _retirerCode,
+                    child: const Text('Retirer', style: TextStyle(color: _or)),
+                  ),
+                ],
+              ),
+            )
+          // Pas de code : champ + bouton Appliquer
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _code,
+                    textCapitalization: TextCapitalization.characters,
+                    style: const TextStyle(color: Colors.black87),
+                    onSubmitted: (_) => _appliquerCode(),
+                    decoration: InputDecoration(
+                      hintText: 'Ex : PIZZA10',
+                      isDense: true,
+                      filled: true,
+                      fillColor: const Color(0xFFFFF8F6),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10)),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                FilledButton(
+                  onPressed: _verif ? null : _appliquerCode,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _rougeWeb,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 14),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
+                  ),
+                  child: Text(_verif ? '...' : 'Appliquer'),
+                ),
+              ],
+            ),
+          // Message d'erreur du code
+          if (_erreurPromo != null) ...[
+            const SizedBox(height: 8),
+            Text(_erreurPromo!,
+                style: const TextStyle(color: Color(0xFFFF9A9A))),
+          ],
+        ],
+      ),
+    );
   }
 
   // Valide la commande
@@ -73,6 +233,8 @@ class _PanierTabState extends State<PanierTab> {
         'modeReception': _mode,
         // l'adresse (seulement pour une livraison)
         'adresseLivraison': _mode == 'LIVRAISON' ? _adresse.text.trim() : null,
+        // Code promo (le serveur recalcule la remise)
+        'codePromo': _promoValide(cart.total) ? _promo!['code'] : null,
       });
 
       // Page fermée : on arrête
@@ -84,6 +246,9 @@ class _PanierTabState extends State<PanierTab> {
         final d = ApiClient.decode(r);
         // ... vide le panier
         cart.vider();
+        // Le code promo est utilisé : on le retire
+        _promo = null;
+        _code.clear();
         // ... vide le champ adresse
         _adresse.clear();
         // ... affiche une fenêtre de confirmation
@@ -96,7 +261,9 @@ class _PanierTabState extends State<PanierTab> {
             // texte avec...
             content: Text(
                 // ... le numéro et le total
-                'Commande n°${d['commandeId']}\nTotal : ${dt(nombre(d['total']))}'),
+                'Commande n°${d['commandeId']}\n'
+                '${nombre(d['remise']) > 0 ? 'Code ${d['codePromo']} : -${dt(nombre(d['remise']))}\n' : ''}'
+                'Total : ${dt(nombre(d['total']))}'),
             // Boutons à droite de la barre
             actions: [
               // Bouton texte
@@ -423,14 +590,27 @@ class _PanierTabState extends State<PanierTab> {
               ),
               // Espace vertical
               const SizedBox(height: 14),
+              // Zone du code promo
+              _zonePromo(cart.total),
+              // Espace vertical
+              const SizedBox(height: 14),
+              // Remise (seulement si un code est appliqué)
+              if (_remise(cart.total) > 0)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                      '${dt(cart.total)}  →  remise -${dt(_remise(cart.total))}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Color(0xFF7EE08A))),
+                ),
               // Cadre du total
               Container(
                 // Marge intérieure
                 padding: const EdgeInsets.all(18),
                 // Décoration
                 decoration: _cadre(const Color(0xFF4A2220)),
-                // Montant total du panier
-                child: Text('Montant total : ${dt(cart.total)}',
+                // Montant total du panier (après la remise)
+                child: Text('Montant total : ${dt(cart.total - _remise(cart.total))}',
                     // Alignement du texte
                     textAlign: TextAlign.center,
                     // Style
@@ -470,4 +650,4 @@ class _PanierTabState extends State<PanierTab> {
       ),
     );
   }
-}
+}

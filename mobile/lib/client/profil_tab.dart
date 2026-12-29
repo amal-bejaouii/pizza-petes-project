@@ -2,6 +2,8 @@
 // Profil du client mobile : informations, modification du profil (US07) et déconnexion.
 // Widgets Material de Flutter
 import 'package:flutter/material.dart';
+// Presse-papiers (bouton Copier des codes promo)
+import 'package:flutter/services.dart';
 // Appels à l'API Spring Boot
 import '../api_client.dart';
 // Panier
@@ -48,6 +50,107 @@ class ProfilTab extends StatefulWidget {
 
 // Objet qui garde l'état de la page
 class _ProfilTabState extends State<ProfilTab> {
+  // Codes promo valides du client (null tant qu'ils ne sont pas chargés)
+  List<Map<String, dynamic>>? _codes;
+
+  // Au chargement de l'onglet : demande les codes promo du client
+  @override
+  void initState() {
+    super.initState();
+    if (Session.role == 'CLIENT') _chargerCodes();
+  }
+
+  // GET /api/promo/mes-codes (avec la session)
+  Future<void> _chargerCodes() async {
+    try {
+      final r = await ApiClient.get('/promo/mes-codes');
+      if (!mounted || !ApiClient.ok(r)) return;
+      final liste = ApiClient.decode(r) as List;
+      setState(() => _codes = [for (final c in liste) Map<String, dynamic>.from(c as Map)]);
+    } catch (_) {
+      // Serveur injoignable : la carte ne s'affiche pas
+    }
+  }
+
+  // Texte de la condition d'un code (« dès 30.000 DT », « jusqu'au 31/01/2027 »)
+  String _condition(Map<String, dynamic> c) {
+    final morceaux = <String>[];
+    if (nombre(c['minimum']) > 0) morceaux.add('dès ${dt(nombre(c['minimum']))}');
+    if (c['date_fin'] != null) {
+      morceaux.add("jusqu'au ${'${c['date_fin']}'.split('-').reversed.join('/')}");
+    }
+    return morceaux.isEmpty ? 'sur toute commande' : morceaux.join(', ');
+  }
+
+  // Carte « Mes codes promo » : un ticket par code, avec un bouton Copier
+  Widget _carteCodes() {
+    final codes = _codes;
+    if (codes == null || codes.isEmpty) return const SizedBox.shrink();
+    return Card(
+      color: const Color(0xFF4A1015),
+      margin: const EdgeInsets.only(bottom: 16),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('🎟️ Mes codes promo',
+                style: TextStyle(
+                    color: Color(0xFFF8D38B),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold)),
+            const SizedBox(height: 4),
+            const Text('Saisissez un code dans votre panier.',
+                style: TextStyle(color: Colors.white70)),
+            for (final c in codes)
+              Container(
+                margin: const EdgeInsets.only(top: 10),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFF8D38B)),
+                ),
+                child: Row(
+                  children: [
+                    Text('-${c['pourcentage']} %',
+                        style: const TextStyle(
+                            color: Color(0xFF7EE08A),
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('${c['code']}',
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontFamily: 'monospace',
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 1.5)),
+                          Text(_condition(c),
+                              style: const TextStyle(
+                                  color: Colors.white70, fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Copier',
+                      icon: const Icon(Icons.copy, color: Color(0xFFF8D38B)),
+                      onPressed: () async {
+                        await Clipboard.setData(ClipboardData(text: '${c['code']}'));
+                        if (mounted) toast(context, 'Code ${c['code']} copié');
+                      },
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // US07 : modifier ses informations personnelles
   // Fonction asynchrone (attend le serveur)
   Future<void> _modifier() async {
@@ -217,6 +320,8 @@ class _ProfilTabState extends State<ProfilTab> {
             title: Text('${u['telephone'] ?? ''}')),
         // Espace vertical
         const SizedBox(height: 16),
+        // Carte des codes promo (clients seulement)
+        _carteCodes(),
         // Seulement pour un client : bouton de modification
         if (Session.role == 'CLIENT') ...[
           // Bouton avec icône...
