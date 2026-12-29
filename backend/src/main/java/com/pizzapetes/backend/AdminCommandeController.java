@@ -12,8 +12,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 // Exception qui renvoie un code HTTP
 import org.springframework.web.server.ResponseStatusException;
-// Session HTTP
-import jakarta.servlet.http.HttpSession;
+// Requête HTTP : contient l'utilisateur lu dans le token JWT (voir JwtFilter)
+import jakarta.servlet.http.HttpServletRequest;
 
 // Liste modifiable
 import java.util.ArrayList;
@@ -36,7 +36,7 @@ import java.util.Map;
         // Mobile Flutter (web)
         "http://localhost:5174"
     },
-    // Cookie de session autorisé
+    // Autorise les appels du site et du mobile
     allowCredentials = "true"
 )
 // Toutes les routes commencent par /api/admin
@@ -59,10 +59,10 @@ public class AdminCommandeController {
     // Corps JSON reçu : { "livreurId": 5 } (null pour retirer le livreur)
     public record AffectationRequest(Integer livreurId) {}
 
-    // Vérifie que la session est celle d'un administrateur
-    private void verifierAdmin(HttpSession session) {
+    // Vérifie que le token JWT est celui d'un administrateur
+    private void verifierAdmin(HttpServletRequest requete) {
         // Si le rôle n'est pas ADMIN...
-        if (!"ADMIN".equals(session.getAttribute("role"))) {
+        if (!"ADMIN".equals(requete.getAttribute("role"))) {
             // ... erreur...
             throw new ResponseStatusException(
                 // ... 401
@@ -182,10 +182,10 @@ public class AdminCommandeController {
     // Route GET /api/admin/commandes
     @GetMapping("/commandes")
     // Méthode qui renvoie toutes les commandes
-    public List<Map<String, Object>> listeCommandes(HttpSession session) {
+    public List<Map<String, Object>> listeCommandes(HttpServletRequest requete) {
 
         // Vérifie le rôle ADMIN
-        verifierAdmin(session);
+        verifierAdmin(requete);
 
         // Exécute et renvoie la liste
         return jdbcTemplate.query(
@@ -203,12 +203,12 @@ public class AdminCommandeController {
     public Map<String, Object> detailCommande(
         // Identifiant dans l'URL
         @PathVariable Integer id,
-        // Session
-        HttpSession session
+        // Requête HTTP (token JWT)
+        HttpServletRequest requete
     ) {
 
         // Vérifie le rôle ADMIN
-        verifierAdmin(session);
+        verifierAdmin(requete);
 
         // Cherche la commande
         List<Map<String, Object>> resultats = jdbcTemplate.query(
@@ -287,12 +287,12 @@ public class AdminCommandeController {
         @PathVariable Integer id,
         // Corps JSON avec le nouveau statut
         @RequestBody StatutRequest data,
-        // Session
-        HttpSession session
+        // Requête HTTP (token JWT)
+        HttpServletRequest requete
     ) {
 
         // Vérifie le rôle ADMIN
-        verifierAdmin(session);
+        verifierAdmin(requete);
         // Statut et mode actuels (404 si la commande n'existe pas)
         Map<String, Object> commande = commandeExistante(id);
 
@@ -374,10 +374,10 @@ public class AdminCommandeController {
     // Route GET /api/admin/livreurs
     @GetMapping("/livreurs")
     // Méthode qui renvoie les livreurs
-    public List<Map<String, Object>> listeLivreurs(HttpSession session) {
+    public List<Map<String, Object>> listeLivreurs(HttpServletRequest requete) {
 
         // Vérifie le rôle ADMIN
-        verifierAdmin(session);
+        verifierAdmin(requete);
 
         // Exécute et renvoie la liste
         return jdbcTemplate.queryForList(
@@ -412,12 +412,12 @@ public class AdminCommandeController {
         @PathVariable Integer id,
         // Corps JSON avec l'id du livreur
         @RequestBody AffectationRequest data,
-        // Session
-        HttpSession session
+        // Requête HTTP (token JWT)
+        HttpServletRequest requete
     ) {
 
         // Vérifie le rôle ADMIN
-        verifierAdmin(session);
+        verifierAdmin(requete);
         // Statut et mode (404 si inexistante)
         Map<String, Object> commande = commandeExistante(id);
 

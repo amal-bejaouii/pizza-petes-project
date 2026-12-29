@@ -10,8 +10,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 // Réponse HTTP avec code et corps
 import org.springframework.http.ResponseEntity;
-// Session HTTP
-import jakarta.servlet.http.HttpSession;
+// Requête HTTP : contient l'utilisateur lu dans le token JWT (voir JwtFilter)
+import jakarta.servlet.http.HttpServletRequest;
 
 // Liste
 import java.util.List;
@@ -30,7 +30,7 @@ import java.util.Map;
         // Mobile Flutter (web)
         "http://localhost:5174"
     },
-    // Cookie de session autorisé
+    // Autorise les appels du site et du mobile
     allowCredentials = "true"
 )
 // Début du contrôleur
@@ -52,13 +52,13 @@ public class FavoriController {
     public ResponseEntity<?> ajouterFavori(
             // Pizza indiquée dans l'URL
             @PathVariable Integer pizzaId,
-            // Session du client
-            HttpSession session) {
+            // Requête du client (token JWT)
+            HttpServletRequest requete) {
 
         // Identifiant du client...
         Integer utilisateurId =
-            // ... lu dans la session
-            (Integer) session.getAttribute("utilisateurId");
+            // ... lu dans le token JWT
+            (Integer) requete.getAttribute("utilisateurId");
 
         // Pas connecté...
         if (utilisateurId == null) {
@@ -115,12 +115,12 @@ public class FavoriController {
     // Route GET /api/favoris
     @GetMapping
     // Méthode qui renvoie les favoris
-    public ResponseEntity<?> afficherFavoris(HttpSession session) {
+    public ResponseEntity<?> afficherFavoris(HttpServletRequest requete) {
 
         // Identifiant du client...
         Integer utilisateurId =
-            // ... lu dans la session
-            (Integer) session.getAttribute("utilisateurId");
+            // ... lu dans le token JWT
+            (Integer) requete.getAttribute("utilisateurId");
 
         // Pas connecté...
         if (utilisateurId == null) {
@@ -163,13 +163,13 @@ public class FavoriController {
     public ResponseEntity<?> supprimerFavori(
             // Pizza dans l'URL
             @PathVariable Integer pizzaId,
-            // Session
-            HttpSession session) {
+            // Requête HTTP (token JWT)
+            HttpServletRequest requete) {
 
         // Identifiant du client...
         Integer utilisateurId =
-            // ... lu dans la session
-            (Integer) session.getAttribute("utilisateurId");
+            // ... lu dans le token JWT
+            (Integer) requete.getAttribute("utilisateurId");
 
         // Pas connecté...
         if (utilisateurId == null) {

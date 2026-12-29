@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 // Codes HTTP (400, 401, 404...)
 import org.springframework.http.HttpStatus;
-// Session : utilisateur connecté
-import jakarta.servlet.http.HttpSession;
+// Requête HTTP : contient l'utilisateur lu dans le token JWT (voir JwtFilter)
+import jakarta.servlet.http.HttpServletRequest;
 // Nombres décimaux exacts pour l'argent
 import java.math.BigDecimal;
 // Arrondi des prix
@@ -23,7 +23,7 @@ import java.util.Map;
 
 // Classe qui répond en JSON
 @RestController
-// Autorise le site (5173) et le mobile web (5174) avec le cookie de session
+// Autorise le site (5173) et le mobile web (5174) (le token JWT est envoyé dans l'en-tête Authorization)
 @CrossOrigin(
     origins = {
         "http://localhost:5173",
@@ -105,9 +105,9 @@ public class PromoController {
 
     // Route POST /api/promo/verifier : le panier vérifie un code avant la commande
     @PostMapping("/promo/verifier")
-    public Map<String, Object> verifier(@RequestBody VerificationRequest data, HttpSession session) {
+    public Map<String, Object> verifier(@RequestBody VerificationRequest data, HttpServletRequest requete) {
         // Réservé aux clients connectés (évite d'essayer des codes au hasard sans compte)
-        if (session.getAttribute("utilisateurId") == null) {
+        if (requete.getAttribute("utilisateurId") == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Veuillez vous connecter");
         }
 
@@ -157,9 +157,9 @@ public class PromoController {
 
     // Route GET /api/promo/mes-codes : codes valides affichés dans l'espace personnel du client
     @GetMapping("/promo/mes-codes")
-    public List<Map<String, Object>> mesCodes(HttpSession session) {
+    public List<Map<String, Object>> mesCodes(HttpServletRequest requete) {
         // Réservé aux clients connectés
-        if (session.getAttribute("utilisateurId") == null) {
+        if (requete.getAttribute("utilisateurId") == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Veuillez vous connecter");
         }
         // Liste des codes actifs et pas expirés

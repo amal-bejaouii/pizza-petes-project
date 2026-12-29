@@ -11,8 +11,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 // Exception qui renvoie un code HTTP
 import org.springframework.web.server.ResponseStatusException;
-// Session HTTP
-import jakarta.servlet.http.HttpSession;
+// Requête HTTP : contient l'utilisateur lu dans le token JWT (voir JwtFilter)
+import jakarta.servlet.http.HttpServletRequest;
 
 // Date et heure SQL
 import java.sql.Timestamp;
@@ -34,7 +34,7 @@ import java.util.Map;
         // Mobile Flutter (web)
         "http://localhost:5174"
     },
-    // Cookie de session autorisé
+    // Autorise les appels du site et du mobile
     allowCredentials = "true"
 )
 // Routes préfixées par /api/admin
@@ -58,12 +58,12 @@ public class StatistiquesController {
     public Map<String, Object> statistiques(
         // Paramètre jours de l'URL (30 par défaut)
         @RequestParam(defaultValue = "30") int jours,
-        // Session
-        HttpSession session
+        // Requête HTTP (token JWT)
+        HttpServletRequest requete
     ) {
 
         // Rôle différent de ADMIN...
-        if (!"ADMIN".equals(session.getAttribute("role"))) {
+        if (!"ADMIN".equals(requete.getAttribute("role"))) {
             // ... erreur...
             throw new ResponseStatusException(
                 // ... 401

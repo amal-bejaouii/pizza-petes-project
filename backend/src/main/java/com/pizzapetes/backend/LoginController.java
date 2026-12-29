@@ -9,10 +9,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 // ResponseEntity : réponse HTTP avec un code (200, 400, 401...) et un corps JSON
 import org.springframework.http.ResponseEntity;
-// Session HTTP : garde l'utilisateur connecté entre deux requêtes
-import jakarta.servlet.http.HttpSession;
+// Requête HTTP : contient l'utilisateur lu dans le token JWT (voir JwtFilter)
+import jakarta.servlet.http.HttpServletRequest;
 // Map : objet clé/valeur, converti en JSON
 import java.util.Map;
+// HashMap : Map modifiable (pour ajouter le token à la réponse)
+import java.util.HashMap;
 // List : liste de résultats SQL
 import java.util.List;
 
@@ -26,7 +28,7 @@ import java.util.List;
         // Mobile Flutter (web)
         "http://localhost:5174"
     },
-    allowCredentials = "true"   // necessaire pour la session (credentials: "include")
+    allowCredentials = "true"   // autorise credentials: "include" côté site
 )
 // Préfixe commun des routes : /api
 @RequestMapping("/api")
@@ -36,10 +38,15 @@ public class LoginController {
     // Objet utilisé pour parler à la base de données
     private final JdbcTemplate jdbcTemplate;
 
-    // Constructeur : Spring injecte automatiquement le JdbcTemplate
-    public LoginController(JdbcTemplate jdbcTemplate) {
+    // Service qui crée les tokens JWT
+    private final JwtService jwtService;
+
+    // Constructeur : Spring injecte automatiquement le JdbcTemplate et le JwtService
+    public LoginController(JdbcTemplate jdbcTemplate, JwtService jwtService) {
         // On garde le JdbcTemplate dans l'attribut de la classe
         this.jdbcTemplate = jdbcTemplate;
+        // On garde le JwtService
+        this.jwtService = jwtService;
     }
 
     // Route POST /api/login : connexion d'un client
@@ -48,8 +55,8 @@ public class LoginController {
     public ResponseEntity<?> login(
             // Corps JSON envoyé par React, lu comme une Map (telephone, password)
             @RequestBody Map<String, String> data,
-            // Session de l'utilisateur, fournie par Spring
-            HttpSession session) {
+            // Requête HTTP (non utilisée pour la connexion)
+            HttpServletRequest requete) {
 
         // Récupère le téléphone saisi
         String telephone = data.get("telephone");
@@ -125,24 +132,21 @@ public class LoginController {
         }
 
 
-        // Memoriser l'utilisateur connecte dans la session
-        // (CommandeController lit "utilisateurId" pour valider la commande)
-        // Enregistre l'identifiant de l'utilisateur dans la session
-        session.setAttribute("utilisateurId", users.get(0).get("id"));
-        // Définir le rôle du client
-        // Enregistre le rôle CLIENT dans la session
-        session.setAttribute("role", "CLIENT");
-        // Réponse 200 avec les informations de l'utilisateur
-        return ResponseEntity.ok(users.get(0));
+        // Copie modifiable des informations de l'utilisateur
+        Map<String, Object> reponse = new HashMap<>(users.get(0));
+        // Crée le token JWT signé avec l'id et le rôle CLIENT
+        // (le site l'enverra ensuite dans l'en-tête Authorization)
+        reponse.put("token", jwtService.creerToken(users.get(0).get("id"), "CLIENT"));
+        // Réponse 200 avec les informations de l'utilisateur et le token
+        return ResponseEntity.ok(reponse);
     }
 
-    // Deconnexion : on supprime la session
+    // Deconnexion : avec JWT le serveur ne garde rien,
+    // c'est le site ou le mobile qui supprime son token
     // Route POST /api/logout
     @PostMapping("/logout")
     // Méthode de déconnexion
-    public ResponseEntity<?> logout(HttpSession session) {
-        // Détruit la session : l'utilisateur n'est plus connecté
-        session.invalidate();
+    public ResponseEntity<?> logout() {
         // Réponse 200 avec un message
         return ResponseEntity.ok(Map.of("message", "Deconnecte"));
     }

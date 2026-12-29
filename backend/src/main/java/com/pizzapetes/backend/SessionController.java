@@ -1,12 +1,13 @@
 // Fichier : SessionController.java
-// Route GET /api/session : dit au site si un utilisateur est connecté et avec quel rôle.
+// Route GET /api/session : dit au site si un utilisateur est connecté et avec quel rôle
+// (lus dans le token JWT par JwtFilter).
 // Paquet du back-end
 package com.pizzapetes.backend;
 
 // Annotations web de Spring (RestController, GetMapping...)
 import org.springframework.web.bind.annotation.*;
-// HttpSession : la session HTTP qui garde l'utilisateur connecté
-import jakarta.servlet.http.HttpSession;
+// Requête HTTP : contient l'utilisateur lu dans le token JWT (voir JwtFilter)
+import jakarta.servlet.http.HttpServletRequest;
 
 // Map sert à renvoyer un objet JSON
 import java.util.Map;
@@ -24,23 +25,23 @@ import java.util.Map;
         // Application mobile Flutter en mode web
         "http://localhost:5174"
     },
-    // Autorise l'envoi du cookie de session
+    // Autorise credentials: "include" côté site
     allowCredentials = "true"
 )
 // Toutes les routes de cette classe commencent par /api
 @RequestMapping("/api")
-// Déclaration du contrôleur de session
+// Déclaration du contrôleur qui donne l'état de connexion
 public class SessionController {
 
     // Route GET /api/session
     @GetMapping("/session")
-    // Méthode appelée par cette route ; Spring fournit la session automatiquement
-    public Map<String, Object> session(HttpSession session) {
+    // Méthode appelée par cette route ; Spring fournit la requête automatiquement
+    public Map<String, Object> session(HttpServletRequest requete) {
 
         // Lit le rôle enregistré à la connexion (CLIENT, LIVREUR ou ADMIN)
-        Object role = session.getAttribute("role");
+        Object role = requete.getAttribute("role");
         // Lit l'identifiant de l'utilisateur connecté
-        Object utilisateurId = session.getAttribute("utilisateurId");
+        Object utilisateurId = requete.getAttribute("utilisateurId");
 
         // Si l'un des deux manque, personne n'est connecté
         if (role == null || utilisateurId == null) {

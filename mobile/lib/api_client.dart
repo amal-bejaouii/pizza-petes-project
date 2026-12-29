@@ -18,27 +18,28 @@ class ApiClient {
   // Client http créé une seule fois
   static final http.Client _client = createClient();
 
-  // Sur mobile on garde nous-memes le cookie de session (JSESSIONID)
-  // Cookie de session gardé en mémoire (null au départ)
-  static String? _cookie;
+  // Token JWT reçu à la connexion (null si personne n'est connecté)
+  static String? _token;
 
   // En-têtes HTTP de chaque requête :
   static Map<String, String> _headers([bool json = false]) => {
         // si on envoie du JSON, on l'indique
         if (json) 'Content-Type': 'application/json',
-        // sur téléphone, on renvoie le cookie de session
-        if (!kIsWeb && _cookie != null) 'Cookie': _cookie!,
+        // si on est connecté, on envoie le token JWT
+        if (_token != null) 'Authorization': 'Bearer $_token',
       };
 
-  // Lit le cookie renvoyé par le serveur et le garde
-  static http.Response _garder(http.Response r) {
-    // Seulement hors navigateur (le navigateur gère le cookie seul)
-    if (!kIsWeb) {
-      // En-tête Set-Cookie de la réponse
-      final raw = r.headers['set-cookie'];
-      // S'il existe, on garde la partie JSESSIONID=...
-      if (raw != null) _cookie = raw.split(';').first;
+  // Garde ou efface le token selon la route appelée
+  static http.Response _garder(String path, http.Response r) {
+    // Connexion réussie (client, livreur ou admin) : on garde le token reçu
+    if (path.startsWith('/login') && ok(r)) {
+      // Corps JSON de la réponse
+      final d = decode(r);
+      // S'il contient un token, on le garde
+      if (d is Map && d['token'] is String) _token = d['token'] as String;
     }
+    // Déconnexion : on oublie le token
+    if (path == '/logout') _token = null;
     // Renvoie la réponse telle quelle
     return r;
   }
@@ -46,24 +47,25 @@ class ApiClient {
   // GET : lit des données...
   static Future<http.Response> get(String path) async =>
       // ... adresse complète = base + chemin
-      _garder(await _client.get(Uri.parse('$base$path'), headers: _headers()));
+      _garder(path,
+          await _client.get(Uri.parse('$base$path'), headers: _headers()));
 
   // POST : envoie des données...
   static Future<http.Response> post(String path, [Object? body]) async =>
       // ... à cette adresse...
-      _garder(await _client.post(Uri.parse('$base$path'),
+      _garder(path, await _client.post(Uri.parse('$base$path'),
           // ... avec un corps JSON (objet vide par défaut)
           headers: _headers(true), body: jsonEncode(body ?? {})));
 
   // PUT : modifie des données...
   static Future<http.Response> put(String path, [Object? body]) async =>
       // ... à cette adresse...
-      _garder(await _client.put(Uri.parse('$base$path'),
+      _garder(path, await _client.put(Uri.parse('$base$path'),
           // ... avec un corps JSON
           headers: _headers(true), body: jsonEncode(body ?? {})));
 
   // DELETE : supprime...
-  static Future<http.Response> delete(String path) async => _garder(
+  static Future<http.Response> delete(String path) async => _garder(path,
       // ... à cette adresse
       await _client.delete(Uri.parse('$base$path'), headers: _headers()));
 

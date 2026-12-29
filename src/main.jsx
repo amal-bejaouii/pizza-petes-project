@@ -8,6 +8,9 @@ import { createRoot } from "react-dom/client";
 // BrowserRouter : active la navigation entre les pages (React Router)
 import { BrowserRouter } from "react-router-dom";
 
+// Ajoute le token JWT à chaque appel vers le serveur (doit être importé en premier)
+import "./utils/jwt.js";
+
 // Composant principal qui contient toutes les routes
 import App from "./App.jsx";
 

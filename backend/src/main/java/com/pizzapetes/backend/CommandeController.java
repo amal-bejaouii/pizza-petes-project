@@ -16,8 +16,8 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 // HashMap : objet clé/valeur modifiable
 import java.util.HashMap;
-// Session HTTP
-import jakarta.servlet.http.HttpSession;
+// Requête HTTP : contient l'utilisateur lu dans le token JWT (voir JwtFilter)
+import jakarta.servlet.http.HttpServletRequest;
 // BigDecimal : nombre décimal exact pour les prix (pas d'erreur d'arrondi)
 import java.math.BigDecimal;
 // Mode d'arrondi des prix
@@ -43,7 +43,7 @@ import java.util.HashSet;
         // Mobile Flutter (web)
         "http://localhost:5174"
     },
-    // Autorise le cookie de session
+    // Autorise les appels du site et du mobile
     allowCredentials = "true"
 )
 // Préfixe /api
@@ -107,14 +107,14 @@ public class CommandeController {
     public Map<String, Object> ajouterCommande(
         // Corps JSON converti en CommandeRequest
         @RequestBody CommandeRequest data,
-        // Session du client
-        HttpSession session
+        // Requête du client (token JWT)
+        HttpServletRequest requete
     ) {
 
         // Identifiant du client connecté...
         Integer utilisateurId =
-            // ... lu dans la session
-            (Integer) session.getAttribute("utilisateurId");
+            // ... lu dans le token JWT
+            (Integer) requete.getAttribute("utilisateurId");
 
         // Pas connecté...
         if (utilisateurId == null) {
@@ -484,14 +484,14 @@ public class CommandeController {
     @GetMapping("/commandes/mes-commandes")
     // Méthode qui renvoie l'historique
     public List<Map<String, Object>> historiqueCommandes(
-        // Session du client
-        HttpSession session
+        // Requête du client (token JWT)
+        HttpServletRequest requete
     ) {
 
         // Identifiant du client...
         Integer utilisateurId =
-            // ... lu dans la session
-            (Integer) session.getAttribute("utilisateurId");
+            // ... lu dans le token JWT
+            (Integer) requete.getAttribute("utilisateurId");
 
         // Pas connecté...
         if (utilisateurId == null) {
@@ -605,4 +605,4 @@ public class CommandeController {
         // Renvoie la liste complète en JSON
         return commandes;
     }
-}
+}

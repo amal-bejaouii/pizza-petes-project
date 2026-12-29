@@ -17,8 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 // Exception qui renvoie un code HTTP
 import org.springframework.web.server.ResponseStatusException;
-// Session HTTP
-import jakarta.servlet.http.HttpSession;
+// Requête HTTP : contient l'utilisateur lu dans le token JWT (voir JwtFilter)
+import jakarta.servlet.http.HttpServletRequest;
 
 // Liste
 import java.util.List;
@@ -38,7 +38,7 @@ import java.util.Set;
         // Mobile Flutter (web)
         "http://localhost:5174"
     },
-    // Cookie de session autorisé
+    // Autorise les appels du site et du mobile
     allowCredentials = "true"
 )
 // Routes préfixées par /api/admin
@@ -75,9 +75,9 @@ public class AdminController {
 
     // Seul un administrateur connecté peut gérer les comptes
     // Méthode de contrôle du rôle
-    private void verifierAdmin(HttpSession session) {
-        // Si le rôle de la session n'est pas ADMIN...
-        if (!"ADMIN".equals(session.getAttribute("role"))) {
+    private void verifierAdmin(HttpServletRequest requete) {
+        // Si le rôle du token JWT n'est pas ADMIN...
+        if (!"ADMIN".equals(requete.getAttribute("role"))) {
             // ... erreur...
             throw new ResponseStatusException(
                 // ... 401
@@ -125,10 +125,10 @@ public class AdminController {
     // Route GET /api/admin/utilisateurs
     @GetMapping("/utilisateurs")
     // Méthode qui renvoie la liste des comptes
-    public List<Map<String, Object>> listeUtilisateurs(HttpSession session) {
+    public List<Map<String, Object>> listeUtilisateurs(HttpServletRequest requete) {
 
         // Vérifie le rôle ADMIN
-        verifierAdmin(session);
+        verifierAdmin(requete);
 
         // Exécute et renvoie la liste
         return jdbcTemplate.queryForList(
@@ -157,12 +157,12 @@ public class AdminController {
         @PathVariable Integer id,
         // Corps JSON
         @RequestBody UtilisateurRequest data,
-        // Session
-        HttpSession session
+        // Requête HTTP (token JWT)
+        HttpServletRequest requete
     ) {
 
         // Vérifie le rôle ADMIN
-        verifierAdmin(session);
+        verifierAdmin(requete);
         // Vérifie que le compte existe et est géré (sinon 404)
         roleDuCompte(id);
 
@@ -280,12 +280,12 @@ public class AdminController {
     public Map<String, Object> supprimerUtilisateur(
         // Identifiant dans l'URL
         @PathVariable Integer id,
-        // Session
-        HttpSession session
+        // Requête HTTP (token JWT)
+        HttpServletRequest requete
     ) {
 
         // Vérifie le rôle ADMIN
-        verifierAdmin(session);
+        verifierAdmin(requete);
         // Rôle du compte à supprimer (404 sinon)
         String role = roleDuCompte(id);
 

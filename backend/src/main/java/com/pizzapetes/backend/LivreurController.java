@@ -12,8 +12,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 // Exception qui renvoie un code HTTP d'erreur
 import org.springframework.web.server.ResponseStatusException;
-// Session HTTP
-import jakarta.servlet.http.HttpSession;
+// Requête HTTP : contient l'utilisateur lu dans le token JWT (voir JwtFilter)
+import jakarta.servlet.http.HttpServletRequest;
 
 // Objet clé/valeur modifiable
 import java.util.HashMap;
@@ -41,7 +41,7 @@ import java.sql.Timestamp;
         // Mobile Flutter (web)
         "http://localhost:5174"
     },
-    // Autorise le cookie de session
+    // Autorise les appels du site et du mobile
     allowCredentials = "true"
 )
 // Préfixe /api
@@ -78,10 +78,10 @@ public class LivreurController {
 
     // Seul un livreur connecté peut accéder à ses missions
     // Méthode utilitaire : renvoie l'id du livreur connecté ou lève une erreur
-    private Integer livreurConnecte(HttpSession session) {
+    private Integer livreurConnecte(HttpServletRequest requete) {
 
-        // Le rôle de la session doit être LIVREUR
-        if (!"LIVREUR".equals(session.getAttribute("role"))) {
+        // Le rôle du token JWT doit être LIVREUR
+        if (!"LIVREUR".equals(requete.getAttribute("role"))) {
             // Sinon erreur...
             throw new ResponseStatusException(
                 // ... 401
@@ -93,8 +93,8 @@ public class LivreurController {
 
         // Identifiant du livreur...
         Integer livreurId =
-            // ... lu dans la session
-            (Integer) session.getAttribute("utilisateurId");
+            // ... lu dans le token JWT
+            (Integer) requete.getAttribute("utilisateurId");
 
         // Pas d'identifiant...
         if (livreurId == null) {
@@ -115,12 +115,12 @@ public class LivreurController {
     @GetMapping("/livreur/commandes")
     // Méthode qui renvoie les missions du livreur
     public List<Map<String, Object>> commandesAttribuees(
-        // Session
-        HttpSession session
+        // Requête HTTP (token JWT)
+        HttpServletRequest requete
     ) {
 
         // Vérifie le rôle et récupère l'id du livreur
-        Integer livreurId = livreurConnecte(session);
+        Integer livreurId = livreurConnecte(requete);
 
         // Les livraisons à faire d'abord, puis les plus récentes
         // Exécute la requête et renvoie directement la liste
@@ -187,12 +187,12 @@ public class LivreurController {
     public Map<String, Object> detailLivraison(
         // Identifiant de la commande dans l'URL
         @PathVariable Integer id,
-        // Session
-        HttpSession session
+        // Requête HTTP (token JWT)
+        HttpServletRequest requete
     ) {
 
         // Vérifie le rôle
-        Integer livreurId = livreurConnecte(session);
+        Integer livreurId = livreurConnecte(requete);
 
         // La commande doit être une livraison attribuée à ce livreur
         // Liste résultat (0 ou 1 commande)
@@ -338,12 +338,12 @@ public class LivreurController {
         @PathVariable Integer id,
         // Corps JSON avec le nouvel état
         @RequestBody EtatRequest data,
-        // Session
-        HttpSession session
+        // Requête HTTP (token JWT)
+        HttpServletRequest requete
     ) {
 
         // Vérifie le rôle
-        Integer livreurId = livreurConnecte(session);
+        Integer livreurId = livreurConnecte(requete);
 
         // Lit l'état envoyé (null si corps vide)
         String etat = data == null ? null : data.etat();
@@ -455,12 +455,12 @@ public class LivreurController {
     public Map<String, Object> confirmerLivraison(
         // Commande dans l'URL
         @PathVariable Integer id,
-        // Session
-        HttpSession session
+        // Requête HTTP (token JWT)
+        HttpServletRequest requete
     ) {
 
         // Vérifie le rôle
-        Integer livreurId = livreurConnecte(session);
+        Integer livreurId = livreurConnecte(requete);
 
         // La commande doit être une livraison attribuée à ce livreur
         // Statut actuel
@@ -561,12 +561,12 @@ public class LivreurController {
     public Map<String, Object> prendreEnCharge(
         // Commande dans l'URL
         @PathVariable Integer id,
-        // Session
-        HttpSession session
+        // Requête HTTP (token JWT)
+        HttpServletRequest requete
     ) {
 
         // Vérifie le rôle
-        Integer livreurId = livreurConnecte(session);
+        Integer livreurId = livreurConnecte(requete);
 
         // T35 : la commande doit être une livraison attribuée à ce livreur
         // Statut actuel

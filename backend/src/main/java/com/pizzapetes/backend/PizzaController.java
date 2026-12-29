@@ -13,8 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 // Exception qui renvoie un code HTTP
 import org.springframework.web.server.ResponseStatusException;
-// Session HTTP
-import jakarta.servlet.http.HttpSession;
+// Requête HTTP : contient l'utilisateur lu dans le token JWT (voir JwtFilter)
+import jakarta.servlet.http.HttpServletRequest;
 
 // Nombre décimal exact pour le prix
 import java.math.BigDecimal;
@@ -25,7 +25,7 @@ import java.util.Map;
 
 // Contrôleur REST
 @RestController
-// Autorise le site (5173) et le mobile (5174) avec le cookie de session
+// Autorise le site (5173) et le mobile (5174) (le token JWT est envoyé dans l'en-tête Authorization)
 @CrossOrigin(origins = {"http://localhost:5173", "http://localhost:5174"}, allowCredentials = "true")
 // Préfixe /api
 @RequestMapping("/api")
@@ -54,9 +54,9 @@ public class PizzaController {
 
     // Seul l'admin connecté peut modifier les pizzas
     // Méthode de contrôle du rôle
-    private void verifierAdmin(HttpSession session) {
+    private void verifierAdmin(HttpServletRequest requete) {
         // Rôle différent de ADMIN...
-        if (!"ADMIN".equals(session.getAttribute("role"))) {
+        if (!"ADMIN".equals(requete.getAttribute("role"))) {
             // ... erreur...
             throw new ResponseStatusException(
                 // ... 401 avec un message
@@ -120,11 +120,11 @@ public class PizzaController {
     public Map<String, Object> ajouter(
         // Corps JSON
         @RequestBody PizzaRequest data,
-        // Session
-        HttpSession session
+        // Requête HTTP (token JWT)
+        HttpServletRequest requete
     ) {
         // Vérifie le rôle ADMIN
-        verifierAdmin(session);
+        verifierAdmin(requete);
         // Vérifie le nom et le prix
         verifier(data);
 
@@ -155,11 +155,11 @@ public class PizzaController {
         @PathVariable Integer id,
         // Corps JSON
         @RequestBody PizzaRequest data,
-        // Session
-        HttpSession session
+        // Requête HTTP (token JWT)
+        HttpServletRequest requete
     ) {
         // Vérifie le rôle ADMIN
-        verifierAdmin(session);
+        verifierAdmin(requete);
         // Vérifie que la pizza existe (sinon 404)
         lirePizza(id);
         // Vérifie le nom et le prix
@@ -192,11 +192,11 @@ public class PizzaController {
     public Map<String, String> supprimer(
         // Identifiant dans l'URL
         @PathVariable Integer id,
-        // Session
-        HttpSession session
+        // Requête HTTP (token JWT)
+        HttpServletRequest requete
     ) {
         // Vérifie le rôle ADMIN
-        verifierAdmin(session);
+        verifierAdmin(requete);
         // Vérifie que la pizza existe
         lirePizza(id);
 
@@ -224,4 +224,4 @@ public class PizzaController {
         // Réponse JSON de succès
         return Map.of("message", "Pizza supprimée");
     }
-}
+}

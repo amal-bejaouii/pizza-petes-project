@@ -11,8 +11,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 // Exception qui renvoie un code HTTP
 import org.springframework.web.server.ResponseStatusException;
-// Session HTTP
-import jakarta.servlet.http.HttpSession;
+// Requête HTTP : contient l'utilisateur lu dans le token JWT (voir JwtFilter)
+import jakarta.servlet.http.HttpServletRequest;
 
 // Objet clé/valeur modifiable
 import java.util.HashMap;
@@ -33,7 +33,7 @@ import java.util.Map;
         // Mobile Flutter (web)
         "http://localhost:5174"
     },
-    // Cookie de session autorisé
+    // Autorise les appels du site et du mobile
     allowCredentials = "true"
 )
 // Préfixe /api
@@ -53,12 +53,12 @@ public class SuiviController {
     // Route GET /api/commandes/suivi (appelée toutes les 5 secondes par le site)
     @GetMapping("/commandes/suivi")
     // Méthode de suivi
-    public List<Map<String, Object>> suivi(HttpSession session) {
+    public List<Map<String, Object>> suivi(HttpServletRequest requete) {
 
         // Identifiant du client...
         Integer utilisateurId =
-            // ... lu dans la session
-            (Integer) session.getAttribute("utilisateurId");
+            // ... lu dans le token JWT
+            (Integer) requete.getAttribute("utilisateurId");
 
         // Pas connecté...
         if (utilisateurId == null) {

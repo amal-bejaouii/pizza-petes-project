@@ -13,8 +13,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 // Exception qui renvoie un code HTTP
 import org.springframework.web.server.ResponseStatusException;
-// Session HTTP
-import jakarta.servlet.http.HttpSession;
+// Requête HTTP : contient l'utilisateur lu dans le token JWT (voir JwtFilter)
+import jakarta.servlet.http.HttpServletRequest;
 
 // Nombre décimal exact pour les prix
 import java.math.BigDecimal;
@@ -25,7 +25,7 @@ import java.util.Map;
 
 // Contrôleur REST
 @RestController
-// Autorise le site et le mobile avec le cookie de session
+// Autorise le site et le mobile (le token JWT est envoyé dans l'en-tête Authorization)
 @CrossOrigin(origins = {"http://localhost:5173", "http://localhost:5174"}, allowCredentials = "true")
 // Préfixe /api
 @RequestMapping("/api")
@@ -48,9 +48,9 @@ public class ParametresController {
     public record TailleRequest(String nom, BigDecimal supplement) {}
 
     // Méthode de contrôle du rôle
-    private void verifierAdmin(HttpSession session) {
+    private void verifierAdmin(HttpServletRequest requete) {
         // Rôle différent de ADMIN...
-        if (!"ADMIN".equals(session.getAttribute("role"))) {
+        if (!"ADMIN".equals(requete.getAttribute("role"))) {
             // ... erreur...
             throw new ResponseStatusException(
                 // ... 401 avec un message
@@ -110,11 +110,11 @@ public class ParametresController {
     @PostMapping("/admin/garnitures")
     // Méthode d'ajout
     public Map<String, Object> ajouterGarniture(
-        // Corps JSON et session
-        @RequestBody GarnitureRequest data, HttpSession session) {
+        // Corps JSON et requête (token JWT)
+        @RequestBody GarnitureRequest data, HttpServletRequest requete) {
 
         // Vérifie le rôle ADMIN
-        verifierAdmin(session);
+        verifierAdmin(requete);
         // Vérifie le nom et le prix
         verifierGarniture(data);
 
@@ -143,11 +143,11 @@ public class ParametresController {
     public Map<String, Object> modifierGarniture(
         // Identifiant dans l'URL
         @PathVariable Integer id,
-        // Corps JSON et session
-        @RequestBody GarnitureRequest data, HttpSession session) {
+        // Corps JSON et requête (token JWT)
+        @RequestBody GarnitureRequest data, HttpServletRequest requete) {
 
         // Vérifie le rôle ADMIN
-        verifierAdmin(session);
+        verifierAdmin(requete);
         // Vérifie que la garniture existe (sinon 404)
         lireGarniture(id);
         // Vérifie les nouvelles valeurs
@@ -176,11 +176,11 @@ public class ParametresController {
     @DeleteMapping("/admin/garnitures/{id}")
     // Méthode de suppression
     public Map<String, String> supprimerGarniture(
-        // Identifiant et session
-        @PathVariable Integer id, HttpSession session) {
+        // Identifiant et requête (token JWT)
+        @PathVariable Integer id, HttpServletRequest requete) {
 
         // Vérifie le rôle ADMIN
-        verifierAdmin(session);
+        verifierAdmin(requete);
         // Vérifie que la garniture existe
         lireGarniture(id);
         // Supprime la garniture
@@ -242,11 +242,11 @@ public class ParametresController {
     @PostMapping("/admin/tailles")
     // Méthode d'ajout
     public Map<String, Object> ajouterTaille(
-        // Corps JSON et session
-        @RequestBody TailleRequest data, HttpSession session) {
+        // Corps JSON et requête (token JWT)
+        @RequestBody TailleRequest data, HttpServletRequest requete) {
 
         // Vérifie le rôle ADMIN
-        verifierAdmin(session);
+        verifierAdmin(requete);
         // Vérifie le nom et le supplément
         verifierTaille(data);
 
@@ -275,11 +275,11 @@ public class ParametresController {
     public Map<String, Object> modifierTaille(
         // Identifiant dans l'URL
         @PathVariable Integer id,
-        // Corps JSON et session
-        @RequestBody TailleRequest data, HttpSession session) {
+        // Corps JSON et requête (token JWT)
+        @RequestBody TailleRequest data, HttpServletRequest requete) {
 
         // Vérifie le rôle ADMIN
-        verifierAdmin(session);
+        verifierAdmin(requete);
         // Vérifie que la taille existe
         lireTaille(id);
         // Vérifie les nouvelles valeurs
@@ -308,11 +308,11 @@ public class ParametresController {
     @DeleteMapping("/admin/tailles/{id}")
     // Méthode de suppression
     public Map<String, String> supprimerTaille(
-        // Identifiant et session
-        @PathVariable Integer id, HttpSession session) {
+        // Identifiant et requête (token JWT)
+        @PathVariable Integer id, HttpServletRequest requete) {
 
         // Vérifie le rôle ADMIN
-        verifierAdmin(session);
+        verifierAdmin(requete);
         // Vérifie que la taille existe
         lireTaille(id);
         // Supprime la taille
@@ -321,4 +321,4 @@ public class ParametresController {
         return Map.of("message", "Taille supprimée");
     }
 
-}
+}

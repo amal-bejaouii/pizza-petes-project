@@ -9,8 +9,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 // Annotations web
 import org.springframework.web.bind.annotation.*;
-// Session HTTP
-import jakarta.servlet.http.HttpSession;
+// Requête HTTP : contient l'utilisateur lu dans le token JWT (voir JwtFilter)
+import jakarta.servlet.http.HttpServletRequest;
 
 // Objet clé/valeur modifiable
 import java.util.HashMap;
@@ -30,7 +30,7 @@ import java.util.Map;
         // Mobile Flutter (web)
         "http://localhost:5174"
     },
-    // Cookie de session autorisé
+    // Autorise les appels du site et du mobile
     allowCredentials = "true"
 )
 // Préfixe /api
@@ -79,11 +79,11 @@ public class AvisController {
     // Route GET /api/avis/mes-avis
     @GetMapping("/avis/mes-avis")
     // Méthode qui renvoie les avis du client
-    public ResponseEntity<?> mesAvis(HttpSession session) {
-        // Identifiant du client dans la session
-        Integer utilisateurId = (Integer) session.getAttribute("utilisateurId");
+    public ResponseEntity<?> mesAvis(HttpServletRequest requete) {
+        // Identifiant du client lu dans le token JWT
+        Integer utilisateurId = (Integer) requete.getAttribute("utilisateurId");
         // Pas connecté ou pas client...
-        if (utilisateurId == null || !"CLIENT".equals(session.getAttribute("role"))) {
+        if (utilisateurId == null || !"CLIENT".equals(requete.getAttribute("role"))) {
             // ... erreur 401...
             return ResponseEntity.status(401)
                 // ... avec un message
@@ -119,13 +119,13 @@ public class AvisController {
         @PathVariable("id") Integer id,
         // Corps JSON
         @RequestBody AvisRequest request,
-        // Session
-        HttpSession session
+        // Requête HTTP (token JWT)
+        HttpServletRequest requete
     ) {
         // Identifiant du client
-        Integer utilisateurId = (Integer) session.getAttribute("utilisateurId");
+        Integer utilisateurId = (Integer) requete.getAttribute("utilisateurId");
         // Pas connecté ou pas client...
-        if (utilisateurId == null || !"CLIENT".equals(session.getAttribute("role"))) {
+        if (utilisateurId == null || !"CLIENT".equals(requete.getAttribute("role"))) {
             // ... erreur 401...
             return ResponseEntity.status(401)
                 // ... avec un message
@@ -224,9 +224,9 @@ public class AvisController {
     // Route GET /api/admin/avis
     @GetMapping("/admin/avis")
     // Méthode pour l'administrateur
-    public ResponseEntity<?> avisAdmin(HttpSession session) {
+    public ResponseEntity<?> avisAdmin(HttpServletRequest requete) {
         // Rôle différent de ADMIN...
-        if (!"ADMIN".equals(session.getAttribute("role"))) {
+        if (!"ADMIN".equals(requete.getAttribute("role"))) {
             // ... erreur 401...
             return ResponseEntity.status(401)
                 // ... avec un message
